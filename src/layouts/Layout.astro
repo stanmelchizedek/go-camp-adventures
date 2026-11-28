@@ -1,27 +1,33 @@
 ---
-import '../styles/global.css';
+import "../styles/global.css";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/figtree";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+<html lang="en" class="motion-safe:scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#16221d" />
+  </head>
+  <body class="min-h-svh bg-dust text-ink">
+    <a
+      href="#main"
+      class="sr-only rounded-full bg-ink px-4 py-2 text-dust focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50"
+    >
+      Skip to content
+    </a>
+    <slot />
+  </body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>

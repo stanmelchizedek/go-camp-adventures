@@ -1,0 +1,24 @@
+---
+import Button from "../Button.astro";
+import Placeholder from "../Placeholder.astro";
+import { story } from "../../data/about";
+---
+
+<section class="py-16 md:py-24">
+  <div class="wrap grid gap-10 md:grid-cols-2 md:gap-16">
+    <div class="aspect-[4/5] overflow-hidden rounded-sm md:aspect-auto md:min-h-[35rem]">
+      <!-- Photo to add: the team in Arusha -->
+      <Placeholder tone={2} />
+    </div>
+    <div class="self-center">
+      <p class="text-sm font-medium text-tanzanite">{story.label}</p>
+      <h2 class="mt-3 font-display text-4xl font-semibold leading-[1.05] tracking-tight text-balance md:text-5xl">
+        {story.title}
+      </h2>
+      <div class="mt-6 space-y-4 text-lg leading-relaxed text-moss">
+        {story.paragraphs.map((p) => <p>{p}</p>)}
+      </div>
+      <Button href="/destinations" variant="outline" class="mt-8">See our destinations</Button>
+    </div>
+  </div>
+</section>

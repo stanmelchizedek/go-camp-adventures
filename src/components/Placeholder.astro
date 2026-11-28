@@ -1,0 +1,21 @@
+---
+// Stand-in for photography. Fills its parent, so give the parent an aspect
+// ratio and overflow-hidden. Pass `src` once you have a real image.
+interface Props {
+  src?: string;
+  alt?: string;
+  tone?: number;
+  class?: string;
+}
+
+const { src, alt = "", tone = 0, class: className } = Astro.props;
+const tones = ["bg-[#d8d3c3]", "bg-[#cdc8b6]", "bg-[#dcd7c9]", "bg-[#c9c4b2]"];
+---
+
+{
+  src ? (
+    <img src={src} alt={alt} loading="lazy" class:list={["h-full w-full object-cover", className]} />
+  ) : (
+    <div aria-hidden="true" class:list={["h-full w-full", tones[tone % tones.length], className]} />
+  )
+}

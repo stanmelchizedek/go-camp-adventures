@@ -1,0 +1,35 @@
+---
+type Variant = "solid" | "accent" | "outline" | "light" | "outline-light";
+
+interface Props {
+  href?: string;
+  variant?: Variant;
+  type?: "button" | "submit";
+  class?: string;
+  [attr: string]: unknown;
+}
+
+const { href, variant = "solid", type = "button", class: className, ...rest } = Astro.props;
+
+const base =
+  "inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold transition-colors";
+
+const variants: Record<Variant, string> = {
+  solid: "bg-ink text-dust hover:bg-tanzanite",
+  accent: "bg-ochre text-ink hover:bg-white",
+  outline: "border border-ink/30 text-ink hover:border-ink hover:bg-ink hover:text-dust",
+  light: "bg-white text-ink hover:bg-ochre",
+  "outline-light": "border border-white/50 text-white hover:bg-white hover:text-ink",
+};
+
+const Tag = href ? "a" : "button";
+---
+
+<Tag
+  href={href}
+  type={href ? undefined : type}
+  class:list={[base, variants[variant], className]}
+  {...rest}
+>
+  <slot />
+</Tag>

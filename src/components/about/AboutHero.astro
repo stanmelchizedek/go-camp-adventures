@@ -1,0 +1,18 @@
+---
+import Placeholder from "../Placeholder.astro";
+import { aboutHero } from "../../data/about";
+---
+
+<section class="pb-16 pt-10 md:pb-20 md:pt-16">
+  <div class="wrap">
+    <p class="text-sm font-medium text-tanzanite">{aboutHero.label}</p>
+    <h1 class="mt-3 max-w-4xl font-display text-5xl font-semibold leading-[1.02] tracking-tight text-balance md:text-7xl">
+      {aboutHero.title}
+    </h1>
+    <p class="mt-6 max-w-xl text-lg leading-relaxed text-moss text-pretty">{aboutHero.intro}</p>
+    <div class="mt-14 aspect-[4/3] overflow-hidden rounded-sm sm:aspect-[16/9] md:aspect-auto md:h-[32rem]">
+      <!-- Use the jeep photo: <Placeholder src="/images/gca-jeep.jpg" alt="Go Camp Adventures safari jeep" /> -->
+      <Placeholder tone={1} />
+    </div>
+  </div>
+</section>

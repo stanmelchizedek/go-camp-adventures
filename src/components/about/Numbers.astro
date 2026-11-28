@@ -1,0 +1,37 @@
+---
+import Button from "../Button.astro";
+import { beliefs } from "../../data/about";
+---
+
+<section class="bg-sand/50 py-20 md:py-28">
+  <div class="wrap grid gap-12 md:grid-cols-2 md:gap-16">
+    <div>
+      <p class="text-sm font-medium text-tanzanite">{beliefs.label}</p>
+      <h2 class="mt-3 font-display text-4xl font-semibold leading-[1.05] tracking-tight text-balance md:text-5xl">
+        {beliefs.title}
+      </h2>
+      <p class="mt-5 max-w-md text-lg leading-relaxed text-moss">{beliefs.intro}</p>
+      <blockquote class="mt-12 max-w-md font-display text-2xl leading-snug text-balance">
+        {beliefs.quote}
+      </blockquote>
+      <Button href="#plan" class="mt-8">Talk to a specialist</Button>
+    </div>
+
+    <dl class="grid grid-cols-2 self-start border border-ink bg-dust">
+      {
+        beliefs.stats.map((s, i) => (
+          <div
+            class:list={[
+              "p-6 md:p-8",
+              i % 2 === 0 && "border-r border-ink",
+              i < 2 && "border-b border-ink",
+            ]}
+          >
+            <dd class="font-display text-4xl font-semibold tracking-tight md:text-6xl">{s.value}</dd>
+            <dt class="mt-2 text-sm text-moss">{s.label}</dt>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>

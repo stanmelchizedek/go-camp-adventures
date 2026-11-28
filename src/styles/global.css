@@ -1,1 +1,66 @@
 @import "tailwindcss";
+
+/* Palette: dust (page), sand (surfaces), ink (text), moss (muted text),
+   tanzanite (accent), ochre (highlight on dark) */
+@theme {
+  --color-dust: #f1efe8;
+  --color-sand: #e2ded1;
+  --color-ink: #16221d;
+  --color-moss: #56625b;
+  --color-tanzanite: #3a3fa8;
+  --color-ochre: #d9a63f;
+
+  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui,
+    sans-serif;
+}
+
+:root {
+  --gutter: 1.25rem;
+}
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-dust);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-tanzanite);
+    outline-offset: 3px;
+  }
+  /* On dark surfaces the focus ring switches to ochre */
+  [data-dark] :focus-visible,
+  [data-dark]:focus-visible {
+    outline-color: var(--color-ochre);
+  }
+  ::selection {
+    background: var(--color-ochre);
+    color: var(--color-ink);
+  }
+}
+
+/* Page width + gutters */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 88rem;
+  padding-inline: var(--gutter);
+}
+
+/* A scroller that bleeds to the screen edge but starts aligned with .wrap */
+@utility bleed-pad {
+  padding-inline: max(var(--gutter), calc((100vw - 88rem) / 2 + var(--gutter)));
+  scroll-padding-inline: max(
+    var(--gutter),
+    calc((100vw - 80rem) / 2 + var(--gutter))
+  );
+}

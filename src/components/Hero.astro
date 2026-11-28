@@ -1,0 +1,22 @@
+---
+import Button from "./Button.astro";
+---
+
+<section data-dark class="relative isolate grid min-h-screen place-items-center overflow-hidden bg-ink px-5 py-32 text-center text-white">
+  <!-- Swap this block for a real photo: <img src="..." alt="" class="absolute inset-0 -z-20 h-full w-full object-cover" /> -->
+  <div aria-hidden="true" class="absolute inset-0 -z-20 bg-linear-to-b from-[#24392f] via-[#16221d] to-[#0e1713]"></div>
+  <div aria-hidden="true" class="absolute inset-0 -z-10 bg-ink/30"></div>
+
+  <div class="mx-auto max-w-4xl">
+    <h1 class="font-display text-5xl font-semibold leading-[1.02] tracking-tight text-balance sm:text-6xl md:text-7xl">
+      Take a moment to explore nature like never before
+    </h1>
+    <p class="mx-auto mt-6 max-w-xl text-lg text-white/80 text-pretty">
+      Customize your dream safari experience with Go Camp Adventures.
+    </p>
+    <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
+      <Button href="#plan" variant="accent" class="px-6 py-3">Plan a trip</Button>
+      <Button href="#trips" variant="outline-light" class="px-6 py-3">Browse trips</Button>
+    </div>
+  </div>
+</section>

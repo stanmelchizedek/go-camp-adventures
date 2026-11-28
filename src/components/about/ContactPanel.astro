@@ -1,0 +1,24 @@
+---
+import Button from "../Button.astro";
+import { contactPanel } from "../../data/about";
+---
+
+<section id="plan" class="pb-20 md:pb-28">
+  <div class="wrap">
+    <div data-dark class="rounded-lg bg-tanzanite px-6 py-20 text-center text-white md:py-24">
+      <p class="text-sm text-white/80">{contactPanel.label}</p>
+      <h2 class="mx-auto mt-3 max-w-3xl font-display text-4xl font-semibold leading-[1.05] tracking-tight text-balance md:text-6xl">
+        {contactPanel.title}
+      </h2>
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+        <Button href={`tel:${contactPanel.phone}`} variant="light" class="px-6 py-3">Call us</Button>
+        <Button href={contactPanel.formHref} variant="outline-light" class="px-6 py-3">Contact form</Button>
+      </div>
+      <p class="mt-8 text-sm text-white/80">
+        <a href={`mailto:${contactPanel.email}`} class="underline-offset-4 hover:underline">{contactPanel.email}</a>
+        <span class="mx-2" aria-hidden="true">|</span>
+        {contactPanel.location}
+      </p>
+    </div>
+  </div>
+</section>

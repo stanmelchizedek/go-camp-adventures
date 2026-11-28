@@ -1,0 +1,19 @@
+---
+import Placeholder from "../Placeholder.astro";
+---
+
+<section class="pb-20 md:pb-28">
+  <div class="wrap">
+    <p class="text-sm font-medium text-tanzanite">Licences and memberships</p>
+    <!-- Replace each placeholder with a real logo (use <Placeholder src="..." alt="..." />) -->
+    <ul class="mt-4 flex flex-wrap gap-4">
+      {
+        [0, 1, 2, 3].map((i) => (
+          <li class="h-16 w-36 overflow-hidden rounded-sm">
+            <Placeholder tone={i} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

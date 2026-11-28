@@ -1,0 +1,66 @@
+---
+import Button from "./Button.astro";
+
+interface Props {
+  overlay?: boolean;
+}
+
+const { overlay = true } = Astro.props;
+
+const links = [
+  { label: "Home", href: "/" },
+  { label: "About us", href: "/about-us" },
+  { label: "Destinations", href: "/destinations" },
+  { label: "Activities", href: "/activities" },
+  { label: "Travel info", href: "/travel-info" },
+  { label: "Accommodation", href: "/accommodation" },
+  { label: "Contact us", href: "/contact-us" },
+];
+---
+
+<header
+  data-dark={overlay ? "" : undefined}
+  class:list={[
+    "z-20",
+    overlay ? "absolute inset-x-0 top-0 text-white" : "relative text-ink",
+  ]}
+>
+  <div class="wrap flex items-center justify-between py-5">
+    <a
+      href="/"
+      class="flex items-center gap-2 font-display text-lg font-semibold tracking-tight"
+    >
+      <svg
+        viewBox="0 0 32 32"
+        aria-hidden="true"
+        class:list={["size-6", overlay ? "text-ochre" : "text-tanzanite"]}
+      >
+        <path
+          fill="currentColor"
+          fill-rule="evenodd"
+          d="M16 6 5 25h22L16 6Zm0 8.4L20.6 25h-9.2L16 14.4Z"
+        />
+      </svg>
+      Go Camp
+    </a>
+    <nav aria-label="Main" class="hidden items-center gap-8 text-sm md:flex">
+      {links.map((l) => (
+        <a
+          href={l.href}
+          class:list={[
+            "transition-colors",
+            overlay
+              ? "text-white/80 hover:text-white"
+              : "text-moss hover:text-ink",
+          ]}
+          aria-current={Astro.url.pathname === l.href ? "page" : undefined}
+        >
+          {l.label}
+        </a>
+      ))}
+    </nav>
+    <Button href="#plan" variant={overlay ? "accent" : "solid"}>
+      Plan a trip
+    </Button>
+  </div>
+</header>
