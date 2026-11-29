@@ -7,7 +7,7 @@ import { beliefs } from "../../data/about";
   <div class="wrap grid gap-12 md:grid-cols-2 md:gap-16">
     <div>
       <p class="text-sm font-medium text-tanzanite">{beliefs.label}</p>
-      <h2 class="mt-3 font-display text-4xl font-semibold leading-[1.05] tracking-tight text-balance md:text-5xl">
+      <h2 class="mt-3 font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
         {beliefs.title}
       </h2>
       <p class="mt-5 max-w-md text-lg leading-relaxed text-moss">{beliefs.intro}</p>
@@ -27,7 +27,7 @@ import { beliefs } from "../../data/about";
               i < 2 && "border-b border-ink",
             ]}
           >
-            <dd class="font-display text-4xl font-semibold tracking-tight md:text-6xl">{s.value}</dd>
+            <dd class="font-display text-4xl font-medium tracking-tight md:text-6xl">{s.value}</dd>
             <dt class="mt-2 text-sm text-moss">{s.label}</dt>
           </div>
         ))

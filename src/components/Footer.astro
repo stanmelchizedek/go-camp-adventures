@@ -10,7 +10,7 @@ const social = "flex size-10 items-center justify-center rounded-full border bor
   <div class="wrap py-16 md:py-20">
     <div class="grid gap-8 md:grid-cols-2 md:items-end">
       <div>
-        <h2 class="font-display text-4xl font-semibold tracking-tight md:text-5xl">Where to next?</h2>
+        <h2 class="font-display text-4xl font-medium tracking-tight md:text-5xl">Where to next?</h2>
         <p class="mt-3 max-w-md text-dust/70">
           One short email a month with new departures, quiet season ideas and the odd last minute place. No spam, unsubscribe any time.
         </p>
@@ -35,7 +35,7 @@ const social = "flex size-10 items-center justify-center rounded-full border bor
 
     <div class="grid gap-12 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
       <div>
-        <p class="font-display text-xl font-semibold">Go Camp Adventures</p>
+        <p class="font-display text-xl font-medium">Go Camp Adventures</p>
         <p class="mt-3 max-w-xs text-dust/70">
           Small group tours and tailor made trips, planned by people who have been there.
         </p>
@@ -43,7 +43,7 @@ const social = "flex size-10 items-center justify-center rounded-full border bor
       {
         footerColumns.map((col) => (
           <nav aria-label={col.title}>
-            <p class="text-sm font-semibold">{col.title}</p>
+            <p class="text-sm font-medium">{col.title}</p>
             <ul class="mt-4 space-y-2.5 text-sm text-dust/70">
               {col.links.map((l) => <li><a href="#" class="transition-colors hover:text-white">{l}</a></li>)}
             </ul>

@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Marcellus&display=swap');
 @import "tailwindcss";
 
 /* Palette: dust (page), sand (surfaces), ink (text), moss (muted text),
@@ -10,8 +11,8 @@
   --color-tanzanite: #3a3fa8;
   --color-ochre: #d9a63f;
 
-  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui,
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Marcellus", ui-sans-serif, system-ui,
     sans-serif;
 }
 

@@ -7,7 +7,7 @@ import { faqs } from "../data/content";
   <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
     <div>
       <p class="text-sm font-medium text-tanzanite">Frequently asked questions</p>
-      <h2 class="mt-3 font-display text-4xl font-semibold leading-[1.05] tracking-tight text-balance md:text-5xl">
+      <h2 class="mt-3 font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
         Good to know before you book
       </h2>
       <p class="mt-4 max-w-sm text-lg leading-relaxed text-moss">
@@ -20,7 +20,7 @@ import { faqs } from "../data/content";
       {
         faqs.map((f, i) => (
           <details name="faq" open={i === 0} class="group">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 px-5 py-4 font-medium [&::-webkit-details-marker]:hidden">
               {f.q}
               <svg viewBox="0 0 24 24" aria-hidden="true" class="size-4 shrink-0 fill-none stroke-current stroke-2">
                 <path d="M5 12h14" stroke-linecap="round" />
