@@ -1,0 +1,14 @@
+---
+import BlockShell from "./BlockShell.astro";
+import RichText from "./RichText.astro";
+import type { TextBlock } from "../../../lib/types";
+
+interface Props {
+  block: TextBlock;
+}
+const { block } = Astro.props;
+---
+
+<BlockShell heading={block.heading} background={block.background}>
+  <RichText html={block.html} />
+</BlockShell>

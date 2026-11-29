@@ -1,0 +1,51 @@
+---
+import SectionHead from "../SectionHead.astro";
+import Placeholder from "../Placeholder.astro";
+import { getCategory } from "../../data/destinations";
+import { getDestinations } from "../../lib/destinations";
+
+const destinations = await getDestinations();
+
+const cat = getCategory("beach");
+const places = destinations.filter((d) => d.category === "beach");
+---
+
+<!-- Beach: on large screens the hovered (or focused) panel widens to reveal more -->
+<section id="beach" class="bg-sand/50 py-20 md:py-28">
+  <div class="wrap">
+    <SectionHead label={cat.label} title={cat.title}>
+      <p class="text-moss">{cat.intro}</p>
+    </SectionHead>
+
+    <ul class="mt-12 flex flex-col gap-3 lg:h-[34rem] lg:flex-row">
+      {
+        places.map((d, i) => (
+          <li class="min-w-0 lg:flex-1 lg:transition-[flex-grow] lg:duration-500 lg:hover:grow-[3] lg:focus-within:grow-[3] motion-reduce:transition-none">
+            <a href={`/destinations/${d.slug}`} class="group relative block h-80 overflow-hidden rounded-sm lg:h-full">
+              <div class="absolute inset-0">
+                <Placeholder tone={i + 2} />
+              </div>
+              <div aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/25 to-transparent" />
+              <span
+                aria-hidden="true"
+                class="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-ink/70 text-white transition-colors group-hover:bg-ochre group-hover:text-ink"
+              >
+                <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
+              </span>
+              <div class="absolute inset-x-0 bottom-0 p-6 text-white">
+                <p class="text-sm text-white/80">{d.tagline}</p>
+                <h3 class="mt-1 font-display text-3xl font-semibold">{d.name}</h3>
+                <div class="grid transition-[grid-template-rows,opacity] duration-500 motion-reduce:transition-none lg:grid-rows-[0fr] lg:opacity-0 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-focus-visible:grid-rows-[1fr] lg:group-focus-visible:opacity-100">
+                  <div class="overflow-hidden">
+                    <p class="mt-2 max-w-sm text-white/90">{d.blurb}</p>
+                    <p class="mt-3 text-sm font-semibold">Explore {d.name}</p>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

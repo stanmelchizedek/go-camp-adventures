@@ -1,0 +1,39 @@
+---
+import BlockShell from "./BlockShell.astro";
+import Placeholder from "../../Placeholder.astro";
+import { getCategory } from "../../../data/destinations";
+import { getDestinations } from "../../../lib/destinations";
+import type { DestinationPage, RelatedBlock } from "../../../lib/types";
+
+interface Props {
+  block: RelatedBlock;
+  current: DestinationPage;
+}
+const { block, current } = Astro.props;
+
+// Use the slugs picked in this block, or the destination's own "related" list
+const all = await getDestinations();
+const slugs = block.slugs?.length ? block.slugs : current.related;
+const items = slugs.map((s) => all.find((d) => d.slug === s)).filter((d) => d !== undefined);
+---
+
+{
+  items.length > 0 && (
+    <BlockShell heading={block.heading ?? "Keep exploring"} background={block.background}>
+      <ul class="grid gap-8 md:grid-cols-3 md:gap-6">
+        {items.map((r, i) => (
+          <li>
+            <a href={`/destinations/${r.slug}`} class="group block">
+              <div class="aspect-[4/3] overflow-hidden rounded-sm">
+                <Placeholder src={r.heroImage?.src} alt={r.heroImage?.alt} tone={i} />
+              </div>
+              <p class="mt-4 text-sm text-moss">{getCategory(r.category).label}</p>
+              <h3 class="mt-1 font-display text-2xl font-semibold underline-offset-4 group-hover:underline">{r.name}</h3>
+              {r.tagline && <p class="mt-1 text-moss">{r.tagline}</p>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </BlockShell>
+  )
+}

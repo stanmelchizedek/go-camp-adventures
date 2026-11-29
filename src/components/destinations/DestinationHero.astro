@@ -1,0 +1,53 @@
+---
+// Two looks, chosen per destination in WordPress ("hero_style"):
+//  standard   title on the page, photo below
+//  immersive  full-width photo with the title over it (use with <Header overlay />)
+import Placeholder from "../Placeholder.astro";
+import Breadcrumb from "./Breadcrumb.astro";
+import type { DestinationPage } from "../../lib/types";
+
+interface Props {
+  d: DestinationPage;
+  categoryId: string;
+  categoryLabel: string;
+}
+const { d, categoryId, categoryLabel } = Astro.props;
+const immersive = d.heroStyle === "immersive";
+---
+
+{
+  immersive ? (
+    <section data-dark class="relative isolate overflow-hidden bg-ink text-white">
+      <div class="absolute inset-0 -z-20">
+        {d.heroImage ? (
+          <img src={d.heroImage.src} alt={d.heroImage.alt} class="h-full w-full object-cover" />
+        ) : (
+          <div class="h-full w-full bg-linear-to-b from-[#24392f] via-[#16221d] to-[#0e1713]" />
+        )}
+      </div>
+      <div aria-hidden="true" class="absolute inset-0 -z-10 bg-linear-to-t from-ink/85 via-ink/40 to-ink/30" />
+      <div class="wrap flex min-h-[75svh] flex-col justify-end pb-14 pt-32">
+        <Breadcrumb categoryId={categoryId} categoryLabel={categoryLabel} name={d.name} tone="light" />
+        <p class="mt-8 text-sm font-medium text-ochre">{categoryLabel}</p>
+        <h1 class="mt-3 max-w-4xl font-display text-5xl font-semibold leading-[1.02] tracking-tight text-balance md:text-7xl">
+          {d.name}
+        </h1>
+        {d.blurb && <p class="mt-6 max-w-xl text-lg leading-relaxed text-white/85 text-pretty">{d.blurb}</p>}
+      </div>
+    </section>
+  ) : (
+    <section class="pb-10 pt-8 md:pb-14">
+      <div class="wrap">
+        <Breadcrumb categoryId={categoryId} categoryLabel={categoryLabel} name={d.name} />
+        <p class="mt-10 text-sm font-medium text-tanzanite">{categoryLabel}</p>
+        <h1 class="mt-3 max-w-4xl font-display text-5xl font-semibold leading-[1.02] tracking-tight text-balance md:text-7xl">
+          {d.name}
+        </h1>
+        {d.blurb && <p class="mt-6 max-w-xl text-lg leading-relaxed text-moss text-pretty">{d.blurb}</p>}
+        <div class="mt-12 aspect-[4/3] overflow-hidden rounded-sm sm:aspect-[16/9] md:aspect-auto md:h-[30rem]">
+          <Placeholder src={d.heroImage?.src} alt={d.heroImage?.alt} tone={1} />
+        </div>
+      </div>
+    </section>
+  )
+}

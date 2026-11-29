@@ -1,0 +1,25 @@
+---
+import Button from "../../Button.astro";
+import type { CalloutBlock } from "../../../lib/types";
+
+interface Props {
+  block: CalloutBlock;
+}
+const { block } = Astro.props;
+---
+
+<section class="py-14 md:py-20">
+  <div class="wrap">
+    <div data-dark class="rounded-lg bg-tanzanite px-6 py-16 text-center text-white md:py-20">
+      {
+        block.heading && (
+          <h2 class="mx-auto max-w-2xl font-display text-3xl font-semibold leading-tight tracking-tight text-balance md:text-5xl">
+            {block.heading}
+          </h2>
+        )
+      }
+      {block.text && <p class="mx-auto mt-4 max-w-xl text-lg text-white/80 text-pretty">{block.text}</p>}
+      {block.button && <Button href={block.button.href} variant="light" class="mt-8 px-6 py-3">{block.button.label}</Button>}
+    </div>
+  </div>
+</section>

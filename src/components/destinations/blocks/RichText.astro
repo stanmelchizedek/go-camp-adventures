@@ -1,0 +1,28 @@
+---
+// Styles HTML that comes from the WordPress editor (trusted content)
+interface Props {
+  html: string;
+}
+const { html } = Astro.props;
+---
+
+<div class="rich" set:html={html} />
+
+<style is:global>
+  .rich { font-size: 1.125rem; line-height: 1.7; color: var(--color-moss); max-width: 44rem; }
+  .rich > * + * { margin-top: 1.1em; }
+  .rich h2, .rich h3, .rich h4 { font-family: var(--font-display); color: var(--color-ink); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; margin-top: 1.8em; }
+  .rich h2 { font-size: 1.875rem; }
+  .rich h3 { font-size: 1.5rem; }
+  .rich h4 { font-size: 1.25rem; }
+  .rich a { color: var(--color-tanzanite); text-decoration: underline; text-underline-offset: 3px; }
+  .rich strong { color: var(--color-ink); }
+  .rich ul, .rich ol { padding-left: 1.4em; }
+  .rich ul { list-style: disc; }
+  .rich ol { list-style: decimal; }
+  .rich li + li { margin-top: 0.4em; }
+  .rich img { border-radius: 0.25rem; height: auto; max-width: 100%; }
+  .rich figure { margin: 0; }
+  .rich figcaption { font-size: 0.875rem; margin-top: 0.5em; }
+  .rich blockquote { border-left: 3px solid var(--color-tanzanite); padding-left: 1em; color: var(--color-ink); }
+</style>

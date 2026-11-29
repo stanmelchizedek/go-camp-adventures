@@ -1,0 +1,158 @@
+---
+import Button from "../Button.astro";
+import Placeholder from "../Placeholder.astro";
+import { categories, destinations } from "../../data/destinations";
+
+const first = destinations.find((d) => d.category === categories[0].id)!;
+const chip =
+  "rounded-full border border-ink/25 px-5 py-2 text-sm font-medium transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-dust";
+---
+
+<section class="pb-20 md:pb-28" data-explorer>
+  <div class="wrap">
+    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter destinations">
+        <button type="button" data-filter="all" aria-pressed="true" class={chip}>All</button>
+        {
+          categories.map((c) => (
+            <button type="button" data-filter={c.id} aria-pressed="false" class={chip}>{c.label}</button>
+          ))
+        }
+      </div>
+      <p class="text-sm text-moss">Select a place to preview it, then open its page for the full picture.</p>
+    </div>
+
+    <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-14">
+      <!-- List, grouped by type -->
+      <div>
+        {
+          categories.map((c) => (
+            <div data-group={c.id} class="mb-10 last:mb-0">
+              <h2 class="font-display text-xl font-semibold">{c.title}</h2>
+              <p class="mt-1 text-sm text-moss">{c.intro}</p>
+              <ul class="mt-4 divide-y divide-ink/15 border-y border-ink/15">
+                {destinations
+                  .filter((d) => d.category === c.id)
+                  .map((d) => (
+                    <li>
+                      <button
+                        type="button"
+                        data-select={d.slug}
+                        aria-current={d.slug === first.slug ? "true" : "false"}
+                        class="flex w-full items-center justify-between gap-4 border-l-4 border-transparent px-4 py-4 text-left transition-colors hover:bg-sand/60 aria-[current=true]:border-tanzanite aria-[current=true]:bg-sand"
+                      >
+                        <span>
+                          <span class="block font-display text-xl font-semibold">{d.name}</span>
+                          <span class="block text-sm text-moss">{d.tagline}</span>
+                        </span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 shrink-0 fill-none stroke-current stroke-2 text-moss" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="m9 5 7 7-7 7" />
+                        </svg>
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+
+      <!-- Preview: sits above the list on small screens, beside it on large -->
+      <div data-panel-wrap class="order-first scroll-mt-6 self-start lg:order-last lg:sticky lg:top-8">
+        {
+          destinations.map((d, i) => (
+            <article data-panel={d.slug} hidden={d.slug !== first.slug}>
+              <div class="aspect-[4/3] overflow-hidden rounded-sm">
+                <Placeholder tone={i} />
+              </div>
+              <p class="mt-6 text-sm font-medium text-tanzanite">
+                {categories.find((c) => c.id === d.category)?.label}
+              </p>
+              <h3 class="mt-1 font-display text-4xl font-semibold tracking-tight">{d.name}</h3>
+              <p class="mt-3 max-w-xl text-lg leading-relaxed text-moss">{d.summary}</p>
+
+              <ul class="mt-6 space-y-2">
+                {d.highlights.map((h) => (
+                  <li class="flex gap-3">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="mt-1 size-4 shrink-0 fill-none stroke-tanzanite stroke-[2.5]" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m5 12 5 5L20 7" />
+                    </svg>
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div class="mt-6 border border-ink p-4">
+                <p class="text-sm text-moss">Best time to go</p>
+                <p class="mt-1">{d.bestTime}</p>
+              </div>
+
+              <div class="mt-6 flex flex-wrap gap-3">
+                <Button href={`/destinations/${d.slug}`} variant="solid">Explore {d.name}</Button>
+                <Button href="/contact-us" variant="outline">Plan a trip</Button>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-explorer]");
+
+  if (root) {
+    const buttons = root.querySelectorAll<HTMLButtonElement>("[data-select]");
+    const panels = root.querySelectorAll<HTMLElement>("[data-panel]");
+    const filters = root.querySelectorAll<HTMLButtonElement>("[data-filter]");
+    const groups = root.querySelectorAll<HTMLElement>("[data-group]");
+    const panelWrap = root.querySelector<HTMLElement>("[data-panel-wrap]");
+    const filterValues = new Set(Array.from(filters, (f) => f.dataset.filter));
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isSmall = () => window.matchMedia("(max-width: 63.999rem)").matches;
+
+    const select = (slug: string, opts: { scroll?: boolean; updateHash?: boolean } = {}) => {
+      const { scroll = false, updateHash = true } = opts;
+      buttons.forEach((b) => b.setAttribute("aria-current", String(b.dataset.select === slug)));
+      panels.forEach((p) => {
+        p.hidden = p.dataset.panel !== slug;
+      });
+      if (updateHash) history.replaceState(null, "", `#${slug}`);
+      // On small screens the preview is above the list, so bring it into view
+      if (scroll && panelWrap && isSmall()) {
+        panelWrap.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      }
+    };
+
+    const filter = (value: string) => {
+      filters.forEach((f) => f.setAttribute("aria-pressed", String(f.dataset.filter === value)));
+      groups.forEach((g) => {
+        g.hidden = value !== "all" && g.dataset.group !== value;
+      });
+      // If the selected place was filtered out, select the first one still visible
+      const current = root.querySelector<HTMLButtonElement>('[data-select][aria-current="true"]');
+      if (!current || current.closest<HTMLElement>("[data-group]")?.hidden) {
+        const next = root.querySelector<HTMLButtonElement>("[data-group]:not([hidden]) [data-select]");
+        if (next?.dataset.select) select(next.dataset.select, { updateHash: false });
+      }
+    };
+
+    buttons.forEach((b) => b.addEventListener("click", () => b.dataset.select && select(b.dataset.select, { scroll: true })));
+    filters.forEach((f) => f.addEventListener("click", () => f.dataset.filter && filter(f.dataset.filter)));
+
+    // Deep links: /destinations#beach filters, /destinations#zanzibar selects
+    const applyHash = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (!id) return;
+      if (filterValues.has(id)) {
+        filter(id);
+      } else if (root.querySelector(`[data-select="${CSS.escape(id)}"]`)) {
+        filter("all");
+        select(id, { updateHash: false });
+      }
+    };
+    applyHash();
+    window.addEventListener("hashchange", applyHash);
+  }
+</script>

@@ -1,0 +1,17 @@
+---
+// Shared wrapper: spacing, optional tinted background and optional heading
+interface Props {
+  heading?: string;
+  background?: "plain" | "tinted";
+}
+const { heading, background = "plain" } = Astro.props;
+---
+
+<section class:list={["py-14 md:py-20", background === "tinted" && "bg-sand/50"]}>
+  <div class="wrap">
+    {heading && <h2 class="font-display text-3xl font-semibold tracking-tight text-balance md:text-4xl">{heading}</h2>}
+    <div class:list={[heading && "mt-8"]}>
+      <slot />
+    </div>
+  </div>
+</section>

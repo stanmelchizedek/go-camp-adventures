@@ -1,0 +1,78 @@
+---
+import SectionHead from "../SectionHead.astro";
+import Placeholder from "../Placeholder.astro";
+import { getCategory } from "../../data/destinations";
+import { getDestinations } from "../../lib/destinations";
+
+const destinations = await getDestinations();
+
+const cat = getCategory("safari");
+const parks = destinations.filter((d) => d.category === "safari");
+const arrow =
+  "flex size-11 items-center justify-center rounded-full border border-ink/30 transition-colors hover:border-ink hover:bg-ink hover:text-dust";
+---
+
+<!-- Safari: a swipeable row of tall photo cards -->
+<section id="safari" class="py-20 md:py-28" data-scroller>
+  <div class="wrap">
+    <SectionHead label={cat.label} title={cat.title}>
+      <p class="text-moss">{cat.intro}</p>
+      <div class="flex gap-2">
+        <button type="button" data-scroller-prev aria-label="Previous parks" class={arrow}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2"><path d="m15 5-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+        <button type="button" data-scroller-next aria-label="Next parks" class={arrow}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2"><path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+      </div>
+    </SectionHead>
+  </div>
+
+  <ul
+    data-scroller-track
+    aria-label="Safari destinations"
+    tabindex="0"
+    class="bleed-pad mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4"
+  >
+    {
+      parks.map((d, i) => (
+        <li class="w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-[30%]">
+          <a href={`/destinations/${d.slug}`} class="group relative block aspect-[3/4] overflow-hidden rounded-sm">
+            <div class="absolute inset-0 transition-transform duration-700 motion-safe:group-hover:scale-105">
+              <Placeholder tone={i} />
+            </div>
+            <div aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/25 to-transparent" />
+            <span
+              aria-hidden="true"
+              class="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-ink/70 text-white transition-colors group-hover:bg-ochre group-hover:text-ink"
+            >
+              <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
+            </span>
+            <div class="absolute inset-x-0 bottom-0 p-5 text-white">
+              <p class="text-sm text-white/80">{d.tagline}</p>
+              <h3 class="mt-1 font-display text-2xl font-semibold">{d.name}</h3>
+              <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-white/80">{d.blurb}</p>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-scroller]").forEach((root) => {
+    const track = root.querySelector<HTMLElement>("[data-scroller-track]");
+    if (!track) return;
+
+    const scrollByCard = (direction: number) => {
+      const card = track.firstElementChild as HTMLElement | null;
+      const step = card ? card.getBoundingClientRect().width + 16 : track.clientWidth * 0.8;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      track.scrollBy({ left: direction * step, behavior: reduce ? "auto" : "smooth" });
+    };
+
+    root.querySelector("[data-scroller-prev]")?.addEventListener("click", () => scrollByCard(-1));
+    root.querySelector("[data-scroller-next]")?.addEventListener("click", () => scrollByCard(1));
+  });
+</script>

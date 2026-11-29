@@ -1,0 +1,22 @@
+---
+import BlockShell from "./BlockShell.astro";
+import type { FactsBlock } from "../../../lib/types";
+
+interface Props {
+  block: FactsBlock;
+}
+const { block } = Astro.props;
+---
+
+<BlockShell heading={block.heading} background={block.background}>
+  <dl class="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+    {
+      block.items.map((f) => (
+        <div class="border-t border-ink pt-4">
+          <dt class="text-sm text-moss">{f.label}</dt>
+          <dd class="mt-1 font-display text-2xl font-semibold">{f.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</BlockShell>

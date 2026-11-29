@@ -1,0 +1,52 @@
+---
+import SectionHead from "../SectionHead.astro";
+import Placeholder from "../Placeholder.astro";
+import { getCategory } from "../../data/destinations";
+import { getDestinations } from "../../lib/destinations";
+
+const destinations = await getDestinations();
+
+const cat = getCategory("trekking");
+const routes = destinations.filter((d) => d.category === "trekking");
+---
+
+<!-- Trekking: big editorial rows; the name slides and the arrow fills on hover -->
+<section id="trekking" class="py-20 md:py-28">
+  <div class="wrap">
+    <SectionHead label={cat.label} title={cat.title}>
+      <p class="text-moss">{cat.intro}</p>
+    </SectionHead>
+
+    <ul class="mt-12 border-t border-ink">
+      {
+        routes.map((d, i) => (
+          <li class="border-b border-ink">
+            <a
+              href={`/destinations/${d.slug}`}
+              class="group grid items-center gap-6 py-8 transition-colors hover:bg-sand/50 md:grid-cols-[1fr_auto] md:gap-10 md:px-4"
+            >
+              <div>
+                <p class="text-sm text-moss">{d.tagline}</p>
+                <h3 class="mt-1 font-display text-5xl font-semibold leading-none tracking-tight transition-transform duration-300 motion-safe:group-hover:translate-x-3 md:text-7xl">
+                  {d.name}
+                </h3>
+                <p class="mt-4 max-w-xl text-lg leading-relaxed text-moss">{d.blurb}</p>
+              </div>
+              <div class="flex items-center gap-6">
+                <div class="aspect-[16/9] w-full overflow-hidden rounded-sm md:aspect-[4/3] md:w-64">
+                  <Placeholder tone={i + 1} />
+                </div>
+                <span
+                  aria-hidden="true"
+                  class="hidden size-14 shrink-0 items-center justify-center rounded-full border border-ink transition-colors group-hover:bg-ink group-hover:text-dust md:flex"
+                >
+                  <svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
+                </span>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,26 @@
+---
+import type { QuoteBlock } from "../../../lib/types";
+
+interface Props {
+  block: QuoteBlock;
+}
+const { block } = Astro.props;
+---
+
+<section class:list={["py-14 md:py-20", block.background === "tinted" && "bg-sand/50"]}>
+  <div class="wrap">
+    <figure class="max-w-4xl">
+      <blockquote class="font-display text-3xl font-semibold leading-tight tracking-tight text-balance md:text-5xl">
+        {block.quote}
+      </blockquote>
+      {
+        block.author && (
+          <figcaption class="mt-6 text-sm">
+            <span class="font-semibold">{block.author}</span>
+            {block.role && <span class="block text-moss">{block.role}</span>}
+          </figcaption>
+        )
+      }
+    </figure>
+  </div>
+</section>

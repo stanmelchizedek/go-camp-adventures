@@ -1,0 +1,22 @@
+---
+interface Props {
+  categoryId: string;
+  categoryLabel: string;
+  name: string;
+  tone?: "dark" | "light";
+}
+const { categoryId, categoryLabel, name, tone = "dark" } = Astro.props;
+const muted = tone === "light" ? "text-white/80" : "text-moss";
+const hover = tone === "light" ? "hover:text-white" : "hover:text-ink";
+const current = tone === "light" ? "text-white" : "text-ink";
+---
+
+<nav aria-label="Breadcrumb" class:list={["text-sm", muted]}>
+  <ol class="flex flex-wrap items-center gap-2">
+    <li><a href="/destinations" class={hover}>Destinations</a></li>
+    <li aria-hidden="true">/</li>
+    <li><a href={`/destinations#${categoryId}`} class={hover}>{categoryLabel}</a></li>
+    <li aria-hidden="true">/</li>
+    <li aria-current="page" class={current}>{name}</li>
+  </ol>
+</nav>
