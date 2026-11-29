@@ -1,0 +1,67 @@
+---
+// Price per person by group size (rows) and travel style (columns).
+// A table on larger screens, one card per style on phones.
+import BlockShell from "./BlockShell.astro";
+import type { PricingBlock } from "../../../lib/types";
+
+interface Props {
+  block: PricingBlock;
+}
+const { block } = Astro.props;
+---
+
+<BlockShell heading={block.heading ?? "Prices per person"} background={block.background} id="pricing">
+  {block.intro && <p class="mb-8 max-w-2xl text-lg leading-relaxed text-moss">{block.intro}</p>}
+
+  {
+    block.rows.length > 0 && block.tiers.length > 0 && (
+      <>
+        <div class="hidden overflow-x-auto md:block">
+          <table class="w-full border-collapse text-left">
+            <caption class="sr-only">Price per person by group size and travel style</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="p-3 align-bottom text-sm font-normal text-moss">Group size</th>
+                {block.tiers.map((t) => (
+                  <th scope="col" class="border-b border-ink p-3 align-bottom">
+                    <span class="block font-display text-xl font-semibold">{t.label}</span>
+                    {t.summary && <span class="mt-1 block text-sm font-normal text-moss">{t.summary}</span>}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((r) => (
+                <tr class="border-b border-ink/15">
+                  <th scope="row" class="p-3 font-medium">{r.label}</th>
+                  {block.tiers.map((t) => (
+                    <td class="p-3 font-display text-xl font-semibold">{r.prices[t.id] ?? "–"}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <ul class="space-y-4 md:hidden">
+          {block.tiers.map((t) => (
+            <li class="border border-ink p-5">
+              <h3 class="font-display text-xl font-semibold">{t.label}</h3>
+              {t.summary && <p class="mt-1 text-sm text-moss">{t.summary}</p>}
+              <dl class="mt-4 divide-y divide-ink/15">
+                {block.rows.map((r) => (
+                  <div class="flex items-baseline justify-between gap-4 py-2.5">
+                    <dt class="text-moss">{r.label}</dt>
+                    <dd class="font-display text-lg font-semibold">{r.prices[t.id] ?? "–"}</dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+
+  {block.note && <p class="mt-6 max-w-2xl text-sm leading-relaxed text-moss">{block.note}</p>}
+</BlockShell>

@@ -1,0 +1,32 @@
+---
+import SectionHead from "../SectionHead.astro";
+import TripCard from "./TripCard.astro";
+import type { ItineraryCategory } from "../../data/itineraries";
+import type { ItineraryPage } from "../../lib/types";
+
+interface Props {
+  category: ItineraryCategory;
+  trips: ItineraryPage[];
+  tinted?: boolean;
+}
+const { category, trips, tinted = false } = Astro.props;
+---
+
+{
+  trips.length > 0 && (
+    <section id={category.id} class:list={["py-16 md:py-24", tinted && "bg-sand/50"]}>
+      <div class="wrap">
+        <SectionHead label={category.label} title={category.title}>
+          <p class="text-moss">{category.intro}</p>
+        </SectionHead>
+        <ul class="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {trips.map((t, i) => (
+            <li>
+              <TripCard trip={t} tone={i} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

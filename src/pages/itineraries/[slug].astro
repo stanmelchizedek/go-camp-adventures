@@ -1,0 +1,114 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import Placeholder from "../../components/Placeholder.astro";
+import ContactPanel from "../../components/about/ContactPanel.astro";
+import ItineraryHero from "../../components/itineraries/ItineraryHero.astro";
+import TripFacts from "../../components/itineraries/TripFacts.astro";
+import TripCard from "../../components/itineraries/TripCard.astro";
+import BookingCard from "../../components/itineraries/BookingCard.astro";
+import BlockRenderer from "../../components/destinations/blocks/BlockRenderer.astro";
+import { getCategory } from "../../data/destinations";
+import { getItineraryCategory } from "../../data/itineraries";
+import { getDestinations } from "../../lib/destinations";
+import { defaultItineraryBlocks, getItineraries } from "../../lib/itineraries";
+
+export async function getStaticPaths() {
+  const all = await getItineraries();
+  return all.map((t) => ({ params: { slug: t.slug }, props: { t } }));
+}
+
+const { t } = Astro.props;
+const category = getItineraryCategory(t.category);
+const blocks = t.blocks?.length ? t.blocks : defaultItineraryBlocks(t);
+const immersive = t.heroStyle === "immersive";
+const hasPricing = blocks.some((b) => b.type === "pricing");
+
+// Quick facts under the hero
+const facts: { label: string; value: string }[] = [{ label: "Duration", value: `${t.days} days` }];
+if (t.groupSize) facts.push({ label: "Group size", value: t.groupSize });
+if (t.activityLevel) facts.push({ label: "Activity level", value: t.activityLevel });
+if (t.season) facts.push({ label: "Best season", value: t.season });
+facts.push(...(t.facts ?? []));
+
+// Places on this trip link to the Destinations pages
+const allDestinations = await getDestinations();
+const places = t.destinations.map((s) => allDestinations.find((d) => d.slug === s)).filter((d) => d !== undefined);
+
+// Other trips: same type first
+const all = await getItineraries();
+const others = all.filter((x) => x.slug !== t.slug);
+const similar = [...others.filter((x) => x.category === t.category), ...others.filter((x) => x.category !== t.category)].slice(0, 4);
+---
+
+<Layout
+  title={t.seo?.title ?? `${t.title} | Itineraries | Go Camp Adventures`}
+  description={t.seo?.description ?? t.blurb}
+>
+  <Header overlay={immersive} />
+  <main id="main">
+    <ItineraryHero trip={t} categoryId={category.id} categoryLabel={category.label} />
+    <TripFacts items={facts} />
+
+    <section class="pt-6 md:pt-10">
+      <div class="wrap grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
+        <!-- Blocks are made for full-width pages; here they sit in the left column,
+             so remove their own page gutters, tints and extra spacing. -->
+        <div class="[&_.wrap]:max-w-none [&_.wrap]:px-0 [&_section]:bg-transparent [&_section]:py-8 md:[&_section]:py-10">
+          <BlockRenderer blocks={blocks} current={{ related: t.destinations, accommodations: t.accommodations ?? [] }} />
+        </div>
+        <BookingCard trip={t} hasPricing={hasPricing} />
+      </div>
+    </section>
+
+    {
+      places.length > 0 && (
+        <section class="py-16 md:py-24">
+          <div class="wrap">
+            <h2 class="font-display text-3xl font-semibold tracking-tight md:text-4xl">Where you'll go</h2>
+            <ul class="mt-8 grid gap-8 md:grid-cols-3 md:gap-6">
+              {places.map((p, i) => (
+                <li>
+                  <a href={`/destinations/${p.slug}`} class="group block">
+                    <div class="aspect-[4/3] overflow-hidden rounded-sm">
+                      <Placeholder src={p.heroImage?.src} alt={p.heroImage?.alt} tone={i} />
+                    </div>
+                    <p class="mt-4 text-sm text-moss">{getCategory(p.category).label}</p>
+                    <h3 class="mt-1 font-display text-2xl font-semibold underline-offset-4 group-hover:underline">{p.name}</h3>
+                    <p class="mt-1 text-moss">{p.blurb}</p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      similar.length > 0 && (
+        <section class="bg-sand/50 py-16 md:py-24">
+          <div class="wrap">
+            <h2 class="font-display text-3xl font-semibold tracking-tight md:text-4xl">More trips</h2>
+            <ul class="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {similar.map((s, i) => (
+                <li>
+                  <TripCard trip={s} tone={i} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    <div class="pt-16 md:pt-24">
+      <ContactPanel />
+    </div>
+  </main>
+  <!-- Space for the phone enquiry bar -->
+  <div class="pb-16 lg:pb-0">
+    <Footer />
+  </div>
+</Layout>

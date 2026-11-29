@@ -1,0 +1,21 @@
+---
+interface Props {
+  items: { label: string; value: string }[];
+}
+const { items } = Astro.props;
+---
+
+<section class="pb-4 pt-2">
+  <div class="wrap">
+    <dl class="grid gap-x-8 gap-y-6 border-y border-ink py-6 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        items.map((f) => (
+          <div>
+            <dt class="text-sm text-moss">{f.label}</dt>
+            <dd class="mt-1 text-lg font-semibold">{f.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>

@@ -1,0 +1,73 @@
+---
+// Where you'll stay, grouped by travel style, with a photo gallery for each place
+import BlockShell from "./BlockShell.astro";
+import Placeholder from "../../Placeholder.astro";
+import { priceTiers } from "../../../data/accommodations";
+import { getAccommodations } from "../../../lib/accommodations";
+import { wpEnabled } from "../../../lib/wordpress";
+import type { AccommodationBlock, BlockContext } from "../../../lib/types";
+
+interface Props {
+  block: AccommodationBlock;
+  current: BlockContext;
+}
+const { block, current } = Astro.props;
+
+// Use the places picked in this block, or the trip's own list
+const all = await getAccommodations();
+const slugs = block.slugs?.length ? block.slugs : (current.accommodations ?? []);
+const items = slugs.map((s) => all.find((a) => a.slug === s)).filter((a) => a !== undefined);
+const groups = priceTiers
+  .map((tier) => ({ tier, items: items.filter((a) => a.tier === tier.id) }))
+  .filter((g) => g.items.length > 0);
+---
+
+{
+  groups.length > 0 && (
+    <BlockShell heading={block.heading ?? "Where you'll stay"} background={block.background} id="accommodation">
+      {block.intro && <p class="mb-8 max-w-2xl text-lg leading-relaxed text-moss">{block.intro}</p>}
+      <div class="space-y-12">
+        {groups.map((g) => (
+          <div>
+            <h3 class="font-display text-2xl font-semibold">{g.tier.label}</h3>
+            <ul class="mt-5 grid gap-8 sm:grid-cols-2">
+              {g.items.map((a, i) => {
+                const [lead, ...rest] = a.images;
+                // With no photos yet (local data) show three placeholder thumbnails
+                const thumbs = a.images.length ? rest.slice(0, 3) : wpEnabled ? [] : [undefined, undefined, undefined];
+                return (
+                  <li>
+                    <article>
+                      <div class="aspect-[16/10] overflow-hidden rounded-sm">
+                        <Placeholder src={lead?.src} alt={lead?.alt} tone={i} />
+                      </div>
+                      {thumbs.length > 0 && (
+                        <ul class="mt-1.5 grid grid-cols-3 gap-1.5">
+                          {thumbs.map((im, j) => (
+                            <li class="aspect-[4/3] overflow-hidden rounded-sm">
+                              <Placeholder src={im?.src} alt={im?.alt} tone={i + j + 1} />
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <p class="mt-4 text-sm text-moss">{[a.type, a.location].filter(Boolean).join(", ")}</p>
+                      <h4 class="mt-1 font-display text-2xl font-semibold">{a.name}</h4>
+                      {a.summary && <p class="mt-2 leading-relaxed text-moss">{a.summary}</p>}
+                      {a.amenities.length > 0 && (
+                        <ul class="mt-3 flex flex-wrap gap-2">
+                          {a.amenities.map((x) => (
+                            <li class="rounded-full border border-ink/25 px-3 py-1 text-sm">{x}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </article>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </BlockShell>
+  )
+}

@@ -1,13 +1,16 @@
 ---
 // Turns the list of blocks into page sections, in the order set in WordPress.
 // To add a new block type: add its interface in lib/types.ts, a component here,
-// a case in lib/destinations.ts (toBlocks) and a line below.
-import type { Block, DestinationPage } from "../../../lib/types";
+// a case in lib/acf.ts (toBlocks) and a line below.
+import type { Block, BlockContext } from "../../../lib/types";
 import Text from "./Text.astro";
 import Highlights from "./Highlights.astro";
 import Facts from "./Facts.astro";
 import Gallery from "./Gallery.astro";
 import Itinerary from "./Itinerary.astro";
+import Pricing from "./Pricing.astro";
+import Accommodation from "./Accommodation.astro";
+import Inclusions from "./Inclusions.astro";
 import Faq from "./Faq.astro";
 import Quote from "./Quote.astro";
 import Callout from "./Callout.astro";
@@ -15,7 +18,8 @@ import Related from "./Related.astro";
 
 interface Props {
   blocks: Block[];
-  current: DestinationPage;
+  /** Default destination and accommodation slugs for blocks that have none of their own */
+  current: BlockContext;
 }
 const { blocks, current } = Astro.props;
 ---
@@ -27,6 +31,9 @@ const { blocks, current } = Astro.props;
     b.type === "facts" ? <Facts block={b} /> :
     b.type === "gallery" ? <Gallery block={b} /> :
     b.type === "itinerary" ? <Itinerary block={b} /> :
+    b.type === "pricing" ? <Pricing block={b} /> :
+    b.type === "accommodation" ? <Accommodation block={b} current={current} /> :
+    b.type === "inclusions" ? <Inclusions block={b} /> :
     b.type === "faq" ? <Faq block={b} index={i} /> :
     b.type === "quote" ? <Quote block={b} /> :
     b.type === "callout" ? <Callout block={b} /> :

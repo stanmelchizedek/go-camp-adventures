@@ -1,0 +1,46 @@
+---
+// Sticky price and enquiry card on large screens; a bottom bar on phones
+import Button from "../Button.astro";
+import { contactPanel } from "../../data/about";
+import type { ItineraryPage } from "../../lib/types";
+
+interface Props {
+  trip: ItineraryPage;
+  /** Show a link down to the pricing table */
+  hasPricing?: boolean;
+}
+const { trip, hasPricing = false } = Astro.props;
+const enquiry = `/contact-us?trip=${trip.slug}`;
+---
+
+<aside class="self-start border border-ink p-6 lg:sticky lg:top-8">
+  {
+    trip.priceFrom && (
+      <>
+        <p class="text-sm text-moss">From</p>
+        <p class="font-display text-4xl font-semibold tracking-tight">{trip.priceFrom}</p>
+        {trip.priceNote && <p class="text-sm text-moss">{trip.priceNote}</p>}
+        {hasPricing && <a href="#pricing" class="mt-2 inline-block text-sm underline underline-offset-4 hover:text-tanzanite">See prices by travel style</a>}
+        <hr class="my-5 border-ink/20" />
+      </>
+    )
+  }
+  <p class="font-display text-xl font-semibold">Interested in this trip?</p>
+  <p class="mt-2 text-moss">Tell us your dates and who is travelling, and we will plan it with you.</p>
+  <div class="mt-5 flex flex-col gap-3">
+    <Button href={enquiry} variant="solid">Enquire about this trip</Button>
+    <Button href={`tel:${contactPanel.phone}`} variant="outline">Call us</Button>
+  </div>
+</aside>
+
+<div class="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-ink/15 bg-dust px-5 py-3 lg:hidden">
+  <p>
+    {trip.priceFrom && (
+      <>
+        <span class="block text-xs text-moss">From</span>
+        <strong class="font-display text-xl">{trip.priceFrom}</strong>
+      </>
+    )}
+  </p>
+  <Button href={enquiry} variant="solid">Enquire</Button>
+</div>
