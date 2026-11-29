@@ -2,9 +2,24 @@
 import Button from "./Button.astro";
 ---
 
-<section data-dark class="relative isolate grid min-h-screen place-items-center overflow-hidden bg-ink px-5 py-32 text-center text-white">
+<section
+  data-dark
+  class="relative isolate grid min-h-screen place-items-center overflow-hidden bg-ink px-5 py-32 text-center text-white"
+>
   <!-- Swap this block for a real photo: <img src="..." alt="" class="absolute inset-0 -z-20 h-full w-full object-cover" /> -->
-  <div aria-hidden="true" class="absolute inset-0 -z-20 bg-linear-to-b from-[#24392f] via-[#16221d] to-[#0e1713]"></div>
+  <video
+    autoplay
+    muted
+    loop
+    playsinline
+    class="absolute inset-0 -z-20 h-full w-full object-cover"
+  >
+    <source src="https://photos.smugmug.com/photos/i-Wv6psh2/0/NXPw5mg8bXNd6vWWtGBgSzr2ffwHtJkg7K93rkqwW/1280/i-Wv6psh2-1280.mp4" type="video/mp4" />
+  </video>
+  <!-- <div
+    aria-hidden="true"
+    class="absolute inset-0 -z-20 bg-linear-to-b from-[#24392f] via-[#16221d] to-[#0e1713] opacity-5"
+  ></div> -->
   <div aria-hidden="true" class="absolute inset-0 -z-10 bg-ink/30"></div>
 
   <div class="mx-auto max-w-4xl">
@@ -15,8 +30,12 @@ import Button from "./Button.astro";
       Customize your dream safari experience with Go Camp Adventures.
     </p>
     <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
-      <Button href="#plan" variant="accent" class="px-6 py-3">Plan a trip</Button>
-      <Button href="#trips" variant="outline-light" class="px-6 py-3">Browse trips</Button>
+      <Button href="#plan" variant="accent" class="px-6 py-3">
+        Plan a trip
+      </Button>
+      <Button href="#trips" variant="outline-light" class="px-6 py-3">
+        Browse trips
+      </Button>
     </div>
   </div>
 </section>
