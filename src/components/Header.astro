@@ -11,8 +11,7 @@ const links = [
   { label: "Home", href: "/" },
   { label: "About us", href: "/about-us" },
   { label: "Destinations", href: "/destinations" },
-  { label: "Activities", href: "/activities" },
-  { label: "Travel info", href: "/travel-info" },
+  { label: "Tours", href: "/itineraries" },
   { label: "Accommodation", href: "/accommodation" },
   { label: "Contact us", href: "/contact-us" },
 ];
@@ -30,18 +29,7 @@ const links = [
       href="/"
       class="flex items-center gap-2 font-display text-lg font-medium tracking-tight"
     >
-      <svg
-        viewBox="0 0 32 32"
-        aria-hidden="true"
-        class:list={["size-6", overlay ? "text-ochre" : "text-tanzanite"]}
-      >
-        <path
-          fill="currentColor"
-          fill-rule="evenodd"
-          d="M16 6 5 25h22L16 6Zm0 8.4L20.6 25h-9.2L16 14.4Z"
-        />
-      </svg>
-      Go Camp
+      <img src="/logo.png" alt="Go Camp Adventures Logo" class="h-20 w-auto" />
     </a>
     <nav aria-label="Main" class="hidden items-center gap-8 text-sm md:flex">
       {links.map((l) => (
