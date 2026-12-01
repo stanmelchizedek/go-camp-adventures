@@ -2,53 +2,144 @@
 import Button from "./Button.astro";
 
 interface Props {
+  /** true: transparent, white text, sits on top of a hero. false: normal flow, dark text. */
   overlay?: boolean;
 }
-
 const { overlay = true } = Astro.props;
 
 const links = [
   { label: "Home", href: "/" },
   { label: "About us", href: "/about-us" },
   { label: "Destinations", href: "/destinations" },
-  { label: "Tours", href: "/itineraries" },
+  { label: "Itineraries", href: "/itineraries" },
   { label: "Accommodation", href: "/accommodation" },
+  // { label: "Travel info", href: "/travel-info" }, // add back once the page exists
   { label: "Contact us", href: "/contact-us" },
 ];
+
+// Where the main button goes. "/build-a-trip" for the trip builder, or "/contact-us" for the general form.
+const ctaHref = "/build-a-trip";
+
+// Ignore a trailing slash so production builds match too
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+
+// A link is "current" on its own page and on pages inside it (/destinations/serengeti highlights Destinations)
+const isActive = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+const ariaCurrent = (href: string) => (path === href ? "page" : isActive(href) ? "true" : undefined);
+
+const linkBase = "transition-colors";
+const linkTone = overlay ? "text-white/80 hover:text-white" : "text-moss hover:text-ink";
+const linkActive = overlay ? "font-semibold text-white" : "font-semibold text-ink";
 ---
 
 <header
   data-dark={overlay ? "" : undefined}
-  class:list={[
-    "z-20",
-    overlay ? "absolute inset-x-0 top-0 text-white" : "relative text-ink",
-  ]}
+  class:list={["z-20", overlay ? "absolute inset-x-0 top-0 text-white" : "relative text-ink"]}
 >
   <div class="wrap flex items-center justify-between py-5">
-    <a
-      href="/"
-      class="flex items-center gap-2 font-display text-lg font-medium tracking-tight"
-    >
-      <img src="/logo.png" alt="Go Camp Adventures Logo" class="h-20 w-auto" />
+    <a href="/" class="flex items-center gap-2 font-display text-lg font-semibold tracking-tight">
+      <svg viewBox="0 0 32 32" aria-hidden="true" class:list={["size-6", overlay ? "text-ochre" : "text-tanzanite"]}>
+        <path fill="currentColor" fill-rule="evenodd" d="M16 6 5 25h22L16 6Zm0 8.4L20.6 25h-9.2L16 14.4Z" />
+      </svg>
+      Go Camp
     </a>
-    <nav aria-label="Main" class="hidden items-center gap-8 text-sm md:flex">
-      {links.map((l) => (
-        <a
-          href={l.href}
-          class:list={[
-            "transition-colors",
-            overlay
-              ? "text-white/80 hover:text-white"
-              : "text-moss hover:text-ink",
-          ]}
-          aria-current={Astro.url.pathname === l.href ? "page" : undefined}
-        >
-          {l.label}
-        </a>
-      ))}
+
+    <nav aria-label="Main" class="hidden items-center gap-6 text-sm lg:flex xl:gap-8">
+      {
+        links.map((l) => (
+          <a
+            href={l.href}
+            aria-current={ariaCurrent(l.href)}
+            class:list={[linkBase, isActive(l.href) ? linkActive : linkTone]}
+          >
+            {l.label}
+          </a>
+        ))
+      }
     </nav>
-    <Button href="#plan" variant={overlay ? "accent" : "solid"}>
-      Plan a trip
-    </Button>
+
+    <div class="flex items-center gap-3">
+      <div class="hidden sm:block">
+        <Button href={ctaHref} variant={overlay ? "accent" : "solid"}>Build a trip</Button>
+      </div>
+      <button
+        type="button"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Open menu"
+        class:list={[
+          "group flex size-11 items-center justify-center rounded-full border transition-colors lg:hidden",
+          overlay ? "border-white/40 hover:bg-white/10" : "border-ink/30 hover:bg-ink/5",
+        ]}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2 group-aria-expanded:hidden" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="hidden size-5 fill-none stroke-current stroke-2 group-aria-expanded:block" stroke-linecap="round">
+          <path d="m6 6 12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu: always a dark panel so it reads on any page -->
+  <div
+    id="mobile-menu"
+    data-dark
+    hidden
+    class="absolute inset-x-0 top-full border-t border-white/10 bg-ink text-white lg:hidden"
+  >
+    <nav aria-label="Mobile" class="wrap flex flex-col py-4">
+      {
+        links.map((l) => (
+          <a
+            href={l.href}
+            aria-current={ariaCurrent(l.href)}
+            class:list={[
+              "border-b border-white/10 py-3.5 text-lg transition-colors hover:text-white",
+              isActive(l.href) ? "font-semibold text-white" : "text-white/80",
+            ]}
+          >
+            {l.label}
+          </a>
+        ))
+      }
+      <div class="pb-2 pt-5">
+        <Button href={ctaHref} variant="accent" class="w-full py-3">Build a trip</Button>
+      </div>
+    </nav>
   </div>
 </header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = document.getElementById("mobile-menu");
+
+  if (toggle && menu) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      menu.hidden = !open;
+    };
+
+    toggle.addEventListener("click", () => setOpen(menu.hidden));
+
+    // Close after choosing a link (anchor links don't reload the page)
+    menu.addEventListener("click", (e) => {
+      if ((e.target as HTMLElement).closest("a")) setOpen(false);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !menu.hidden) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    // If the window grows to desktop width, reset the menu
+    window.matchMedia("(min-width: 64rem)").addEventListener("change", (e) => {
+      if (e.matches) setOpen(false);
+    });
+  }
+</script>

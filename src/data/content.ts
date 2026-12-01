@@ -72,5 +72,5 @@ export const footerColumns = [
   { title: "Trips", links: ["Safaris", "Trekking", "Beach holidays", "Culture", "Custom trips"] },
   { title: "Company", links: ["About us", "Why us", "Testimonials", "Blog"] },
   { title: "Help", links: ["FAQ", "Booking terms", "Travel insurance", "Contact us"] },
-  { title: "Plan", links: ["Plan a trip", "Browse trips", "Destinations", "Newsletter"] },
+  { title: "Plan", links: ["Build a trip", "Browse trips", "Destinations", "Newsletter"] },
 ];
