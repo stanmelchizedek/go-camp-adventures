@@ -22,7 +22,7 @@ const { activities } = Astro.props;
           )}
           <div class="min-w-0">
             <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span class="font-semibold">{a.name}</span>
+              <span class="font-medium">{a.name}</span>
               {a.duration && <span class="text-sm text-moss">{a.duration}</span>}
               {a.optional && <span class="rounded-full border border-ink/25 px-2.5 py-0.5 text-xs">Optional</span>}
             </p>

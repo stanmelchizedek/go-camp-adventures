@@ -8,6 +8,7 @@ import ItineraryHero from "../../components/itineraries/ItineraryHero.astro";
 import TripFacts from "../../components/itineraries/TripFacts.astro";
 import TripCard from "../../components/itineraries/TripCard.astro";
 import BookingCard from "../../components/itineraries/BookingCard.astro";
+import TripEnquiryModal from "../../components/itineraries/TripEnquiryModal.astro";
 import BlockRenderer from "../../components/destinations/blocks/BlockRenderer.astro";
 import { getCategory } from "../../data/destinations";
 import { getItineraryCategory } from "../../data/itineraries";
@@ -111,4 +112,5 @@ const similar = [...others.filter((x) => x.category === t.category), ...others.f
   <div class="pb-16 lg:pb-0">
     <Footer />
   </div>
+  <TripEnquiryModal trip={t} />
 </Layout>

@@ -1,0 +1,14 @@
+---
+// Email subject, optional trip reference, and a spam trap that people never see
+interface Props {
+  subject: string;
+  trip?: string;
+}
+const { subject, trip = "" } = Astro.props;
+---
+
+<input type="hidden" name="_subject" value={subject} data-subject />
+<input type="hidden" name="trip" value={trip} data-trip />
+<div class="absolute -left-[9999px]" aria-hidden="true">
+  <label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+</div>

@@ -1,0 +1,119 @@
+---
+// A short enquiry form in a modal, opened from the booking card on a trip page.
+// Without JavaScript the buttons are plain links to the full contact form.
+import { contactPanel } from "../../data/about";
+import { travellerOptions } from "../../data/contact";
+import { fieldClass as field, labelClass as label, optionalClass as optional } from "../../lib/formClasses";
+import HiddenFields from "../forms/HiddenFields.astro";
+import SubmitRow from "../forms/SubmitRow.astro";
+import SuccessPanel from "../forms/SuccessPanel.astro";
+import type { ItineraryPage } from "../../lib/types";
+
+interface Props {
+  trip: ItineraryPage;
+}
+const { trip } = Astro.props;
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
+---
+
+<dialog
+  id="trip-enquiry"
+  aria-labelledby="trip-enquiry-title"
+  class="m-0 mt-auto max-h-[92svh] w-full max-w-none overflow-y-auto rounded-t-lg bg-dust p-0 text-ink backdrop:bg-ink/60 sm:m-auto sm:max-w-lg sm:rounded-lg"
+>
+  <div data-enquiry-root class="p-6 sm:p-8">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <p class="text-sm text-moss">Enquire about</p>
+        <h2 id="trip-enquiry-title" class="mt-1 font-display text-2xl font-medium leading-tight tracking-tight">{trip.title}</h2>
+        <p class="mt-1 text-sm text-moss">{trip.days} days. We reply within one working day.</p>
+      </div>
+      <button
+        type="button"
+        data-close
+        aria-label="Close"
+        class="flex size-10 shrink-0 items-center justify-center rounded-full border border-ink/30 transition-colors hover:border-ink hover:bg-ink hover:text-dust"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+
+    <form method="post" action={endpoint} data-enquiry-form data-fallback-email={contactPanel.email} class="mt-6 space-y-5">
+      <HiddenFields subject={`Enquiry: ${trip.title}`} trip={trip.slug} />
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label for="te-name" class={label}>Your name</label>
+          <input id="te-name" name="name" type="text" required autocomplete="name" autofocus class={field} />
+        </div>
+        <div>
+          <label for="te-email" class={label}>Email</label>
+          <input id="te-email" name="email" type="email" required autocomplete="email" class={field} />
+        </div>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label for="te-dates" class={label}>When? <span class={optional}>(optional)</span></label>
+          <input id="te-dates" name="dates" type="text" placeholder="e.g. June 2027" class={field} />
+        </div>
+        <div>
+          <label for="te-travellers" class={label}>Travellers <span class={optional}>(optional)</span></label>
+          <select id="te-travellers" name="travellers" class={field}>
+            <option value="">Not sure yet</option>
+            {travellerOptions.map((o) => <option value={o}>{o}</option>)}
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="te-message" class={label}>Anything we should know? <span class={optional}>(optional)</span></label>
+        <textarea id="te-message" name="message" rows="3" class={field}></textarea>
+      </div>
+
+      <SubmitRow label="Send enquiry" note="" />
+    </form>
+
+    <SuccessPanel closable />
+
+    <p class="mt-6 border-t border-ink/15 pt-5 text-sm text-moss">
+      Want to change this trip?
+      <a href={`/build-a-trip?from=${trip.slug}`} class="font-medium text-ink underline underline-offset-4">Build your own version</a>.
+      Prefer the full form?
+      <a href={`/contact-us?trip=${trip.slug}`} class="font-medium text-ink underline underline-offset-4">Contact us</a>.
+    </p>
+  </div>
+</dialog>
+
+<script>
+  import { initEnquiryForms, resetEnquiryForm } from "../../scripts/enquiry-form";
+
+  initEnquiryForms();
+
+  const dialog = document.querySelector<HTMLDialogElement>("#trip-enquiry");
+  if (dialog) {
+    const form = dialog.querySelector<HTMLFormElement>("form[data-enquiry-form]");
+
+    // Buttons are links to the contact page; with JavaScript they open the modal instead
+    document.querySelectorAll<HTMLElement>("[data-open-enquiry]").forEach((el) =>
+      el.addEventListener("click", (event) => {
+        event.preventDefault();
+        dialog.showModal();
+        document.documentElement.style.overflow = "hidden"; // stop the page scrolling behind it
+      }),
+    );
+
+    dialog.querySelectorAll<HTMLElement>("[data-close]").forEach((el) => el.addEventListener("click", () => dialog.close()));
+
+    // Clicking the dimmed backdrop closes it (the dialog itself has no padding, so only the backdrop hits it)
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener("close", () => {
+      document.documentElement.style.overflow = "";
+      // After a successful send, show the form again next time it opens
+      if (form && form.hidden) resetEnquiryForm(form);
+    });
+  }
+</script>

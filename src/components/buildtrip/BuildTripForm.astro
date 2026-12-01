@@ -1,0 +1,299 @@
+---
+// Build a trip: one page, one submit. Pick places, then the shape of the trip, then who to reply to.
+// Only name and email are required. A live "Your trip so far" panel shows what has been picked.
+import Placeholder from "../Placeholder.astro";
+import { contactPanel } from "../../data/about";
+import { priceTiers } from "../../data/accommodations";
+import { getStayStyle } from "../../data/accommodation-page";
+import { buildTripCopy, lengthOptions } from "../../data/buildtrip";
+import { languageOptions, travellerOptions } from "../../data/contact";
+import { categories } from "../../data/destinations";
+import { getDestinations } from "../../lib/destinations";
+import { getItineraries } from "../../lib/itineraries";
+import { fieldClass as field, labelClass as label, optionalClass as optional, pillClass as pill } from "../../lib/formClasses";
+import HiddenFields from "../forms/HiddenFields.astro";
+import SubmitRow from "../forms/SubmitRow.astro";
+import SuccessPanel from "../forms/SuccessPanel.astro";
+
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
+const destinations = await getDestinations();
+const trips = await getItineraries();
+
+// Ready-made trips, so "Start from" can preselect places and length
+const tripJson = JSON.stringify({
+  trips: trips.map((t) => ({ slug: t.slug, title: t.title, days: t.days, destinations: t.destinations })),
+}).replace(/</g, "\\u003c");
+
+const styleChoices = [
+  ...priceTiers.map((t) => ({ value: t.label, hint: getStayStyle(t.id)?.title ?? "" })),
+  { value: "Not sure yet", hint: "We will suggest what fits" },
+];
+---
+
+<div class="grid gap-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-20">
+  <div data-enquiry-root>
+    <script is:inline type="application/json" id="build-data" set:html={tripJson} />
+
+    <form id="build-trip" method="post" action={endpoint} data-enquiry-form data-fallback-email={contactPanel.email} class="space-y-14">
+      <HiddenFields subject="Build-a-trip request" />
+
+      <!-- Where -->
+      <section aria-labelledby="bt-where">
+        <h2 id="bt-where" class="font-display text-3xl font-medium tracking-tight">Where would you like to go?</h2>
+        <p class="mt-2 text-moss">Pick as many as you like. Not sure yet? Skip this and tell us in your message.</p>
+
+        <div class="mt-6">
+          <label for="bt-from" class={label}>Start from a ready-made trip <span class={optional}>(optional)</span></label>
+          <select id="bt-from" name="from" class={field + " sm:max-w-md"}>
+            <option value="">Start from scratch</option>
+            {trips.map((t) => <option value={t.title} data-slug={t.slug}>{t.title} ({t.days} days)</option>)}
+          </select>
+        </div>
+
+        {
+          categories.map((c) => (
+            <fieldset class="mt-8">
+              <legend class="text-sm font-medium text-tanzanite">{c.label}</legend>
+              <ul class="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                {destinations
+                  .filter((d) => d.category === c.id)
+                  .map((d, i) => (
+                    <li>
+                      <label class="relative block cursor-pointer">
+                        <input type="checkbox" name="destinations" value={d.name} data-slug={d.slug} class="peer sr-only" />
+                        <div class="aspect-[4/3] overflow-hidden rounded-sm ring-2 ring-transparent transition peer-checked:ring-tanzanite peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-tanzanite">
+                          <Placeholder src={d.heroImage?.src} alt="" tone={i} />
+                        </div>
+                        <span aria-hidden="true" class="absolute right-2 top-2 hidden size-7 items-center justify-center rounded-full bg-tanzanite text-white peer-checked:flex">
+                          <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current stroke-[2.5]" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7" /></svg>
+                        </span>
+                        <span class="mt-2 block font-display text-lg font-medium leading-snug">{d.name}</span>
+                        <span class="block text-sm text-moss">{d.tagline}</span>
+                      </label>
+                    </li>
+                  ))}
+              </ul>
+            </fieldset>
+          ))
+        }
+      </section>
+
+      <!-- Shape -->
+      <section aria-labelledby="bt-shape" class="space-y-8">
+        <h2 id="bt-shape" class="font-display text-3xl font-medium tracking-tight">What shape should it take?</h2>
+
+        <fieldset>
+          <legend class={label}>How long?</legend>
+          <div class="mt-2 flex flex-wrap gap-2">
+            {
+              lengthOptions.map((o) => (
+                <label>
+                  <input type="radio" name="length" value={o.label} data-max-days={o.maxDays} class="peer sr-only" />
+                  <span class={pill}>{o.label}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend class={label}>Travel style</legend>
+          <div class="mt-2 grid gap-3 sm:grid-cols-2">
+            {
+              styleChoices.map((s) => (
+                <label class="block">
+                  <input type="radio" name="style" value={s.value} class="peer sr-only" />
+                  <span class="block cursor-pointer rounded-sm border border-ink/30 p-4 transition-colors hover:border-ink peer-checked:border-ink peer-checked:bg-sand peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-tanzanite">
+                    <span class="block font-medium">{s.value}</span>
+                    {s.hint && <span class="block text-sm text-moss">{s.hint}</span>}
+                  </span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="bt-dates" class={label}>When are you thinking of travelling? <span class={optional}>(optional)</span></label>
+            <input id="bt-dates" name="dates" type="text" placeholder="e.g. June 2027, or flexible" class={field} />
+          </div>
+          <div>
+            <label for="bt-travellers" class={label}>How many travellers? <span class={optional}>(optional)</span></label>
+            <select id="bt-travellers" name="travellers" class={field}>
+              <option value="">Not sure yet</option>
+              {travellerOptions.map((o) => <option value={o}>{o}</option>)}
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Send -->
+      <section aria-labelledby="bt-send" class="space-y-6">
+        <h2 id="bt-send" class="font-display text-3xl font-medium tracking-tight">Where should we send your route?</h2>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="bt-name" class={label}>Your name</label>
+            <input id="bt-name" name="name" type="text" required autocomplete="name" class={field} />
+          </div>
+          <div>
+            <label for="bt-email" class={label}>Email</label>
+            <input id="bt-email" name="email" type="email" required autocomplete="email" class={field} />
+          </div>
+        </div>
+
+        <div>
+          <label for="bt-message" class={label}>Anything else we should know? <span class={optional}>(optional)</span></label>
+          <textarea id="bt-message" name="message" rows="4" class={field}></textarea>
+        </div>
+
+        <details class="group border-t border-ink/15 pt-6">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
+            More options
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-4 shrink-0 fill-none stroke-current stroke-2">
+              <path d="M5 12h14" stroke-linecap="round" />
+              <path d="M12 5v14" stroke-linecap="round" class="transition-opacity group-open:opacity-0" />
+            </svg>
+          </summary>
+          <div class="mt-6 grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="bt-phone" class={label}>Phone or WhatsApp <span class={optional}>(optional)</span></label>
+              <input id="bt-phone" name="phone" type="tel" autocomplete="tel" class={field} />
+            </div>
+            <div>
+              <label for="bt-language" class={label}>Reply to me in <span class={optional}>(optional)</span></label>
+              <select id="bt-language" name="language" class={field}>
+                {languageOptions.map((l) => <option value={l}>{l}</option>)}
+              </select>
+            </div>
+          </div>
+        </details>
+
+        <SubmitRow label={buildTripCopy.submit}>
+          <p data-sum-line class="mb-4 text-sm text-moss"></p>
+        </SubmitRow>
+      </section>
+    </form>
+
+    <SuccessPanel />
+  </div>
+
+  <!-- Live summary (large screens) -->
+  <aside aria-label="Your trip so far" class="hidden self-start border border-ink p-6 lg:sticky lg:top-8 lg:block">
+    <h2 class="font-display text-2xl font-medium">Your trip so far</h2>
+    <dl class="mt-5 space-y-5">
+      <div>
+        <dt class="text-sm text-moss">Places</dt>
+        <dd>
+          <ul data-sum-places class="mt-1 flex flex-wrap gap-2"></ul>
+          <p data-sum-places-empty class="text-moss">Nothing picked yet</p>
+        </dd>
+      </div>
+      <div><dt class="text-sm text-moss">Length</dt><dd data-sum="length" class="font-medium"></dd></div>
+      <div><dt class="text-sm text-moss">Travel style</dt><dd data-sum="style" class="font-medium"></dd></div>
+      <div><dt class="text-sm text-moss">When</dt><dd data-sum="dates" class="font-medium"></dd></div>
+      <div><dt class="text-sm text-moss">Travellers</dt><dd data-sum="travellers" class="font-medium"></dd></div>
+    </dl>
+    <p class="mt-6 text-sm text-moss">{buildTripCopy.summaryNote}</p>
+  </aside>
+</div>
+
+<script>
+  import { initEnquiryForms } from "../../scripts/enquiry-form";
+
+  initEnquiryForms();
+
+  const form = document.querySelector<HTMLFormElement>("#build-trip");
+  if (form) {
+    type Trip = { slug: string; title: string; days: number; destinations: string[] };
+    const data = JSON.parse(document.getElementById("build-data")?.textContent ?? "{}") as { trips?: Trip[] };
+    const trips = data.trips ?? [];
+
+    const boxes = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="destinations"]'));
+    const fromSelect = form.querySelector<HTMLSelectElement>("#bt-from");
+    const placesList = document.querySelector<HTMLElement>("[data-sum-places]");
+    const placesEmpty = document.querySelector<HTMLElement>("[data-sum-places-empty]");
+    const line = form.querySelector<HTMLElement>("[data-sum-line]");
+    const NONE = "Not chosen yet";
+
+    const read = (name: string) =>
+      (form.elements.namedItem(name) as HTMLInputElement | RadioNodeList | null)?.value ?? "";
+
+    const update = () => {
+      const picked = boxes.filter((b) => b.checked);
+
+      if (placesList && placesEmpty) {
+        placesList.replaceChildren(
+          ...picked.map((b) => {
+            const li = document.createElement("li");
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "rounded-full border border-ink/30 px-3 py-1 text-sm hover:border-ink";
+            btn.textContent = `${b.value} \u00d7`;
+            btn.setAttribute("aria-label", `Remove ${b.value}`);
+            btn.addEventListener("click", () => {
+              b.checked = false;
+              update();
+            });
+            li.append(btn);
+            return li;
+          }),
+        );
+        placesEmpty.hidden = picked.length > 0;
+      }
+
+      (["length", "style", "dates", "travellers"] as const).forEach((name) => {
+        const el = document.querySelector<HTMLElement>(`[data-sum="${name}"]`);
+        const value = read(name).trim();
+        if (el) {
+          el.textContent = value || NONE;
+          el.classList.toggle("text-moss", !value);
+        }
+      });
+
+      if (line) {
+        const parts = [
+          picked.length ? `${picked.length} ${picked.length === 1 ? "place" : "places"}` : "",
+          read("length"),
+          read("style"),
+        ].filter((p) => p && p !== "Not sure yet");
+        line.textContent = parts.length ? `Your trip: ${parts.join(", ")}` : "";
+      }
+    };
+
+    // Preselect places and length from a ready-made trip
+    const applyTrip = (slug: string) => {
+      const trip = trips.find((t) => t.slug === slug);
+      if (!trip) return false;
+      boxes.forEach((b) => (b.checked = trip.destinations.includes(b.dataset.slug ?? "")));
+      const radios = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="length"][data-max-days]'));
+      const match = radios.find((r) => Number(r.dataset.maxDays) >= trip.days);
+      if (match) match.checked = true;
+      return true;
+    };
+
+    fromSelect?.addEventListener("change", () => {
+      const slug = fromSelect.selectedOptions[0]?.dataset.slug;
+      if (slug) applyTrip(slug);
+      update();
+    });
+
+    // Links from other pages: ?from=trip-slug and ?destination=slug (can repeat)
+    const params = new URLSearchParams(location.search);
+    const from = params.get("from");
+    if (from && applyTrip(from)) {
+      fromSelect?.querySelector<HTMLOptionElement>(`option[data-slug="${CSS.escape(from)}"]`)?.setAttribute("selected", "");
+      const opt = fromSelect?.querySelector<HTMLOptionElement>(`option[data-slug="${CSS.escape(from)}"]`);
+      if (opt) opt.selected = true;
+    }
+    params.getAll("destination").forEach((slug) => {
+      const box = boxes.find((b) => b.dataset.slug === slug);
+      if (box) box.checked = true;
+    });
+
+    form.addEventListener("change", update);
+    form.addEventListener("input", update);
+    update();
+  }
+</script>

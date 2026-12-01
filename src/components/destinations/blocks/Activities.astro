@@ -25,7 +25,7 @@ const { block } = Astro.props;
               </div>
             )}
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h3 class="font-display text-2xl font-semibold">{a.name}</h3>
+              <h3 class="font-display text-2xl font-medium">{a.name}</h3>
               {a.optional && <span class="rounded-full border border-ink/25 px-2.5 py-0.5 text-xs">Optional</span>}
             </div>
             {a.duration && <p class="mt-1 text-sm text-moss">{a.duration}</p>}

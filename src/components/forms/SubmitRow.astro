@@ -1,0 +1,26 @@
+---
+import Button from "../Button.astro";
+import { contactPanel } from "../../data/about";
+
+interface Props {
+  label?: string;
+  note?: string;
+}
+const { label = "Send enquiry", note = "We reply within one working day." } = Astro.props;
+---
+
+<div>
+  <p data-error role="alert" hidden class="mb-4 rounded-sm border border-ink bg-sand px-4 py-3 text-sm">
+    Sorry, that didn't send. Please try again, or email us at
+    <a href={`mailto:${contactPanel.email}`} class="underline underline-offset-4">{contactPanel.email}</a>.
+  </p>
+  <p data-note role="status" hidden class="mb-4 rounded-sm border border-ink bg-sand px-4 py-3 text-sm"></p>
+  <slot />
+  <div class="flex flex-wrap items-center gap-4">
+    <Button type="submit" variant="solid" class="px-7 py-3">{label}</Button>
+    <p class="text-sm text-moss">
+      {note}
+      <a href="/privacy-policy" class="underline underline-offset-4">How we handle your details</a>
+    </p>
+  </div>
+</div>
