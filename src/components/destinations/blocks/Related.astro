@@ -28,7 +28,7 @@ const items = slugs.map((s) => all.find((d) => d.slug === s)).filter((d) => d !=
                 <Placeholder src={r.heroImage?.src} alt={r.heroImage?.alt} tone={i} />
               </div>
               <p class="mt-4 text-sm text-moss">{getCategory(r.category).label}</p>
-              <h3 class="mt-1 font-display text-2xl font-semibold underline-offset-4 group-hover:underline">{r.name}</h3>
+              <h3 class="mt-1 font-display text-2xl font-medium underline-offset-4 group-hover:underline">{r.name}</h3>
               {r.tagline && <p class="mt-1 text-moss">{r.tagline}</p>}
             </a>
           </li>

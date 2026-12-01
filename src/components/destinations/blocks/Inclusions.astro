@@ -13,7 +13,7 @@ const { block } = Astro.props;
     {
       block.included.length > 0 && (
         <div>
-          <h3 class="font-display text-xl font-semibold">Included</h3>
+          <h3 class="font-display text-xl font-medium">Included</h3>
           <ul class="mt-4 space-y-3">
             {block.included.map((item) => (
               <li class="flex gap-3">
@@ -30,7 +30,7 @@ const { block } = Astro.props;
     {
       block.excluded.length > 0 && (
         <div>
-          <h3 class="font-display text-xl font-semibold">Not included</h3>
+          <h3 class="font-display text-xl font-medium">Not included</h3>
           <ul class="mt-4 space-y-3 text-moss">
             {block.excluded.map((item) => (
               <li class="flex gap-3">

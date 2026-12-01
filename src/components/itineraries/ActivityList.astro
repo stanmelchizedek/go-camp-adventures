@@ -1,0 +1,35 @@
+---
+// What you do on one day: a compact list under the day's description
+import Placeholder from "../Placeholder.astro";
+import type { Activity } from "../../lib/types";
+
+interface Props {
+  activities: Activity[];
+}
+const { activities } = Astro.props;
+---
+
+<div class="mt-5 max-w-2xl">
+  <p class="text-sm text-moss">Activities</p>
+  <ul class="mt-2 divide-y divide-ink/15 border-y border-ink/15">
+    {
+      activities.map((a, i) => (
+        <li class="flex gap-4 py-4">
+          {a.image && (
+            <div class="size-20 shrink-0 overflow-hidden rounded-sm">
+              <Placeholder src={a.image.src} alt={a.image.alt} tone={i} />
+            </div>
+          )}
+          <div class="min-w-0">
+            <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span class="font-semibold">{a.name}</span>
+              {a.duration && <span class="text-sm text-moss">{a.duration}</span>}
+              {a.optional && <span class="rounded-full border border-ink/25 px-2.5 py-0.5 text-xs">Optional</span>}
+            </p>
+            {a.text && <p class="mt-1 leading-relaxed text-moss">{a.text}</p>}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</div>

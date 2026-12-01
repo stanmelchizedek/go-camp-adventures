@@ -1,0 +1,57 @@
+---
+// One accommodation style (e.g. Standard Lodges): photo + what to expect, then the places we use
+import Placeholder from "../Placeholder.astro";
+import StayCard from "./StayCard.astro";
+import type { StayStyle } from "../../data/accommodation-page";
+import type { AccommodationPage } from "../../lib/types";
+
+interface Props {
+  style: StayStyle;
+  places: AccommodationPage[];
+  reverse?: boolean;
+  tinted?: boolean;
+  tone?: number;
+}
+const { style, places, reverse = false, tinted = false, tone = 0 } = Astro.props;
+---
+
+<section id={style.tier} class:list={["py-16 md:py-24", tinted && "bg-sand/50"]}>
+  <div class="wrap">
+    <div class="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+      <div class:list={["aspect-[4/3] overflow-hidden rounded-sm", reverse && "md:order-last"]}>
+        <Placeholder src={style.image?.src} alt={style.image?.alt} tone={tone} />
+      </div>
+      <div>
+        <p class="text-sm font-medium text-tanzanite">{style.label}</p>
+        <h2 class="mt-3 font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">{style.title}</h2>
+        <ul class="mt-6 divide-y divide-ink/15 border-y border-ink/15">
+          {
+            style.features.map((f) => (
+              <li class="flex gap-3 py-3.5 text-lg">
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="mt-1.5 size-4 shrink-0 fill-none stroke-tanzanite stroke-[2.5]" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m5 12 5 5L20 7" />
+                </svg>
+                {f}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    {
+      places.length > 0 && (
+        <div class="mt-14">
+          <h3 class="font-display text-2xl font-medium">Places we use</h3>
+          <ul class="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {places.map((p, i) => (
+              <li>
+                <StayCard stay={p} tone={i + tone} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+</section>

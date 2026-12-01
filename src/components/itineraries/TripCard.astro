@@ -13,7 +13,7 @@ const { trip, tone = 0 } = Astro.props;
   <div class="aspect-[4/5] overflow-hidden rounded-sm">
     <Placeholder src={trip.heroImage?.src} alt={trip.heroImage?.alt} tone={tone} />
   </div>
-  <h3 class="mt-4 font-display text-xl font-semibold leading-snug underline-offset-4 group-hover:underline">
+  <h3 class="mt-4 font-display text-xl font-medium leading-snug underline-offset-4 group-hover:underline">
     {trip.title}
   </h3>
   <p class="mt-1 flex justify-between gap-3 text-sm text-moss">

@@ -34,11 +34,11 @@ const places = destinations.filter((d) => d.category === "beach");
               </span>
               <div class="absolute inset-x-0 bottom-0 p-6 text-white">
                 <p class="text-sm text-white/80">{d.tagline}</p>
-                <h3 class="mt-1 font-display text-3xl font-semibold">{d.name}</h3>
+                <h3 class="mt-1 font-display text-3xl font-medium">{d.name}</h3>
                 <div class="grid transition-[grid-template-rows,opacity] duration-500 motion-reduce:transition-none lg:grid-rows-[0fr] lg:opacity-0 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-focus-visible:grid-rows-[1fr] lg:group-focus-visible:opacity-100">
                   <div class="overflow-hidden">
                     <p class="mt-2 max-w-sm text-white/90">{d.blurb}</p>
-                    <p class="mt-3 text-sm font-semibold">Explore {d.name}</p>
+                    <p class="mt-3 text-sm font-medium">Explore {d.name}</p>
                   </div>
                 </div>
               </div>

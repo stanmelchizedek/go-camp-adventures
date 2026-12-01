@@ -8,6 +8,7 @@ import Highlights from "./Highlights.astro";
 import Facts from "./Facts.astro";
 import Gallery from "./Gallery.astro";
 import Itinerary from "./Itinerary.astro";
+import Activities from "./Activities.astro";
 import Pricing from "./Pricing.astro";
 import Accommodation from "./Accommodation.astro";
 import Inclusions from "./Inclusions.astro";
@@ -31,6 +32,7 @@ const { blocks, current } = Astro.props;
     b.type === "facts" ? <Facts block={b} /> :
     b.type === "gallery" ? <Gallery block={b} /> :
     b.type === "itinerary" ? <Itinerary block={b} /> :
+    b.type === "activities" ? <Activities block={b} /> :
     b.type === "pricing" ? <Pricing block={b} /> :
     b.type === "accommodation" ? <Accommodation block={b} current={current} /> :
     b.type === "inclusions" ? <Inclusions block={b} /> :

@@ -70,6 +70,16 @@ export function defaultItineraryBlocks(t: ItineraryPage): Block[] {
     // Placeholder structure so you can see the layout before real content exists.
     // An empty image src shows a grey placeholder photo.
     blocks.push({
+      type: "activities",
+      heading: "Activities on this trip",
+      intro: "[Add: the activities that happen throughout the trip.]",
+      items: [
+        { name: "[Activity name]", text: "[Describe it.]", duration: "[Duration]" },
+        { name: "[Optional activity]", text: "[Describe it.]", optional: true },
+        { name: "[Activity name]", text: "[Describe it.]" },
+      ],
+    });
+    blocks.push({
       type: "itinerary",
       heading: "Day by day",
       days: Array.from({ length: t.days }, (_, i) => ({
@@ -77,6 +87,7 @@ export function defaultItineraryBlocks(t: ItineraryPage): Block[] {
         html: "<p>[Describe the day.]</p>",
         images: i < 2 ? [{ src: "", alt: "" }, { src: "", alt: "" }] : [],
         accommodations: i < 2 ? stays : [],
+        activities: i < 2 ? [{ name: "[Activity name]", text: "[One line about it.]", duration: "[Duration]" }] : [],
       })),
     });
     blocks.push({

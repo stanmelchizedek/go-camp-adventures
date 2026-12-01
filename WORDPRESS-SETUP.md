@@ -50,7 +50,7 @@ add_action('init', function () {
     'show_in_rest' => true,
     'rest_base'    => 'accommodations',
     'menu_icon'    => 'dashicons-admin-home',
-    'supports'     => ['title', 'excerpt', 'thumbnail', 'page-attributes'],
+    'supports'     => ['title', 'editor', 'excerpt', 'thumbnail', 'page-attributes'],
   ]);
   register_post_type('itinerary', [
     'labels'       => ['name' => 'Itineraries', 'singular_name' => 'Itinerary'],
@@ -121,8 +121,13 @@ Each camp, lodge or hotel is entered once and reused across trips.
 | `summary` | Textarea | |
 | `amenities` | Repeater | sub field `text` |
 | `images` | Gallery | return **Image Array**; the first photo is the large one |
+| `quick_facts` | Repeater | `label`, `value` (shown under the hero) |
+| `hero_style` | Select | `standard`, `immersive` |
+| `blocks` | Flexible Content | same layouts as destinations and itineraries (optional) |
+| `seo_title`, `seo_description` | Text | optional |
 
-If `images` is empty the **Featured image** is used.
+If `images` is empty the **Featured image** is used. The editor content is used as the "About" text when no blocks are added.
+Each accommodation gets its own page at `/accommodation/its-slug`, and the Accommodation page groups them by `tier`.
 
 ### The `blocks` layouts (both post types)
 
@@ -135,7 +140,8 @@ Every layout also has `heading` (Text) and `background` (Select: `plain`, `tinte
 | `highlights` | `items` (Repeater with `text`) |
 | `facts` | `items` (Repeater with `label`, `value`) |
 | `gallery` | `images` (Gallery, return **Image Array**) |
-| `itinerary` | `intro` (Textarea), `days` (Repeater): the day-by-day plan. Each day has `title`, `text` (WYSIWYG), `images` (Gallery, optional) and `stays` (Relationship to Accommodation, Post ID, optional: where you sleep that night) |
+| `itinerary` | `intro` (Textarea), `days` (Repeater): the day-by-day plan. Each day has `title`, `text` (WYSIWYG), `images` (Gallery, optional), `activities` (Repeater, optional: `name`, `description`, `image`, `duration`, `optional` as True/False) and `stays` (Relationship to Accommodation, Post ID, optional: where you sleep that night) |
+| `activities` | `intro` (Textarea), `items` (Repeater: `name`, `description` Textarea, `image` Image Array, `duration` Text, `optional` True/False): activities that happen throughout the trip |
 | `pricing` | `intro`, `note` (Textarea), `budget_summary`, `mid_range_summary`, `luxury_summary` (Text), `rows` (Repeater: `label`, `budget`, `mid_range`, `luxury`, all Text). One row per group size, e.g. "2 people". A travel style with no prices in any row is hidden. |
 | `accommodation` | `intro` (Textarea), `stays` (Relationship to Accommodation, Post ID). Leave `stays` empty to show the trip's own `accommodations` |
 | `inclusions` | `included` (Repeater with `text`), `excluded` (Repeater with `text`) |

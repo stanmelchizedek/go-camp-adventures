@@ -28,7 +28,7 @@ const chip =
         {
           categories.map((c) => (
             <div data-group={c.id} class="mb-10 last:mb-0">
-              <h2 class="font-display text-xl font-semibold">{c.title}</h2>
+              <h2 class="font-display text-xl font-medium">{c.title}</h2>
               <p class="mt-1 text-sm text-moss">{c.intro}</p>
               <ul class="mt-4 divide-y divide-ink/15 border-y border-ink/15">
                 {destinations
@@ -42,7 +42,7 @@ const chip =
                         class="flex w-full items-center justify-between gap-4 border-l-4 border-transparent px-4 py-4 text-left transition-colors hover:bg-sand/60 aria-[current=true]:border-tanzanite aria-[current=true]:bg-sand"
                       >
                         <span>
-                          <span class="block font-display text-xl font-semibold">{d.name}</span>
+                          <span class="block font-display text-xl font-medium">{d.name}</span>
                           <span class="block text-sm text-moss">{d.tagline}</span>
                         </span>
                         <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 shrink-0 fill-none stroke-current stroke-2 text-moss" stroke-linecap="round" stroke-linejoin="round">
@@ -68,7 +68,7 @@ const chip =
               <p class="mt-6 text-sm font-medium text-tanzanite">
                 {categories.find((c) => c.id === d.category)?.label}
               </p>
-              <h3 class="mt-1 font-display text-4xl font-semibold tracking-tight">{d.name}</h3>
+              <h3 class="mt-1 font-display text-4xl font-medium tracking-tight">{d.name}</h3>
               <p class="mt-3 max-w-xl text-lg leading-relaxed text-moss">{d.summary}</p>
 
               <ul class="mt-6 space-y-2">

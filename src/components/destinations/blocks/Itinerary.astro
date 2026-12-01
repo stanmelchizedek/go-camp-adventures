@@ -3,6 +3,7 @@
 import BlockShell from "./BlockShell.astro";
 import RichText from "./RichText.astro";
 import Placeholder from "../../Placeholder.astro";
+import ActivityList from "../../itineraries/ActivityList.astro";
 import { priceTiers } from "../../../data/accommodations";
 import { getAccommodations } from "../../../lib/accommodations";
 import type { ItineraryBlock } from "../../../lib/types";
@@ -31,6 +32,8 @@ const tierLabel = (id: string) => priceTiers.find((t) => t.id === id)?.label ?? 
               <div class="mt-3">
                 <RichText html={day.html} />
               </div>
+
+              {day.activities.length > 0 && <ActivityList activities={day.activities} />}
 
               {lead && (
                 <div class="mt-5 max-w-2xl space-y-2">

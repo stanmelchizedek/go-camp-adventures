@@ -1,7 +1,7 @@
 // Helpers that turn WordPress + custom-fields JSON into the shapes the site uses.
 // Shared by destinations and itineraries.
 import { priceTiers, type TierId } from "../data/accommodations";
-import type { Background, Block, Img } from "./types";
+import type { Activity, Background, Block, Img } from "./types";
 
 export type Obj = Record<string, unknown>;
 export const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -21,6 +21,20 @@ export function img(v: unknown): Img | undefined {
   return undefined;
 }
 export const images = (v: unknown) => list(v).map(img).filter((i): i is Img => Boolean(i));
+
+/** A repeater of activities (name, description, image, duration, optional) */
+export function activitiesFrom(v: unknown): Activity[] {
+  return list(v)
+    .filter(isObj)
+    .map((a) => ({
+      name: str(a.name),
+      text: str(a.description) || undefined,
+      image: img(a.image),
+      duration: str(a.duration) || undefined,
+      optional: a.optional === true,
+    }))
+    .filter((a) => a.name);
+}
 
 /** A repeater of {text} rows, or a textarea with one item per line */
 export const lines = (v: unknown): string[] =>
@@ -92,11 +106,15 @@ export function toBlocks(raw: unknown, maps: IdMaps): Block[] {
             html: str(d.text),
             images: [...images(d.images), ...[img(d.image)].filter((i): i is Img => Boolean(i))],
             accommodations: slugsFrom(d.stays, maps.accommodations),
+            activities: activitiesFrom(d.activities),
           })),
         });
         break;
       case "inclusions":
         out.push({ ...base, type: "inclusions", included: lines(row.included), excluded: lines(row.excluded) });
+        break;
+      case "activities":
+        out.push({ ...base, type: "activities", intro: str(row.intro) || undefined, items: activitiesFrom(row.items) });
         break;
       case "pricing": {
         const rows = list(row.rows).filter(isObj).map((r) => ({

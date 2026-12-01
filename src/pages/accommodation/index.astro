@@ -1,0 +1,48 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import ContactPanel from "../../components/about/ContactPanel.astro";
+import StyleSection from "../../components/accommodation/StyleSection.astro";
+import { accommodationHero, stayStyles } from "../../data/accommodation-page";
+import { getAccommodations } from "../../lib/accommodations";
+
+const all = await getAccommodations();
+---
+
+<Layout
+  title="Accommodation | Go Camp Adventures"
+  description="A curated collection of safari lodges and tented camps across Northern Tanzania, from camping adventures to premium tented camps."
+>
+  <Header overlay={false} />
+  <main id="main">
+    <section class="pb-8 pt-10 md:pb-12 md:pt-16">
+      <div class="wrap">
+        <p class="text-sm font-medium text-tanzanite">{accommodationHero.label}</p>
+        <h1 class="mt-3 max-w-4xl font-display text-5xl font-medium leading-[1.02] tracking-tight text-balance md:text-7xl">
+          {accommodationHero.title}
+        </h1>
+        <div class="mt-6 max-w-2xl space-y-4 text-lg leading-relaxed text-moss text-pretty">
+          {accommodationHero.intro.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+    </section>
+
+    {
+      stayStyles.map((style, i) => (
+        <StyleSection
+          style={style}
+          places={all.filter((a) => a.tier === style.tier)}
+          reverse={i % 2 === 1}
+          tinted={i % 2 === 1}
+          tone={i}
+        />
+      ))
+    }
+
+    <div class="pt-16 md:pt-24">
+      <ContactPanel />
+    </div>
+  </main>
+  <Footer />
+</Layout>

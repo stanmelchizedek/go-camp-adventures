@@ -1,0 +1,20 @@
+---
+import Placeholder from "../Placeholder.astro";
+import type { AccommodationPage } from "../../lib/types";
+
+interface Props {
+  stay: AccommodationPage;
+  tone?: number;
+}
+const { stay, tone = 0 } = Astro.props;
+const photo = stay.images[0];
+---
+
+<a href={`/accommodation/${stay.slug}`} class="group block">
+  <div class="aspect-[4/3] overflow-hidden rounded-sm">
+    <Placeholder src={photo?.src} alt={photo?.alt} tone={tone} />
+  </div>
+  <p class="mt-4 text-sm text-moss">{[stay.type, stay.location].filter(Boolean).join(", ")}</p>
+  <h3 class="mt-1 font-display text-2xl font-medium underline-offset-4 group-hover:underline">{stay.name}</h3>
+  {stay.summary && <p class="mt-2 line-clamp-2 text-moss">{stay.summary}</p>}
+</a>

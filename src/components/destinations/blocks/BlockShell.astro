@@ -10,7 +10,7 @@ const { heading, background = "plain", id } = Astro.props;
 
 <section id={id} class:list={["py-14 md:py-20", background === "tinted" && "bg-sand/50", id && "scroll-mt-6"]}>
   <div class="wrap">
-    {heading && <h2 class="font-display text-3xl font-semibold tracking-tight text-balance md:text-4xl">{heading}</h2>}
+    {heading && <h2 class="font-display text-3xl font-medium tracking-tight text-balance md:text-4xl">{heading}</h2>}
     <div class:list={[heading && "mt-8"]}>
       <slot />
     </div>

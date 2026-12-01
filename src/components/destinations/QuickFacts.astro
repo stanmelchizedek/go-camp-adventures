@@ -12,7 +12,7 @@ const { type, bestTime, facts = [] } = Astro.props;
     <dl class="grid gap-x-8 gap-y-6 border-y border-ink py-6 sm:grid-cols-2 lg:grid-cols-4">
       <div>
         <dt class="text-sm text-moss">Type</dt>
-        <dd class="mt-1 text-lg font-semibold">{type}</dd>
+        <dd class="mt-1 text-lg font-medium">{type}</dd>
       </div>
       {
         bestTime && (
@@ -26,7 +26,7 @@ const { type, bestTime, facts = [] } = Astro.props;
         facts.map((f) => (
           <div>
             <dt class="text-sm text-moss">{f.label}</dt>
-            <dd class="mt-1 text-lg font-semibold">{f.value}</dd>
+            <dd class="mt-1 text-lg font-medium">{f.value}</dd>
           </div>
         ))
       }

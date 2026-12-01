@@ -1,6 +1,6 @@
 import type { Destination } from "../data/destinations";
 import type { Itinerary } from "../data/itineraries";
-import type { TierId } from "../data/accommodations";
+import type { Accommodation, TierId } from "../data/accommodations";
 
 export interface Img {
   src: string;
@@ -20,16 +20,31 @@ export interface TextBlock extends BlockBase { type: "text"; html: string }
 export interface HighlightsBlock extends BlockBase { type: "highlights"; items: string[] }
 export interface FactsBlock extends BlockBase { type: "facts"; items: { label: string; value: string }[] }
 export interface GalleryBlock extends BlockBase { type: "gallery"; images: Img[] }
+/** Something you do on the trip: a game drive, a village walk, a dhow trip... */
+export interface Activity {
+  name: string;
+  text?: string;
+  image?: Img;
+  duration?: string; // e.g. "3 hours"
+  optional?: boolean; // an optional extra rather than part of the trip
+}
+
 export interface ItineraryDay {
   title: string;
   html: string;
   images: Img[]; // optional photos for the day
   accommodations: string[]; // where you sleep that night (accommodation slugs)
+  activities: Activity[]; // what you do that day
 }
 export interface ItineraryBlock extends BlockBase {
   type: "itinerary"; // the day-by-day plan
   intro?: string;
   days: ItineraryDay[];
+}
+export interface ActivitiesBlock extends BlockBase {
+  type: "activities"; // activities that happen throughout the trip
+  intro?: string;
+  items: Activity[];
 }
 export interface PricingBlock extends BlockBase {
   type: "pricing"; // price per person by group size and travel style
@@ -59,6 +74,7 @@ export type Block =
   | FactsBlock
   | GalleryBlock
   | ItineraryBlock
+  | ActivitiesBlock
   | PricingBlock
   | AccommodationBlock
   | InclusionsBlock
@@ -74,7 +90,7 @@ export interface BlockContext {
 }
 
 /** Fields shared by every page that is built from blocks */
-interface PageExtras {
+export interface PageExtras {
   heroImage?: Img;
   heroStyle?: "standard" | "immersive";
   /** The main WordPress editor content, used when no blocks are set */
@@ -87,3 +103,4 @@ interface PageExtras {
 
 export interface DestinationPage extends Destination, PageExtras {}
 export interface ItineraryPage extends Itinerary, PageExtras {}
+export interface AccommodationPage extends Accommodation, PageExtras {}

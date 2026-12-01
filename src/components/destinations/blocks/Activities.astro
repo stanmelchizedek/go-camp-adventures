@@ -1,0 +1,38 @@
+---
+// Activities that happen throughout the trip (day-specific ones go on each day instead)
+import BlockShell from "./BlockShell.astro";
+import Placeholder from "../../Placeholder.astro";
+import { wpEnabled } from "../../../lib/wordpress";
+import type { ActivitiesBlock } from "../../../lib/types";
+
+interface Props {
+  block: ActivitiesBlock;
+}
+const { block } = Astro.props;
+---
+
+<BlockShell heading={block.heading ?? "Activities on this trip"} background={block.background} id="activities">
+  {block.intro && <p class="mb-8 max-w-2xl text-lg leading-relaxed text-moss">{block.intro}</p>}
+  <ul class="grid gap-x-6 gap-y-10 sm:grid-cols-2">
+    {
+      block.items.map((a, i) => (
+        <li>
+          <article class:list={[!a.image && wpEnabled && "border-t border-ink pt-5"]}>
+            {/* With no photo yet (local data) show a grey placeholder so the layout is visible */}
+            {(a.image || !wpEnabled) && (
+              <div class="mb-4 aspect-[16/10] overflow-hidden rounded-sm">
+                <Placeholder src={a.image?.src} alt={a.image?.alt} tone={i} />
+              </div>
+            )}
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h3 class="font-display text-2xl font-semibold">{a.name}</h3>
+              {a.optional && <span class="rounded-full border border-ink/25 px-2.5 py-0.5 text-xs">Optional</span>}
+            </div>
+            {a.duration && <p class="mt-1 text-sm text-moss">{a.duration}</p>}
+            {a.text && <p class="mt-2 leading-relaxed text-moss">{a.text}</p>}
+          </article>
+        </li>
+      ))
+    }
+  </ul>
+</BlockShell>
