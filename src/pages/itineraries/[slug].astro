@@ -1,19 +1,19 @@
 ---
-import Layout from "../../layouts/Layout.astro";
-import Header from "../../components/Header.astro";
-import Footer from "../../components/Footer.astro";
-import Placeholder from "../../components/Placeholder.astro";
-import ContactPanel from "../../components/about/ContactPanel.astro";
-import ItineraryHero from "../../components/itineraries/ItineraryHero.astro";
-import TripFacts from "../../components/itineraries/TripFacts.astro";
-import TripCard from "../../components/itineraries/TripCard.astro";
-import BookingCard from "../../components/itineraries/BookingCard.astro";
-import TripEnquiryModal from "../../components/itineraries/TripEnquiryModal.astro";
-import BlockRenderer from "../../components/destinations/blocks/BlockRenderer.astro";
-import { getCategory } from "../../data/destinations";
-import { getItineraryCategory } from "../../data/itineraries";
-import { getDestinations } from "../../lib/destinations";
-import { defaultItineraryBlocks, getItineraries } from "../../lib/itineraries";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Placeholder from "@/components/Placeholder.astro";
+import ContactPanel from "@/components/about/ContactPanel.astro";
+import ItineraryHero from "@/components/itineraries/ItineraryHero.astro";
+import TripFacts from "@/components/itineraries/TripFacts.astro";
+import TripCard from "@/components/itineraries/TripCard.astro";
+import BookingCard from "@/components/itineraries/BookingCard.astro";
+import TripEnquiryModal from "@/components/itineraries/TripEnquiryModal.astro";
+import BlockRenderer from "@/components/destinations/blocks/BlockRenderer.astro";
+import { getCategory } from "@/data/destinations";
+import { getItineraryCategory } from "@/data/itineraries";
+import { getDestinations } from "@/lib/destinations";
+import { defaultItineraryBlocks, getItineraries } from "@/lib/itineraries";
 
 export async function getStaticPaths() {
   const all = await getItineraries();

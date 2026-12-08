@@ -1,15 +1,15 @@
 ---
 // One short form, one screen: name, email and message are the only required fields.
 // Trip details are optional but visible; the rest is tucked into "More options".
-import { contactPanel } from "../../data/about";
-import { priceTiers } from "../../data/accommodations";
-import { itineraryCategories } from "../../data/itineraries";
-import { formCopy, languageOptions, travellerOptions } from "../../data/contact";
-import { getItineraries } from "../../lib/itineraries";
-import { fieldClass as field, labelClass as label, optionalClass as optional, pillClass as pill } from "../../lib/formClasses";
-import HiddenFields from "../forms/HiddenFields.astro";
-import SubmitRow from "../forms/SubmitRow.astro";
-import SuccessPanel from "../forms/SuccessPanel.astro";
+import { contactPanel } from "@/data/about";
+import { priceTiers } from "@/data/accommodations";
+import { itineraryCategories } from "@/data/itineraries";
+import { formCopy, languageOptions, travellerOptions } from "@/data/contact";
+import { getItineraries } from "@/lib/itineraries";
+import { fieldClass as field, labelClass as label, optionalClass as optional, pillClass as pill } from "@/lib/formClasses";
+import HiddenFields from "@/components/forms/HiddenFields.astro";
+import SubmitRow from "@/components/forms/SubmitRow.astro";
+import SuccessPanel from "@/components/forms/SuccessPanel.astro";
 
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
 
@@ -133,7 +133,7 @@ const interests = [...itineraryCategories.map((c) => c.label), "Not sure yet"];
 </div>
 
 <script>
-  import { initEnquiryForms } from "../../scripts/enquiry-form";
+  import { initEnquiryForms } from "@/scripts/enquiry-form";
 
   initEnquiryForms();
 

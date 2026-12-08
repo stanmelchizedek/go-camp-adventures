@@ -1,11 +1,11 @@
 ---
-import Layout from "../../layouts/Layout.astro";
-import Header from "../../components/Header.astro";
-import Footer from "../../components/Footer.astro";
-import ContactPanel from "../../components/about/ContactPanel.astro";
-import StyleSection from "../../components/accommodation/StyleSection.astro";
-import { accommodationHero, stayStyles } from "../../data/accommodation-page";
-import { getAccommodations } from "../../lib/accommodations";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import ContactPanel from "@/components/about/ContactPanel.astro";
+import StyleSection from "@/components/accommodation/StyleSection.astro";
+import { accommodationHero, stayStyles } from "@/data/accommodation-page";
+import { getAccommodations } from "@/lib/accommodations";
 
 const all = await getAccommodations();
 ---

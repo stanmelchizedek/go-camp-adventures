@@ -1,6 +1,6 @@
 // Accommodation seed data (used when WP_URL is empty). These are placeholders:
 // replace the names, descriptions and photos with your real camps, lodges and hotels.
-import type { Img } from "../lib/types";
+import type { Img } from "@/lib/types";
 
 export type TierId = "budget" | "mid" | "luxury";
 

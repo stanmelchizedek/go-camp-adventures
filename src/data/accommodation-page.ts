@@ -1,5 +1,5 @@
 // Copy for the Accommodation pages, taken from gocampadventures.com/accommodation.
-import type { Img } from "../lib/types";
+import type { Img } from "@/lib/types";
 import type { TierId } from "./accommodations";
 
 export const accommodationHero = {

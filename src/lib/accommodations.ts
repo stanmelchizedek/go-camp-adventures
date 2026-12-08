@@ -1,6 +1,6 @@
 // Accommodations come from WordPress (custom post type "accommodation") when WP_URL is set,
 // otherwise from the local list in src/data/accommodations.ts
-import { accommodations as local, priceTiers, type TierId } from "../data/accommodations";
+import { accommodations as local, priceTiers, type TierId } from "@/data/accommodations";
 import type { AccommodationPage, Block } from "./types";
 import { type IdMaps, type WPPost, esc, featured, images, isObj, lines, list, str, toBlocks } from "./acf";
 import { decode, fetchAll, stripTags, wpEnabled } from "./wordpress";

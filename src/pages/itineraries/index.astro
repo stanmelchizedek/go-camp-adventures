@@ -1,13 +1,13 @@
 ---
-import Layout from "../../layouts/Layout.astro";
-import Header from "../../components/Header.astro";
-import Footer from "../../components/Footer.astro";
-import ContactPanel from "../../components/about/ContactPanel.astro";
-import ItinerariesHero from "../../components/itineraries/ItinerariesHero.astro";
-import FeaturedTrip from "../../components/itineraries/FeaturedTrip.astro";
-import TripSection from "../../components/itineraries/TripSection.astro";
-import { itineraryCategories } from "../../data/itineraries";
-import { getItineraries } from "../../lib/itineraries";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import ContactPanel from "@/components/about/ContactPanel.astro";
+import ItinerariesHero from "@/components/itineraries/ItinerariesHero.astro";
+import FeaturedTrip from "@/components/itineraries/FeaturedTrip.astro";
+import TripSection from "@/components/itineraries/TripSection.astro";
+import { itineraryCategories } from "@/data/itineraries";
+import { getItineraries } from "@/lib/itineraries";
 
 const trips = await getItineraries();
 const featured = trips.find((t) => t.featured) ?? trips[0];

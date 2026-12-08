@@ -1,19 +1,19 @@
 ---
 // Build a trip: one page, one submit. Pick places, then the shape of the trip, then who to reply to.
 // Only name and email are required. A live "Your trip so far" panel shows what has been picked.
-import Placeholder from "../Placeholder.astro";
-import { contactPanel } from "../../data/about";
-import { priceTiers } from "../../data/accommodations";
-import { getStayStyle } from "../../data/accommodation-page";
-import { buildTripCopy, lengthOptions } from "../../data/buildtrip";
-import { languageOptions, travellerOptions } from "../../data/contact";
-import { categories } from "../../data/destinations";
-import { getDestinations } from "../../lib/destinations";
-import { getItineraries } from "../../lib/itineraries";
-import { fieldClass as field, labelClass as label, optionalClass as optional, pillClass as pill } from "../../lib/formClasses";
-import HiddenFields from "../forms/HiddenFields.astro";
-import SubmitRow from "../forms/SubmitRow.astro";
-import SuccessPanel from "../forms/SuccessPanel.astro";
+import Placeholder from "@/components/Placeholder.astro";
+import { contactPanel } from "@/data/about";
+import { priceTiers } from "@/data/accommodations";
+import { getStayStyle } from "@/data/accommodation-page";
+import { buildTripCopy, lengthOptions } from "@/data/buildtrip";
+import { languageOptions, travellerOptions } from "@/data/contact";
+import { categories } from "@/data/destinations";
+import { getDestinations } from "@/lib/destinations";
+import { getItineraries } from "@/lib/itineraries";
+import { fieldClass as field, labelClass as label, optionalClass as optional, pillClass as pill } from "@/lib/formClasses";
+import HiddenFields from "@/components/forms/HiddenFields.astro";
+import SubmitRow from "@/components/forms/SubmitRow.astro";
+import SuccessPanel from "@/components/forms/SuccessPanel.astro";
 
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
 const destinations = await getDestinations();
@@ -200,7 +200,7 @@ const styleChoices = [
 </div>
 
 <script>
-  import { initEnquiryForms } from "../../scripts/enquiry-form";
+  import { initEnquiryForms } from "@/scripts/enquiry-form";
 
   initEnquiryForms();
 

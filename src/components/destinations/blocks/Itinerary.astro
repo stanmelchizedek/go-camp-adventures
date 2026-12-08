@@ -2,11 +2,11 @@
 // Day-by-day plan. Each day can have its own photos and the places you sleep that night.
 import BlockShell from "./BlockShell.astro";
 import RichText from "./RichText.astro";
-import Placeholder from "../../Placeholder.astro";
-import ActivityList from "../../itineraries/ActivityList.astro";
-import { priceTiers } from "../../../data/accommodations";
-import { getAccommodations } from "../../../lib/accommodations";
-import type { ItineraryBlock } from "../../../lib/types";
+import Placeholder from "@/components/Placeholder.astro";
+import ActivityList from "@/components/itineraries/ActivityList.astro";
+import { priceTiers } from "@/data/accommodations";
+import { getAccommodations } from "@/lib/accommodations";
+import type { ItineraryBlock } from "@/lib/types";
 
 interface Props {
   block: ItineraryBlock;

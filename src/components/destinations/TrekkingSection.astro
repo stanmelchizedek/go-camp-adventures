@@ -1,8 +1,8 @@
 ---
-import Placeholder from "../Placeholder.astro";
+import Placeholder from "@/components/Placeholder.astro";
 import { Image } from "astro:assets";
-import { getCategory } from "../../data/destinations";
-import { getDestinations } from "../../lib/destinations";
+import { getCategory } from "@/data/destinations";
+import { getDestinations } from "@/lib/destinations";
 
 const destinations = await getDestinations();
 

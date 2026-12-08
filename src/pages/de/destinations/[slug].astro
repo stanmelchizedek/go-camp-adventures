@@ -1,0 +1,37 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import ContactPanel from "@/components/about/ContactPanel.astro";
+import DestinationHero from "@/components/destinations/DestinationHero.astro";
+import QuickFacts from "@/components/destinations/QuickFacts.astro";
+import BlockRenderer from "@/components/destinations/blocks/BlockRenderer.astro";
+import { getCategory } from "@/data/destinations";
+import { defaultBlocks, getDestinations } from "@/lib/destinations";
+
+export async function getStaticPaths() {
+  const all = await getDestinations();
+  return all.map((d) => ({ params: { slug: d.slug }, props: { d } }));
+}
+
+const { d } = Astro.props;
+const category = getCategory(d.category);
+const blocks = d.blocks?.length ? d.blocks : defaultBlocks(d);
+const immersive = d.heroStyle === "immersive";
+---
+
+<Layout
+  title={d.seo?.title ?? `${d.name} | Destinations | Go Camp Adventures`}
+  description={d.seo?.description ?? d.blurb}
+>
+  <Header overlay={immersive} />
+  <main id="main">
+    <DestinationHero d={d} categoryId={category.id} categoryLabel={category.label} />
+    <QuickFacts type={category.label} bestTime={d.bestTime} facts={d.facts} />
+    <BlockRenderer blocks={blocks} current={d} />
+    <div class="pt-14 md:pt-20">
+      <ContactPanel />
+    </div>
+  </main>
+  <Footer />
+</Layout>

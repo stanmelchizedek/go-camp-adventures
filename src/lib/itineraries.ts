@@ -1,7 +1,7 @@
 // Itineraries come from WordPress (custom post type "itinerary") when WP_URL is set,
 // otherwise from the local list in src/data/itineraries.ts
-import { itineraries as local, itineraryCategories, type ItineraryCategoryId } from "../data/itineraries";
-import { priceTiers } from "../data/accommodations";
+import { itineraries as local, itineraryCategories, type ItineraryCategoryId } from "@/data/itineraries";
+import { priceTiers } from "@/data/accommodations";
 import type { Block, ItineraryPage } from "./types";
 import { type IdMaps, type WPPost, esc, featured, isObj, lines, list, slugsFrom, str, toBlocks } from "./acf";
 import { decode, fetchAll, stripTags, wpEnabled } from "./wordpress";

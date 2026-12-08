@@ -1,9 +1,9 @@
 ---
 // Activities that happen throughout the trip (day-specific ones go on each day instead)
 import BlockShell from "./BlockShell.astro";
-import Placeholder from "../../Placeholder.astro";
-import { wpEnabled } from "../../../lib/wordpress";
-import type { ActivitiesBlock } from "../../../lib/types";
+import Placeholder from "@/components/Placeholder.astro";
+import { wpEnabled } from "@/lib/wordpress";
+import type { ActivitiesBlock } from "@/lib/types";
 
 interface Props {
   block: ActivitiesBlock;

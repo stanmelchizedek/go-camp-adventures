@@ -1,13 +1,13 @@
 ---
 // A short enquiry form in a modal, opened from the booking card on a trip page.
 // Without JavaScript the buttons are plain links to the full contact form.
-import { contactPanel } from "../../data/about";
-import { travellerOptions } from "../../data/contact";
-import { fieldClass as field, labelClass as label, optionalClass as optional } from "../../lib/formClasses";
-import HiddenFields from "../forms/HiddenFields.astro";
-import SubmitRow from "../forms/SubmitRow.astro";
-import SuccessPanel from "../forms/SuccessPanel.astro";
-import type { ItineraryPage } from "../../lib/types";
+import { contactPanel } from "@/data/about";
+import { travellerOptions } from "@/data/contact";
+import { fieldClass as field, labelClass as label, optionalClass as optional } from "@/lib/formClasses";
+import HiddenFields from "@/components/forms/HiddenFields.astro";
+import SubmitRow from "@/components/forms/SubmitRow.astro";
+import SuccessPanel from "@/components/forms/SuccessPanel.astro";
+import type { ItineraryPage } from "@/lib/types";
 
 interface Props {
   trip: ItineraryPage;
@@ -86,7 +86,7 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
 </dialog>
 
 <script>
-  import { initEnquiryForms, resetEnquiryForm } from "../../scripts/enquiry-form";
+  import { initEnquiryForms, resetEnquiryForm } from "@/scripts/enquiry-form";
 
   initEnquiryForms();
 

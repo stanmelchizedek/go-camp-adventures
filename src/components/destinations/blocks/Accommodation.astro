@@ -1,11 +1,11 @@
 ---
 // Where you'll stay, grouped by travel style, with a photo gallery for each place
 import BlockShell from "./BlockShell.astro";
-import Placeholder from "../../Placeholder.astro";
-import { priceTiers } from "../../../data/accommodations";
-import { getAccommodations } from "../../../lib/accommodations";
-import { wpEnabled } from "../../../lib/wordpress";
-import type { AccommodationBlock, BlockContext } from "../../../lib/types";
+import Placeholder from "@/components/Placeholder.astro";
+import { priceTiers } from "@/data/accommodations";
+import { getAccommodations } from "@/lib/accommodations";
+import { wpEnabled } from "@/lib/wordpress";
+import type { AccommodationBlock, BlockContext } from "@/lib/types";
 
 interface Props {
   block: AccommodationBlock;

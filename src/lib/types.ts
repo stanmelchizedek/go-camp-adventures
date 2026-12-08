@@ -1,6 +1,6 @@
-import type { Destination } from "../data/destinations";
-import type { Itinerary } from "../data/itineraries";
-import type { Accommodation, TierId } from "../data/accommodations";
+import type { Destination } from "@/data/destinations";
+import type { Itinerary } from "@/data/itineraries";
+import type { Accommodation, TierId } from "@/data/accommodations";
 
 export interface Img {
   src: string;

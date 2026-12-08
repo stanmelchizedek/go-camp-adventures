@@ -1,7 +1,7 @@
 // One place the whole site gets destinations from.
 // WP_URL set   -> WordPress (custom post type "destination" + custom fields)
 // WP_URL empty -> the local list in src/data/destinations.ts
-import { categories, destinations as local, type CategoryId } from "../data/destinations";
+import { categories, destinations as local, type CategoryId } from "@/data/destinations";
 import type { Block, DestinationPage } from "./types";
 import { type IdMaps, type WPPost, esc, featured, isObj, lines, list, slugsFrom, str, toBlocks } from "./acf";
 import { decode, fetchAll, stripTags, wpEnabled } from "./wordpress";

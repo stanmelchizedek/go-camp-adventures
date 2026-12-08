@@ -1,0 +1,33 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import BuildTripForm from "@/components/buildtrip/BuildTripForm.astro";
+import { buildTripHero } from "@/data/buildtrip";
+---
+
+<Layout
+  title="Build a trip | Go Camp Adventures"
+  description="Pick the places you like and the pace that suits you. Go Camp Adventures turns it into a route and a fixed price."
+>
+  <Header overlay={false} />
+  <main id="main">
+    <section class="pb-10 pt-10 md:pb-14 md:pt-16">
+      <div class="wrap">
+        <p class="text-sm font-medium text-tanzanite">{buildTripHero.label}</p>
+        <h1 class="mt-3 max-w-3xl font-display text-5xl font-medium leading-[1.02] tracking-tight text-balance md:text-7xl">
+          {buildTripHero.title}
+        </h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-moss text-pretty">{buildTripHero.intro}</p>
+      </div>
+    </section>
+
+    <!-- id="plan" makes the header's "Build a trip" button land here -->
+    <section id="plan" class="pb-20 pt-6 md:pb-28">
+      <div class="wrap">
+        <BuildTripForm />
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>

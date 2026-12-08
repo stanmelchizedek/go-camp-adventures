@@ -1,0 +1,98 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import PageHero from "@/components/PageHero.astro";
+import ContactPanel from "@/components/about/ContactPanel.astro";
+import TripFacts from "@/components/itineraries/TripFacts.astro";
+import TripCard from "@/components/itineraries/TripCard.astro";
+import StayCard from "@/components/accommodation/StayCard.astro";
+import BlockRenderer from "@/components/destinations/blocks/BlockRenderer.astro";
+import { getStayStyle } from "@/data/accommodation-page";
+import { defaultAccommodationBlocks, getAccommodations } from "@/lib/accommodations";
+import { getItineraries } from "@/lib/itineraries";
+
+export async function getStaticPaths() {
+  const all = await getAccommodations();
+  return all.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+
+const { a } = Astro.props;
+const style = getStayStyle(a.tier);
+const blocks = a.blocks?.length ? a.blocks : defaultAccommodationBlocks(a);
+const immersive = a.heroStyle === "immersive";
+
+const facts: { label: string; value: string }[] = [];
+if (style) facts.push({ label: "Style", value: style.title });
+if (a.type) facts.push({ label: "Type", value: a.type });
+if (a.location) facts.push({ label: "Location", value: a.location });
+facts.push(...(a.facts ?? []));
+
+// Trips that stay here, and other places in the same style
+const trips = (await getItineraries()).filter((t) => t.accommodations?.includes(a.slug)).slice(0, 4);
+const others = (await getAccommodations()).filter((x) => x.slug !== a.slug && x.tier === a.tier).slice(0, 3);
+---
+
+<Layout
+  title={a.seo?.title ?? `${a.name} | Accommodation | Go Camp Adventures`}
+  description={a.seo?.description ?? a.summary}
+>
+  <Header overlay={immersive} />
+  <main id="main">
+    <PageHero
+      crumbs={[
+        { label: "Accommodation", href: "/accommodation" },
+        { label: style?.title ?? "Stay", href: `/accommodation#${a.tier}` },
+        { label: a.name },
+      ]}
+      label={style?.label ?? ""}
+      title={a.name}
+      blurb={a.summary}
+      image={a.heroImage}
+      immersive={immersive}
+    />
+    {facts.length > 0 && <TripFacts items={facts} />}
+    <BlockRenderer blocks={blocks} current={{ related: [], accommodations: [] }} />
+
+    {
+      trips.length > 0 && (
+        <section class="py-16 md:py-24">
+          <div class="wrap">
+            <h2 class="font-display text-3xl font-medium tracking-tight md:text-4xl">Trips that stay here</h2>
+            <ul class="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {trips.map((t, i) => (
+                <li>
+                  <TripCard trip={t} tone={i} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      others.length > 0 && (
+        <section class="bg-sand/50 py-16 md:py-24">
+          <div class="wrap">
+            <h2 class="font-display text-3xl font-medium tracking-tight md:text-4xl">
+              More {style ? style.title.toLowerCase() : "places to stay"}
+            </h2>
+            <ul class="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+              {others.map((s, i) => (
+                <li>
+                  <StayCard stay={s} tone={i} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    <div class="pt-16 md:pt-24">
+      <ContactPanel />
+    </div>
+  </main>
+  <Footer />
+</Layout>

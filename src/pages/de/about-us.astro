@@ -1,0 +1,39 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import AboutHero from "@/components/about/AboutHero.astro";
+import Facts from "@/components/about/Facts.astro";
+import Story from "@/components/about/Story.astro";
+import Vision from "@/components/about/Vision.astro";
+import Values from "@/components/about/Values.astro";
+import Contacts from "@/components/about/Contacts.astro";
+import LanguageTip from "@/components/about/LanguageTip.astro";
+import Steps from "@/components/about/Steps.astro";
+import Reviews from "@/components/about/Reviews.astro";
+import Testimonials from "@/components/Testimonials.astro";
+import Licences from "@/components/about/Licences.astro";
+import ContactPanel from "@/components/about/ContactPanel.astro";
+---
+
+<Layout
+  title="About us | Go Camp Adventures"
+  description="Go Camp Adventures is a family-run safari company based in Arusha, Tanzania, run by a small team of Tanzanians and Germans."
+>
+  <Header overlay={false} />
+  <main id="main">
+    <AboutHero />
+    <Facts />
+    <Story />
+    <Vision />
+    <Values />
+    <Contacts />
+    <LanguageTip />
+    <Steps />
+    <Testimonials />
+    <br><br><br>
+    <Licences />
+    <ContactPanel />
+  </main>
+  <Footer />
+</Layout>

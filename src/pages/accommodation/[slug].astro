@@ -1,16 +1,16 @@
 ---
-import Layout from "../../layouts/Layout.astro";
-import Header from "../../components/Header.astro";
-import Footer from "../../components/Footer.astro";
-import PageHero from "../../components/PageHero.astro";
-import ContactPanel from "../../components/about/ContactPanel.astro";
-import TripFacts from "../../components/itineraries/TripFacts.astro";
-import TripCard from "../../components/itineraries/TripCard.astro";
-import StayCard from "../../components/accommodation/StayCard.astro";
-import BlockRenderer from "../../components/destinations/blocks/BlockRenderer.astro";
-import { getStayStyle } from "../../data/accommodation-page";
-import { defaultAccommodationBlocks, getAccommodations } from "../../lib/accommodations";
-import { getItineraries } from "../../lib/itineraries";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import PageHero from "@/components/PageHero.astro";
+import ContactPanel from "@/components/about/ContactPanel.astro";
+import TripFacts from "@/components/itineraries/TripFacts.astro";
+import TripCard from "@/components/itineraries/TripCard.astro";
+import StayCard from "@/components/accommodation/StayCard.astro";
+import BlockRenderer from "@/components/destinations/blocks/BlockRenderer.astro";
+import { getStayStyle } from "@/data/accommodation-page";
+import { defaultAccommodationBlocks, getAccommodations } from "@/lib/accommodations";
+import { getItineraries } from "@/lib/itineraries";
 
 export async function getStaticPaths() {
   const all = await getAccommodations();
