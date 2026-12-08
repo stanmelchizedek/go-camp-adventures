@@ -7,26 +7,162 @@ const icons = [
   "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
   "m3 20 6-10 4 6 3-4 5 8H3Z",
 ];
+
+// Each card gets its own earth tone: red earth, acacia green, sun
+const tones = [
+  {
+    bar: "bg-terracotta",
+    badge: "bg-terracotta/10 text-terracotta group-hover:bg-terracotta group-hover:text-dust",
+  },
+  {
+    bar: "bg-acacia",
+    badge: "bg-acacia/10 text-acacia group-hover:bg-acacia group-hover:text-dust",
+  },
+  {
+    bar: "bg-ochre",
+    badge: "bg-ochre/25 text-bark group-hover:bg-ochre group-hover:text-ink",
+  },
+];
+
+const titleWords = values.title.split(/\s+/);
+const head = titleWords.slice(0, -1).join(" ");
+const tail = titleWords[titleWords.length - 1];
 ---
 
-<section class="py-20 md:py-28">
-  <div class="wrap">
-    <p class="text-sm font-medium text-tanzanite">{values.label}</p>
-    <h2 class="mt-3 max-w-2xl font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
-      {values.title}
+<section id="values" class="relative overflow-hidden py-20 md:py-28" data-values>
+  <!-- Warm sun-glow, top right -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -right-40 -top-40 size-136 rounded-full bg-ochre/20 blur-3xl"
+  ></div>
+
+  <div class="wrap relative">
+    <p data-fade class="flex items-center gap-3 text-sm font-medium text-terracotta">
+      <span aria-hidden="true" class="h-px w-8 bg-terracotta"></span>
+      {values.label}
+    </p>
+    <h2
+      data-fade
+      class="mt-4 max-w-2xl font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl"
+    >
+      {head}
+      <span class="relative inline-block whitespace-nowrap text-terracotta">
+        {tail}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 220 14"
+          preserveAspectRatio="none"
+          class="absolute -bottom-2 left-0 h-3 w-full overflow-visible text-ochre"
+        >
+          <path
+            data-squiggle
+            pathLength="1"
+            d="M3 9c20-8 38 6 58-1s36-7 56-1 38 6 58-1 28-4 42 0"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            style="stroke-dasharray:1;stroke-dashoffset:0"
+          />
+        </svg>
+      </span>
     </h2>
-    <ul class="mt-14 grid gap-10 md:grid-cols-3 md:gap-6">
+
+    <ul class="mt-14 grid gap-4 md:grid-cols-3 md:gap-5">
       {
-        values.items.map((v, i) => (
-          <li class="border-t border-ink pt-6">
-            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-7 fill-none stroke-tanzanite stroke-[1.5]" stroke-linecap="round" stroke-linejoin="round">
-              <path d={icons[i]} />
-            </svg>
-            <h3 class="mt-5 font-display text-2xl font-medium leading-snug">{v.title}</h3>
-            <p class="mt-3 leading-relaxed text-moss">{v.text}</p>
-          </li>
-        ))
+        values.items.map((v, i) => {
+          const tone = tones[i % tones.length];
+          return (
+            // <!-- The li is animated on entry; the inner div handles hover, so they never fight over a transform -->
+            <li data-card class="flex">
+              <div class="group relative flex w-full flex-col overflow-hidden rounded-lg bg-sand/60 p-7 transition-[transform,background-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:bg-sand hover:shadow-[0_18px_40px_-22px_rgb(58_40_28/0.45)] motion-reduce:transition-none md:p-8">
+                <!-- Accent bar grows on hover -->
+                <span
+                  aria-hidden="true"
+                  class:list={[
+                    "absolute inset-x-0 top-0 h-1 origin-left scale-x-0 transition-transform duration-500 ease-out group-hover:scale-x-100 motion-reduce:transition-none",
+                    tone.bar,
+                  ]}
+                ></span>
+
+                <!-- Oversized index number as a quiet background detail -->
+                <span
+                  aria-hidden="true"
+                  class="pointer-events-none absolute -right-2 -top-4 select-none font-display text-8xl font-medium tabular-nums text-ink/5 transition-transform duration-500 ease-out group-hover:-translate-y-1 motion-reduce:transition-none"
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+
+                <span
+                  class:list={[
+                    "relative flex size-12 items-center justify-center rounded-full transition-colors duration-300",
+                    tone.badge,
+                  ]}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    class="size-6 fill-none stroke-current stroke-[1.5]"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d={icons[i]} />
+                  </svg>
+                </span>
+
+                <h3 class="relative mt-8 font-display text-2xl font-medium leading-snug">{v.title}</h3>
+                <p class="relative mt-3 leading-relaxed text-moss text-pretty">{v.text}</p>
+              </div>
+            </li>
+          );
+        })
       }
     </ul>
   </div>
 </section>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const cssEase = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-values]").forEach((root) => {
+      const heads = Array.from(root.querySelectorAll<HTMLElement>("[data-fade]"));
+      const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-card]"));
+      const squiggle = root.querySelector<SVGPathElement>("[data-squiggle]");
+
+      heads.forEach((el) => (el.style.opacity = "0"));
+      cards.forEach((el) => (el.style.opacity = "0"));
+      if (squiggle) squiggle.style.strokeDashoffset = "1";
+
+      // Heading block, then the underline draws itself
+      if (heads.length) {
+        inView(
+          heads[0],
+          () => {
+            animate(heads, { opacity: [0, 1], y: [20, 0] }, { duration: 0.7, delay: stagger(0.1), ease });
+            if (squiggle) {
+              squiggle.style.transition = `stroke-dashoffset 1s ${cssEase} 0.6s`;
+              requestAnimationFrame(() => (squiggle.style.strokeDashoffset = "0"));
+            }
+          },
+          { amount: 0.6 }
+        );
+      }
+
+      // Cards rise in one after another
+      if (cards.length) {
+        inView(
+          cards[0].parentElement!,
+          () => {
+            animate(cards, { opacity: [0, 1], y: [28, 0] }, { duration: 0.7, delay: stagger(0.12), ease });
+          },
+          { amount: 0.2 }
+        );
+      }
+    });
+  }
+</script>

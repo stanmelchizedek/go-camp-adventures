@@ -1,13 +1,37 @@
 // Minimal WordPress REST client. Runs at build time only.
-const base = (import.meta.env.WP_URL as string | undefined)?.replace(/\/$/, "");
+
+/** Turns whatever was typed into WP_URL into https://host (fixes doubled "https://", trailing slashes, "/wp-json") */
+function normaliseBase(raw: string | undefined): string | undefined {
+  const value = (raw ?? "").trim().replace(/^["']|["']$/g, "");
+  if (!value) return undefined;
+  const scheme = /^http:/i.test(value) ? "http://" : "https://";
+  const host = value
+    .replace(/^(?:https?:\/{0,2})+/i, "")
+    .replace(/\/wp-json.*$/i, "")
+    .replace(/\/+$/, "");
+  return host ? scheme + host : undefined;
+}
+
+const rawBase = import.meta.env.WP_URL as string | undefined;
+const base = normaliseBase(rawBase);
+
+if (base && rawBase && base !== rawBase.trim()) {
+  console.warn(`[wordpress] WP_URL "${rawBase}" was tidied up to "${base}". Please fix it in .env.`);
+}
 
 export const wpEnabled = Boolean(base);
 
 async function request(path: string, params: Record<string, string | number>) {
   const url = new URL(`${base}/wp-json/wp/v2/${path}`);
   Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`WordPress request failed (${res.status}): ${url}`);
+  let res: Response;
+  try {
+    res = await fetch(url);
+  } catch (e) {
+    const cause = (e as { cause?: { code?: string } }).cause?.code ?? (e as Error).message;
+    throw new Error(`Could not reach WordPress at ${base} (${cause}). Check WP_URL in .env, or leave it empty to use the local data.`);
+  }
+  if (!res.ok) throw new Error(`WordPress answered ${res.status} for ${url}. Check WP_URL and that the content type exists.`);
   return res;
 }
 

@@ -3,34 +3,217 @@ import Button from "./Button.astro";
 import { faqs } from "../data/content";
 ---
 
-<section id="faq" class="py-20 md:py-28">
-  <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
-    <div class="sticky top-20 self-start">
-      <p class="text-sm font-medium text-tanzanite">Frequently asked questions</p>
-      <h2 class="mt-3 font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
-        Good to know before you book
+<section id="faq" class="relative overflow-hidden py-20 md:py-28" data-faq>
+  <!-- Warm sun-glow, top right -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -right-40 -top-40 size-136 rounded-full bg-ochre/20 blur-3xl"
+  ></div>
+
+  <div class="wrap relative grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+    <div data-head class="self-start lg:sticky lg:top-24">
+      <p class="flex items-center gap-3 text-sm font-medium text-terracotta">
+        <span aria-hidden="true" class="h-px w-8 bg-terracotta"></span>
+        Frequently asked questions
+      </p>
+      <h2 class="mt-4 font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
+        Good to know
+        <span class="relative inline-block whitespace-nowrap text-terracotta">
+          before you book
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 220 14"
+            preserveAspectRatio="none"
+            class="absolute -bottom-2 left-0 h-3 w-full overflow-visible text-ochre"
+          >
+            <path
+              data-squiggle
+              pathLength="1"
+              d="M3 9c20-8 38 6 58-1s36-7 56-1 38 6 58-1 28-4 42 0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              style="stroke-dasharray:1;stroke-dashoffset:0"
+            ></path>
+          </svg>
+        </span>
       </h2>
-      <p class="mt-4 max-w-sm text-lg leading-relaxed text-moss">
+      <p class="mt-6 max-w-sm text-lg leading-relaxed text-moss">
         Something else on your mind? A real person answers every message, usually the same day.
       </p>
-      <Button href="#" variant="outline" class="mt-6">See more</Button>
+
+      <!-- A human face for the "ask us" moment -->
+      <div class="mt-8 flex items-center gap-4 rounded-lg bg-sand/60 p-4 pr-5">
+        <div class="flex -space-x-2" aria-hidden="true">
+          <span class="flex size-11 items-center justify-center rounded-full bg-terracotta text-sm font-medium text-dust ring-2 ring-sand">JM</span>
+          <span class="flex size-11 items-center justify-center rounded-full bg-acacia text-sm font-medium text-dust ring-2 ring-sand">LW</span>
+        </div>
+        <p class="text-sm leading-snug text-moss">
+          <span class="block font-medium text-ink">Ask Jaffary &amp; Lisa directly</span>
+          They read every message themselves.
+        </p>
+      </div>
+
+      <Button href="/contact-us" variant="outline" class="mt-6">Ask a question</Button>
     </div>
 
-    <div class="divide-y divide-ink/20 border border-ink">
+    <div data-list class="flex flex-col gap-3">
       {
         faqs.map((f, i) => (
-          <details name="faq" open={i === 0} class="group">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 px-5 py-4 font-medium [&::-webkit-details-marker]:hidden">
-              {f.q}
-              <svg viewBox="0 0 24 24" aria-hidden="true" class="size-4 shrink-0 fill-none stroke-current stroke-2">
-                <path d="M5 12h14" stroke-linecap="round" />
-                <path d="M12 5v14" stroke-linecap="round" class="transition-opacity group-open:opacity-0" />
-              </svg>
+          <details
+            data-item
+            data-open={i === 0}
+            open={i === 0}
+            class="group relative overflow-hidden rounded-sm bg-sand/40 transition-colors duration-300 hover:bg-sand/70 data-[open=true]:bg-sand"
+          >
+            <!-- Ochre bar slides in on the open row -->
+            <span
+              aria-hidden="true"
+              class="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 bg-ochre transition-transform duration-500 ease-out group-data-[open=true]:scale-y-100 motion-reduce:transition-none"
+            ></span>
+
+            <summary
+              class="flex cursor-pointer list-none items-center gap-4 rounded-sm px-5 py-5 outline-none focus-visible:ring-2 focus-visible:ring-terracotta/60 md:gap-6 md:px-6 [&::-webkit-details-marker]:hidden"
+            >
+              <span class="w-6 shrink-0 text-sm tabular-nums text-moss transition-colors duration-300 group-data-[open=true]:text-terracotta">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span class="flex-1 font-display text-lg font-medium leading-snug text-pretty md:text-xl">
+                {f.q}
+              </span>
+              <span
+                aria-hidden="true"
+                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-terracotta/10 text-terracotta transition-colors duration-300 group-hover:bg-terracotta/20 group-data-[open=true]:bg-terracotta group-data-[open=true]:text-dust"
+              >
+                <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current stroke-2">
+                  <path d="M5 12h14" stroke-linecap="round" />
+                  <path
+                    d="M12 5v14"
+                    stroke-linecap="round"
+                    class="origin-center transition-transform duration-300 group-data-[open=true]:scale-y-0"
+                  />
+                </svg>
+              </span>
             </summary>
-            <p class="max-w-prose px-5 pb-5 leading-relaxed text-moss">{f.a}</p>
+
+            <div data-panel class="overflow-hidden">
+              <p class="max-w-prose px-5 pb-6 pl-15 leading-relaxed text-moss md:px-6 md:pb-7 md:pl-17">
+                {f.a}
+              </p>
+            </div>
           </details>
         ))
       }
     </div>
   </div>
 </section>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const cssEase = "cubic-bezier(0.22, 1, 0.36, 1)";
+  const duration = reduce ? 0 : 0.45;
+
+  document.querySelectorAll<HTMLElement>("[data-faq]").forEach((root) => {
+    const items = Array.from(root.querySelectorAll<HTMLDetailsElement>("[data-item]"));
+    const running = new WeakMap<HTMLElement, { stop: () => void }>();
+
+    // Exclusive behaviour is handled here so closing can be animated.
+    const isOpen = (d: HTMLDetailsElement) => d.dataset.open === "true";
+
+    const openItem = (d: HTMLDetailsElement) => {
+      const panel = d.querySelector<HTMLElement>("[data-panel]")!;
+      running.get(panel)?.stop();
+
+      const from = d.open ? panel.offsetHeight : 0;
+      d.open = true;
+      d.dataset.open = "true";
+
+      const anim = animate(
+        panel,
+        { height: [`${from}px`, `${panel.scrollHeight}px`], opacity: [from ? 1 : 0, 1] },
+        { duration, ease }
+      );
+      running.set(panel, anim);
+      anim.finished.then(() => {
+        if (isOpen(d)) panel.style.height = "auto";
+      }).catch(() => {});
+    };
+
+    const closeItem = (d: HTMLDetailsElement) => {
+      const panel = d.querySelector<HTMLElement>("[data-panel]")!;
+      running.get(panel)?.stop();
+
+      d.dataset.open = "false";
+
+      const anim = animate(
+        panel,
+        { height: [`${panel.offsetHeight}px`, "0px"], opacity: [1, 0] },
+        { duration: reduce ? 0 : 0.35, ease }
+      );
+      running.set(panel, anim);
+      anim.finished.then(() => {
+        if (!isOpen(d)) {
+          d.open = false;
+          panel.style.height = "";
+          panel.style.opacity = "";
+        }
+      }).catch(() => {});
+    };
+
+    items.forEach((d) => {
+      d.removeAttribute("name");
+
+      d.querySelector("summary")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (isOpen(d)) {
+          closeItem(d);
+        } else {
+          items.filter((o) => o !== d && isOpen(o)).forEach(closeItem);
+          openItem(d);
+        }
+      });
+    });
+
+    if (reduce) return;
+
+    // Entrance: left column fades up and the underline draws; rows rise in
+    const head = root.querySelector<HTMLElement>("[data-head]");
+    const list = root.querySelector<HTMLElement>("[data-list]");
+    const squiggle = root.querySelector<SVGPathElement>("[data-squiggle]");
+
+    if (head) {
+      head.style.opacity = "0";
+      if (squiggle) squiggle.style.strokeDashoffset = "1";
+      inView(
+        head,
+        () => {
+          animate(head, { opacity: [0, 1], y: [20, 0] }, { duration: 0.7, ease });
+          if (squiggle) {
+            squiggle.style.transition = `stroke-dashoffset 1s ${cssEase} 0.6s`;
+            requestAnimationFrame(() => (squiggle.style.strokeDashoffset = "0"));
+          }
+        },
+        { amount: 0.3 }
+      );
+    }
+
+    if (list) {
+      items.forEach((d) => (d.style.opacity = "0"));
+      inView(
+        list,
+        () => {
+          animate(
+            items,
+            { opacity: [0, 1], y: [20, 0] },
+            { duration: 0.6, delay: stagger(0.07), ease }
+          );
+        },
+        { amount: 0.15 }
+      );
+    }
+  });
+</script>

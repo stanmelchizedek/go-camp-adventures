@@ -2,18 +2,22 @@
 @import "tailwindcss";
 
 /* Palette: dust (page), sand (surfaces), ink (text), moss (muted text),
-   tanzanite (accent), ochre (highlight on dark) */
+   terracotta (primary accent), bark (deep surface), ochre (highlight),
+   acacia (green accent), tanzanite (rare gem accent) */
 @theme {
-  --color-dust: #f1efe8;
-  --color-sand: #e2ded1;
-  --color-ink: #16221d;
-  --color-moss: #56625b;
-  --color-tanzanite: #3a3fa8;
-  --color-ochre: #d9a63f;
+  --color-dust: #f6f0e4;        /* warm cream, like sun-bleached paper */
+  --color-sand: #e9dcc3;        /* dry savanna grass */
+  --color-clay: #d8b894;        /* baked earth */
+  --color-ink: #2b2018;         /* dark roasted brown, softer than black */
+  --color-moss: #6a5e4b;        /* muted warm text */
+  --color-terracotta: #a84a28;  /* red earth road */
+  --color-bark: #3a281c;        /* baobab bark, for dark surfaces */
+  --color-ochre: #dba43a;       /* late-afternoon sun */
+  --color-acacia: #5d6b3b;      /* acacia leaf green */
+  --color-tanzanite: #3a3fa8;   /* keep for tiny gem-like touches only */
 
   --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Marcellus", ui-sans-serif, system-ui,
-    sans-serif;
+  --font-display: "Marcellus", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
@@ -35,7 +39,7 @@
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible {
-    outline: 2px solid var(--color-tanzanite);
+    outline: 2px solid var(--color-terracotta);
     outline-offset: 3px;
   }
   /* On dark surfaces the focus ring switches to ochre */
@@ -64,4 +68,21 @@
     var(--gutter),
     calc((100vw - 80rem) / 2 + var(--gutter))
   );
+}
+
+/* Paper-like grain for dark surfaces. Add `grain` to an element with a background. */
+@utility grain {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0.12;
+    mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+  }
 }

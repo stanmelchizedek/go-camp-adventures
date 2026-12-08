@@ -1,6 +1,6 @@
 ---
-import SectionHead from "../SectionHead.astro";
 import Placeholder from "../Placeholder.astro";
+import { Image } from "astro:assets";
 import { getCategory } from "../../data/destinations";
 import { getDestinations } from "../../lib/destinations";
 
@@ -9,14 +9,35 @@ const destinations = await getDestinations();
 const cat = getCategory("safari");
 const parks = destinations.filter((d) => d.category === "safari");
 const arrow =
-  "flex size-11 items-center justify-center rounded-full border border-ink/30 transition-colors hover:border-ink hover:bg-ink hover:text-dust";
+  "flex size-11 items-center justify-center rounded-full border border-dust/30 text-dust transition-colors hover:border-ochre hover:bg-ochre hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ochre disabled:pointer-events-none disabled:opacity-30";
 ---
 
-<!-- Safari: a swipeable row of tall photo cards -->
-<section id="safari" class="py-20 md:py-28" data-scroller>
-  <div class="wrap">
-    <SectionHead label={cat.label} title={cat.title}>
-      <p class="text-moss">{cat.intro}</p>
+<!-- Safari: a swipeable row of tall photo cards on a dark earth band -->
+<section
+  id="safari"
+  data-dark
+  data-scroller
+  role="region"
+  aria-roledescription="carousel"
+  aria-label="Safari destinations"
+  class="grain relative overflow-hidden bg-bark py-20 text-dust md:py-28"
+>
+  <div aria-hidden="true" class="pointer-events-none absolute -right-40 -top-40 size-136 rounded-full bg-ochre/20 blur-3xl"></div>
+  <div aria-hidden="true" class="pointer-events-none absolute -bottom-52 -left-40 size-136 rounded-full bg-terracotta/25 blur-3xl"></div>
+
+  <div class="wrap relative z-10">
+    <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+      <div>
+        <p class="flex items-center gap-3 text-sm font-medium text-ochre">
+          <span aria-hidden="true" class="h-px w-8 bg-ochre"></span>
+          {cat.label}
+        </p>
+        <h2 class="mt-4 max-w-2xl font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
+          {cat.title}
+        </h2>
+        <p class="mt-5 max-w-xl text-lg leading-relaxed text-dust/75 text-pretty">{cat.intro}</p>
+      </div>
+
       <div class="flex gap-2">
         <button type="button" data-scroller-prev aria-label="Previous parks" class={arrow}>
           <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2"><path d="m15 5-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -25,54 +46,145 @@ const arrow =
           <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2"><path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
       </div>
-    </SectionHead>
+    </div>
   </div>
 
   <ul
     data-scroller-track
     aria-label="Safari destinations"
     tabindex="0"
-    class="bleed-pad mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4"
+    class="bleed-pad relative z-10 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 outline-none scrollbar-none focus-visible:ring-2 focus-visible:ring-ochre/70 [&::-webkit-scrollbar]:hidden"
   >
     {
       parks.map((d, i) => (
-        <li class="w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-[30%]">
-          <a href={`/destinations/${d.slug}`} class="group relative block aspect-[3/4] overflow-hidden rounded-sm">
-            <div class="absolute inset-0 transition-transform duration-700 motion-safe:group-hover:scale-105">
-              <Placeholder tone={i} />
+        <li data-card class="w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-[30%]">
+          <a
+            href={`/destinations/${d.slug}`}
+            class="group relative block aspect-3/4 overflow-hidden rounded-lg bg-clay ring-1 ring-dust/10 outline-none transition-shadow duration-500 hover:ring-2 hover:ring-ochre focus-visible:ring-2 focus-visible:ring-ochre"
+          >
+            <div class="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none">
+              {"image" in d && d.image ? (
+                <img
+                  src={d.image as any}
+                  alt=""
+                  width={800}
+                  height={1067}
+                  // widths={[400, 640, 800]}
+                  sizes="(min-width: 1024px) 30vw, (min-width: 640px) 44vw, 78vw"
+                  loading={i < 2 ? "eager" : "lazy"}
+                  decoding="async"
+                  class="size-full object-cover"
+                />
+              ) : (
+                <Placeholder tone={(i % 4) + 1} />
+              )}
             </div>
-            <div aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/25 to-transparent" />
+
+            <!-- Warm tint so every photo sits in the palette -->
+            <div aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-bark/90 via-bark/20 to-ochre/10"></div>
+
+            <span class="absolute left-4 top-4 rounded-full bg-ochre px-3 py-1 text-xs font-medium tabular-nums text-ink">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+
             <span
               aria-hidden="true"
-              class="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-ink/70 text-white transition-colors group-hover:bg-ochre group-hover:text-ink"
+              class="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-dust/90 text-ink transition-colors duration-300 group-hover:bg-ochre"
             >
-              <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
+              <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-2 transition-transform duration-300 group-hover:rotate-45 motion-reduce:transition-none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
             </span>
-            <div class="absolute inset-x-0 bottom-0 p-5 text-white">
-              <p class="text-sm text-white/80">{d.tagline}</p>
+
+            <div class="absolute inset-x-0 bottom-0 p-5">
+              <p class="flex items-center gap-1.5 text-sm text-ochre">
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="size-3.5 shrink-0 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11Z" /><circle cx="12" cy="10" r="2.5" />
+                </svg>
+                {d.tagline}
+              </p>
               <h3 class="mt-1 font-display text-2xl font-medium">{d.name}</h3>
-              <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-white/80">{d.blurb}</p>
+              <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-dust/80">{d.blurb}</p>
             </div>
           </a>
         </li>
       ))
     }
   </ul>
+
+  <!-- Progress + counter -->
+  <div class="wrap relative z-10 mt-6 flex items-center gap-6">
+    <div class="h-px flex-1 bg-dust/20" aria-hidden="true">
+      <div data-progress class="h-px origin-left bg-ochre" style="transform: scaleX(0)"></div>
+    </div>
+    <p class="text-sm tabular-nums text-dust/70" aria-live="polite">
+      <span data-current class="font-medium text-ochre">01</span>
+      <span> / {String(parks.length).padStart(2, "0")}</span>
+    </p>
+  </div>
 </section>
 
 <script>
+  import { animate, inView, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+
   document.querySelectorAll<HTMLElement>("[data-scroller]").forEach((root) => {
     const track = root.querySelector<HTMLElement>("[data-scroller-track]");
-    if (!track) return;
+    const prev = root.querySelector<HTMLButtonElement>("[data-scroller-prev]");
+    const next = root.querySelector<HTMLButtonElement>("[data-scroller-next]");
+    const progress = root.querySelector<HTMLElement>("[data-progress]");
+    const current = root.querySelector<HTMLElement>("[data-current]");
+    const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-card]"));
+    if (!track || !cards.length) return;
 
-    const scrollByCard = (direction: number) => {
-      const card = track.firstElementChild as HTMLElement | null;
-      const step = card ? card.getBoundingClientRect().width + 16 : track.clientWidth * 0.8;
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      track.scrollBy({ left: direction * step, behavior: reduce ? "auto" : "smooth" });
+    const step = () =>
+      cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : cards[0].offsetWidth;
+
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const pos = track.scrollLeft;
+      if (prev) prev.disabled = pos <= 2;
+      if (next) next.disabled = pos >= max - 2;
+
+      const seen = (pos + track.clientWidth) / track.scrollWidth;
+      if (progress) progress.style.transform = `scaleX(${Math.min(1, seen)})`;
+
+      const index = max > 0 && pos >= max - 2 ? cards.length - 1 : Math.round(pos / step());
+      if (current) current.textContent = String(Math.min(index, cards.length - 1) + 1).padStart(2, "0");
     };
 
-    root.querySelector("[data-scroller-prev]")?.addEventListener("click", () => scrollByCard(-1));
-    root.querySelector("[data-scroller-next]")?.addEventListener("click", () => scrollByCard(1));
+    const scrollByCard = (dir: number) =>
+      track.scrollBy({ left: dir * step(), behavior: reduce ? "auto" : "smooth" });
+
+    prev?.addEventListener("click", () => scrollByCard(-1));
+    next?.addEventListener("click", () => scrollByCard(1));
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); scrollByCard(1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); scrollByCard(-1); }
+    });
+
+    let ticking = false;
+    track.addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { update(); ticking = false; });
+      },
+      { passive: true }
+    );
+    new ResizeObserver(update).observe(track);
+    update();
+
+    if (!reduce) {
+      cards.forEach((c) => (c.style.opacity = "0"));
+      inView(
+        track,
+        () => {
+          animate(cards, { opacity: [0, 1], y: [28, 0] }, { duration: 0.7, delay: stagger(0.08), ease });
+        },
+        { amount: 0.2 }
+      );
+    }
   });
 </script>

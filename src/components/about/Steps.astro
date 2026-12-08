@@ -1,23 +1,148 @@
 ---
 import { steps } from "../../data/about";
+
+const total = steps.items.length;
 ---
 
-<section class="bg-sand/50 py-20 md:py-28">
-  <div class="wrap">
-    <p class="text-sm font-medium text-tanzanite">{steps.label}</p>
-    <h2 class="mt-3 max-w-2xl font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
+<section id="how-it-works" class="relative overflow-hidden bg-sand/50 py-20 md:py-28" data-steps>
+  <!-- Sun glow, bottom right -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -bottom-48 -right-40 size-136 rounded-full bg-ochre/20 blur-3xl"
+  ></div>
+
+  <div class="wrap relative">
+    <p data-fade class="flex items-center gap-3 text-sm font-medium text-terracotta">
+      <span aria-hidden="true" class="h-px w-8 bg-terracotta"></span>
+      {steps.label}
+    </p>
+    <h2
+      data-fade
+      class="mt-4 max-w-2xl font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl"
+    >
       {steps.title}
     </h2>
-    <ol class="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+
+    <ol data-list class="mt-14 grid gap-10 lg:grid-cols-4 lg:gap-6">
       {
         steps.items.map((s, i) => (
-          <li class="border-t border-ink pt-6">
-            <p class="text-sm text-moss">0{i + 1}</p>
-            <h3 class="mt-2 font-display text-xl font-medium leading-snug">{s.title}</h3>
-            <p class="mt-3 leading-relaxed text-moss">{s.text}</p>
+          // <!-- The li is animated on entry; the inner card handles hover, so they never fight over a transform -->
+          <li data-step class="relative pl-18 lg:pl-0">
+            <!-- Number badge: fills terracotta when "reached" -->
+            <span
+              data-badge
+              data-reached="true"
+              aria-hidden="true"
+              class="absolute left-0 top-0 z-10 flex size-12 items-center justify-center rounded-full bg-terracotta font-display text-lg font-medium tabular-nums text-dust shadow-[0_8px_20px_-8px_rgb(168_74_40/0.6)] transition-colors duration-500 data-[reached=false]:bg-dust data-[reached=false]:text-moss data-[reached=false]:shadow-none lg:static"
+            >
+              {String(i + 1).padStart(2, "0")}
+            </span>
+
+            <!-- Connector to the next step (vertical on mobile, horizontal on desktop) -->
+            {i < total - 1 && (
+              <span
+                aria-hidden="true"
+                class="absolute left-6 top-14 h-[calc(100%-1.5rem)] w-px bg-bark/15 lg:left-14 lg:top-6 lg:h-px lg:w-[calc(100%-2.5rem)]"
+              >
+                <span
+                  data-fill
+                  style="--p:1"
+                  class="block size-full origin-top bg-ochre transition-transform duration-500 ease-linear [transform:scaleY(var(--p))] lg:origin-left lg:[transform:scaleX(var(--p))]"
+                />
+              </span>
+            )}
+
+            <div
+              class="group relative overflow-hidden rounded-lg bg-dust p-6 transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_18px_40px_-22px_rgb(58_40_28/0.45)] motion-reduce:transition-none lg:mt-6"
+            >
+              <!-- Accent bar grows on hover -->
+              <span
+                aria-hidden="true"
+                class="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-ochre transition-transform duration-500 ease-out group-hover:scale-x-100 motion-reduce:transition-none"
+              ></span>
+
+              <!-- Oversized number as a quiet background detail -->
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute -right-1 -top-3 select-none font-display text-7xl font-medium tabular-nums text-ink/5"
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
+
+              <h3 class="relative font-display text-xl font-medium leading-snug text-balance md:text-2xl">
+                {s.title}
+              </h3>
+              <p class="relative mt-3 leading-relaxed text-moss text-pretty">{s.text}</p>
+            </div>
           </li>
         ))
       }
     </ol>
   </div>
 </section>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const cssEase = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-steps]").forEach((root) => {
+      const heads = Array.from(root.querySelectorAll<HTMLElement>("[data-fade]"));
+      const list = root.querySelector<HTMLElement>("[data-list]");
+      const steps = Array.from(root.querySelectorAll<HTMLElement>("[data-step]"));
+      if (!list || !steps.length) return;
+
+      const STEP = 0.55;
+
+      const parts = steps.map((li) => ({
+        li,
+        badge: li.querySelector<HTMLElement>("[data-badge]")!,
+        fill: li.querySelector<HTMLElement>("[data-fill]"),
+      }));
+
+      // Hide everything before animating in
+      heads.forEach((el) => (el.style.opacity = "0"));
+      parts.forEach(({ li, badge, fill }) => {
+        li.style.opacity = "0";
+        li.style.transform = "translateY(24px)";
+        badge.dataset.reached = "false";
+        fill?.style.setProperty("--p", "0");
+      });
+
+      inView(
+        heads[0],
+        () => {
+          animate(heads, { opacity: [0, 1], y: [20, 0] }, { duration: 0.7, delay: stagger(0.1), ease });
+        },
+        { amount: 0.6 }
+      );
+
+      // Steps light up one after another, the line drawing to the next badge.
+      // Everything is a CSS transition with a delay, so nothing fights over a transform.
+      inView(
+        list,
+        () => {
+          parts.forEach(({ li, badge, fill }, i) => {
+            const t = i * STEP;
+            li.style.transition = `opacity 0.7s ${cssEase} ${t}s, transform 0.7s ${cssEase} ${t}s`;
+            if (fill) fill.style.transitionDelay = `${t + 0.25}s`;
+
+            window.setTimeout(() => (badge.dataset.reached = "true"), t * 1000 + 150);
+          });
+
+          requestAnimationFrame(() => {
+            parts.forEach(({ li, fill }) => {
+              li.style.opacity = "1";
+              li.style.transform = "translateY(0)";
+              fill?.style.setProperty("--p", "1");
+            });
+          });
+        },
+        { amount: 0.25 }
+      );
+    });
+  }
+</script>

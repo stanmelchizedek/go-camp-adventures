@@ -1,20 +1,192 @@
 ---
 import Button from "./Button.astro";
+import { Image } from "astro:assets";
+
+// Swap for your own photo. A local import is best:
+//   import bg from "../assets/cta-bg.jpg";
+const bg =
+  "https://photos.smugmug.com/photos/i-hjC2kb4/0/MxMwvqJJFLXpq6CRNDzrwTWbZmpdFMKPHFVp4MHvp/X2/i-hjC2kb4-X2.jpg";
+
+const perks = ["Reply within one working day", "First route included", "Fixed price"];
 ---
 
-<section id="plan" class="pb-20 pt-4 md:pb-28">
+<section id="plan" class="pb-20 pt-4 md:pb-28" data-cta>
   <div class="wrap">
-    <div data-dark class="rounded-lg bg-tanzanite px-6 py-20 text-center text-white md:py-28">
-      <h2 class="mx-auto max-w-2xl font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
-        Tell us where you want to go.
-      </h2>
-      <p class="mx-auto mt-5 max-w-xl text-lg text-white/80 text-pretty">
-        Send us a rough idea, dates and a budget. A trip designer replies within one working day with a first route and a fixed price.
+    <div
+      data-dark
+      data-card
+      class="grain relative isolate overflow-hidden rounded-lg bg-bark px-6 py-20 text-center text-dust md:py-28"
+    >
+      <!-- Background photo (taller than the card so parallax never shows edges) -->
+      <div aria-hidden="true" class="absolute inset-x-0 -inset-y-[10%] -z-20">
+        <div data-bg class="size-full will-change-transform">
+          <div data-zoom class="size-full">
+            <Image
+              src={bg}
+              alt=""
+              width={1920}
+              height={1200}
+              widths={[960, 1440, 1920]}
+              sizes="(min-width: 1280px) 1200px, 100vw"
+              loading="eager"
+              decoding="async"
+              class="size-full object-cover object-center"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Warm overlays: flat bark tint for contrast, a terracotta-to-bark gradient for mood -->
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-bark/60"></div>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-bark/85 via-terracotta/15 to-ochre/10"
+      ></div>
+
+      <!-- Setting-sun glow behind the heading -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute left-1/2 top-0 -z-10 size-120 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ochre/30 blur-3xl"
+      ></div>
+
+      <!-- Cursor spotlight (warm) -->
+      <div
+        aria-hidden="true"
+        data-spotlight
+        class="pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-500"
+        style="background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), rgb(219 164 58 / 0.22), transparent 60%)"
+      ></div>
+
+      <p data-fade class="flex items-center justify-center gap-3 text-sm font-medium text-ochre">
+        <span aria-hidden="true" class="h-px w-8 bg-ochre"></span>
+        Plan your trip
+        <span aria-hidden="true" class="h-px w-8 bg-ochre"></span>
       </p>
-      <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+
+      <h2
+        data-fade
+        class="mx-auto mt-4 max-w-2xl font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-6xl"
+      >
+        Tell us where you want
+        <span class="relative inline-block whitespace-nowrap text-ochre">
+          to go.
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 220 14"
+            preserveAspectRatio="none"
+            class="absolute -bottom-2 left-0 h-3 w-full overflow-visible"
+          >
+            <path
+              data-squiggle
+              pathLength="1"
+              d="M3 9c20-8 38 6 58-1s36-7 56-1 38 6 58-1 28-4 42 0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              style="stroke-dasharray:1;stroke-dashoffset:0"
+            ></path>
+          </svg>
+        </span>
+      </h2>
+
+      <p data-fade class="mx-auto mt-6 max-w-xl text-lg text-dust/90 text-pretty">
+        Send us a rough idea, dates and a budget. A trip designer replies within one working day
+        with a first route and a fixed price.
+      </p>
+
+      <div data-fade class="mt-9 flex flex-wrap items-center justify-center gap-3">
         <Button href="mailto:hello@example.com" variant="light" class="px-6 py-3">Build a trip</Button>
         <Button href="#trips" variant="outline-light" class="px-6 py-3">Browse trips</Button>
       </div>
+
+      <ul
+        data-fade
+        class="mt-10 flex flex-col items-center justify-center gap-x-8 gap-y-2 text-sm text-dust/85 sm:flex-row"
+      >
+        {
+          perks.map((p) => (
+            <li class="flex items-center gap-2">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="size-4 shrink-0 fill-none stroke-ochre stroke-2">
+                <path d="m5 12 5 5 9-10" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              {p}
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </div>
 </section>
+
+<script>
+  import { animate, inView, scroll, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const cssEase = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+  document.querySelectorAll<HTMLElement>("[data-cta]").forEach((root) => {
+    const card = root.querySelector<HTMLElement>("[data-card]");
+    const bg = root.querySelector<HTMLElement>("[data-bg]");
+    const zoom = root.querySelector<HTMLElement>("[data-zoom]");
+    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-fade]"));
+    const spotlight = root.querySelector<HTMLElement>("[data-spotlight]");
+    const squiggle = root.querySelector<SVGPathElement>("[data-squiggle]");
+    if (!card || reduce) return;
+
+    // Hide everything before it animates in
+    card.style.opacity = "0";
+    card.style.transform = "translateY(24px) scale(0.97)";
+    items.forEach((el) => (el.style.opacity = "0"));
+    if (zoom) zoom.style.transform = "scale(1.12)";
+    if (squiggle) squiggle.style.strokeDashoffset = "1";
+
+    inView(
+      card,
+      () => {
+        // Card and photo zoom: plain CSS transitions
+        card.style.transition = `opacity 0.9s ${cssEase}, transform 0.9s ${cssEase}`;
+        if (zoom) zoom.style.transition = `transform 1.8s ${cssEase}`;
+        if (squiggle) squiggle.style.transition = `stroke-dashoffset 1s ${cssEase} 1s`;
+
+        requestAnimationFrame(() => {
+          card.style.opacity = "1";
+          card.style.transform = "translateY(0) scale(1)";
+          if (zoom) zoom.style.transform = "scale(1)";
+          if (squiggle) squiggle.style.strokeDashoffset = "0";
+        });
+
+        // Content rises one piece at a time
+        animate(
+          items,
+          { opacity: [0, 1], y: [20, 0] },
+          { duration: 0.7, delay: stagger(0.09, { startDelay: 0.25 }), ease }
+        );
+      },
+      { amount: 0.3 }
+    );
+
+    // Parallax: scroll progress (0 → 1) maps to -7% → 7%, inside the 10% overflow
+    if (bg) {
+      scroll(
+        (p: number) => {
+          bg.style.transform = `translate3d(0, ${p * 14 - 7}%, 0)`;
+        },
+        { target: card, offset: ["start end", "end start"] }
+      );
+    }
+
+    // Warm spotlight follows the mouse
+    if (spotlight) {
+      card.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const r = card.getBoundingClientRect();
+        spotlight.style.setProperty("--x", `${e.clientX - r.left}px`);
+        spotlight.style.setProperty("--y", `${e.clientY - r.top}px`);
+        spotlight.style.opacity = "1";
+      });
+      card.addEventListener("pointerleave", () => (spotlight.style.opacity = "0"));
+    }
+  });
+</script>

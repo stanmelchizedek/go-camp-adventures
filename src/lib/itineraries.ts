@@ -43,11 +43,19 @@ function normalize(post: WPPost, maps: IdMaps): ItineraryPage {
 
 async function load(): Promise<ItineraryPage[]> {
   if (!wpEnabled) return local;
-  const [posts, maps] = await Promise.all([
-    fetchAll<WPPost>("itineraries", { _embed: 1, orderby: "menu_order", order: "asc" }),
-    getIdMaps(),
-  ]);
-  return posts.map((p) => normalize(p, maps));
+  try {
+    const [posts, maps] = await Promise.all([
+      fetchAll<WPPost>("itineraries", { _embed: 1, orderby: "menu_order", order: "asc" }),
+      getIdMaps(),
+    ]);
+    return posts.map((p) => normalize(p, maps));
+  } catch (e) {
+    if (import.meta.env.DEV) {
+      console.warn(`[wordpress] ${(e as Error).message}\n  Showing the local placeholder data instead.`);
+      return local;
+    }
+    throw e; // a production build should fail rather than publish placeholder content
+  }
 }
 
 let cache: Promise<ItineraryPage[]> | undefined;

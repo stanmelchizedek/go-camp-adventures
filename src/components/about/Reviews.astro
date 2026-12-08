@@ -1,27 +1,96 @@
 ---
 import Placeholder from "../Placeholder.astro";
+import { Image } from "astro:assets";
 import { reviews } from "../../data/about";
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 ---
 
-<section class="py-20 md:py-28">
+<section class="py-20 md:py-28" data-reviews>
   <div class="wrap">
-    <p class="text-sm font-medium text-tanzanite">{reviews.label}</p>
-    <h2 class="mt-3 max-w-2xl font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
+    <p data-fade class="text-sm font-medium text-tanzanite">{reviews.label}</p>
+    <h2
+      data-fade
+      class="mt-3 max-w-2xl font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl"
+    >
       {reviews.title}
     </h2>
-    <ul class="mt-14 grid gap-10 md:grid-cols-3 md:gap-6">
+
+    <ul class="mt-14 grid gap-6 md:grid-cols-3 md:gap-5 lg:gap-8">
       {
         reviews.items.map((r, i) => (
-          <li>
-            <figure>
-              <div class="aspect-[4/3] overflow-hidden rounded-sm">
-                <Placeholder tone={i} />
+          <li data-card class="flex">
+            <figure
+              class="group flex w-full flex-col overflow-hidden rounded-sm bg-sand/60 transition-[transform,background-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:bg-sand hover:shadow-[0_16px_40px_-20px_rgb(0_0_0/0.3)] motion-reduce:transition-none"
+            >
+              <div class="relative aspect-4/3 overflow-hidden bg-sand">
+                <div class="size-full transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none">
+                  {"image" in r && r.image ? (
+                    <Image
+                      src={r.image as any}
+                      alt=""
+                      width={800}
+                      height={600}
+                      widths={[400, 640, 800]}
+                      sizes="(min-width: 768px) 33vw, 100vw"
+                      loading="lazy"
+                      decoding="async"
+                      class="size-full object-cover"
+                    />
+                  ) : (
+                    <Placeholder tone={(i % 4) + 1} />
+                  )}
+                </div>
+
+                <!-- Quote badge overlapping the image edge -->
+                <span
+                  aria-hidden="true"
+                  class="absolute -bottom-5 left-6 flex size-11 items-center justify-center rounded-full bg-tanzanite text-dust ring-4 ring-sand/60 transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none"
+                >
+                  <svg viewBox="0 0 32 24" class="h-4 w-5 fill-current">
+                    <path d="M0 24V14.4C0 6.4 4.4 1.2 12 0l1.2 3.6C9.2 5 7.2 7.6 6.8 11H13v13H0Zm19 0V14.4C19 6.4 23.4 1.2 31 0l1 3.6C28 5 26 7.6 25.6 11H32v13H19Z" />
+                  </svg>
+                </span>
               </div>
-              <blockquote class="mt-4 text-lg leading-relaxed">{r.quote}</blockquote>
-              <figcaption class="mt-3 text-sm">
-                <span class="font-medium">{r.name}</span>
-                <span class="block text-moss">{r.trip}</span>
-              </figcaption>
+
+              <div class="flex flex-1 flex-col p-6 pt-10 md:p-7 md:pt-10">
+                {"rating" in r && typeof r.rating === "number" && (
+                  <p class="flex gap-0.5 text-tanzanite" role="img" aria-label={`${r.rating} out of 5 stars`}>
+                    {Array.from({ length: 5 }, (_, s) => (
+                      <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        class:list={["size-4", s < (r.rating as number) ? "fill-current" : "fill-current opacity-20"]}
+                      >
+                        <path d="m12 2 3 6.9 7.5.7-5.7 5 1.7 7.4L12 18l-6.5 4 1.7-7.4-5.7-5 7.5-.7L12 2Z" />
+                      </svg>
+                    ))}
+                  </p>
+                )}
+
+                <blockquote class="mt-3 flex-1 text-lg leading-relaxed text-pretty">
+                  {r.quote}
+                </blockquote>
+
+                <figcaption class="mt-6 flex items-center gap-3 border-t border-ink/10 pt-5">
+                  <span
+                    aria-hidden="true"
+                    class="flex size-10 shrink-0 items-center justify-center rounded-full bg-tanzanite/10 text-sm font-medium text-tanzanite transition-colors duration-300 group-hover:bg-tanzanite group-hover:text-dust"
+                  >
+                    {initials(r.name)}
+                  </span>
+                  <span class="text-sm">
+                    <span class="block font-medium">{r.name}</span>
+                    <span class="block text-moss">{r.trip}</span>
+                  </span>
+                </figcaption>
+              </div>
             </figure>
           </li>
         ))
@@ -29,3 +98,38 @@ import { reviews } from "../../data/about";
     </ul>
   </div>
 </section>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-reviews]").forEach((root) => {
+      const heads = Array.from(root.querySelectorAll<HTMLElement>("[data-fade]"));
+      const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-card]"));
+
+      heads.forEach((el) => (el.style.opacity = "0"));
+      cards.forEach((el) => (el.style.opacity = "0"));
+
+      inView(
+        heads[0],
+        () => {
+          animate(heads, { opacity: [0, 1], y: [20, 0] }, { duration: 0.7, delay: stagger(0.1), ease });
+        },
+        { amount: 0.6 }
+      );
+
+      if (cards.length) {
+        inView(
+          cards[0].parentElement!,
+          () => {
+            animate(cards, { opacity: [0, 1], y: [28, 0] }, { duration: 0.7, delay: stagger(0.12), ease });
+          },
+          { amount: 0.2 }
+        );
+      }
+    });
+  }
+</script>

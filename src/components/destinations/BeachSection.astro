@@ -1,6 +1,6 @@
 ---
-import SectionHead from "../SectionHead.astro";
 import Placeholder from "../Placeholder.astro";
+import { Image } from "astro:assets";
 import { getCategory } from "../../data/destinations";
 import { getDestinations } from "../../lib/destinations";
 
@@ -11,34 +11,76 @@ const places = destinations.filter((d) => d.category === "beach");
 ---
 
 <!-- Beach: on large screens the hovered (or focused) panel widens to reveal more -->
-<section id="beach" class="bg-sand/50 py-20 md:py-28">
-  <div class="wrap">
-    <SectionHead label={cat.label} title={cat.title}>
-      <p class="text-moss">{cat.intro}</p>
-    </SectionHead>
+<section id="beach" class="relative overflow-hidden bg-sand/50 py-20 md:py-28" data-beach>
+  <div aria-hidden="true" class="pointer-events-none absolute -bottom-48 -right-40 size-136 rounded-full bg-ochre/20 blur-3xl"></div>
 
-    <ul class="mt-12 flex flex-col gap-3 lg:h-[34rem] lg:flex-row">
+  <div class="wrap relative">
+    <div data-fade>
+      <p class="flex items-center gap-3 text-sm font-medium text-terracotta">
+        <span aria-hidden="true" class="h-px w-8 bg-terracotta"></span>
+        {cat.label}
+      </p>
+      <h2 class="mt-4 max-w-2xl font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
+        {cat.title}
+      </h2>
+      <p class="mt-5 max-w-xl text-lg leading-relaxed text-moss text-pretty">{cat.intro}</p>
+    </div>
+
+    <ul data-list class="mt-12 flex flex-col gap-3 lg:h-136 lg:flex-row">
       {
         places.map((d, i) => (
-          <li class="min-w-0 lg:flex-1 lg:transition-[flex-grow] lg:duration-500 lg:hover:grow-[3] lg:focus-within:grow-[3] motion-reduce:transition-none">
-            <a href={`/destinations/${d.slug}`} class="group relative block h-80 overflow-hidden rounded-sm lg:h-full">
-              <div class="absolute inset-0">
-                <Placeholder tone={i + 2} />
+          <li data-card class="min-w-0 lg:flex-1 lg:transition-[flex-grow] lg:duration-500 lg:hover:grow-3 lg:focus-within:grow-3 motion-reduce:transition-none">
+            <a
+              href={`/destinations/${d.slug}`}
+              class="group relative block h-80 overflow-hidden rounded-lg bg-clay outline-none focus-visible:ring-2 focus-visible:ring-terracotta/70 focus-visible:ring-offset-2 focus-visible:ring-offset-sand lg:h-full"
+            >
+              <div class="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none">
+                {"image" in d && d.image ? (
+                  <img
+                    src={d.image as any}
+                    alt=""
+                    width={1200}
+                    height={900}
+                    // widths={[640, 960, 1200]}
+                    sizes="(min-width: 1024px) 40vw, 100vw"
+                    loading="lazy"
+                    decoding="async"
+                    class="size-full object-cover"
+                  />
+                ) : (
+                  <Placeholder tone={(i % 4) + 1} />
+                )}
               </div>
-              <div aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/25 to-transparent" />
+
+              <!-- Warm tint -->
+              <div aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-bark/90 via-bark/25 to-ochre/10"></div>
+
+              <span class="absolute left-5 top-5 rounded-full bg-ochre px-3 py-1 text-xs font-medium tabular-nums text-ink">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+
               <span
                 aria-hidden="true"
-                class="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-ink/70 text-white transition-colors group-hover:bg-ochre group-hover:text-ink"
+                class="absolute right-5 top-5 flex size-10 items-center justify-center rounded-full bg-dust/90 text-ink transition-colors duration-300 group-hover:bg-terracotta group-hover:text-dust group-focus-visible:bg-terracotta group-focus-visible:text-dust"
               >
-                <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
+                <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-2 transition-transform duration-300 group-hover:rotate-45 motion-reduce:transition-none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
               </span>
-              <div class="absolute inset-x-0 bottom-0 p-6 text-white">
-                <p class="text-sm text-white/80">{d.tagline}</p>
+
+              <div class="absolute inset-x-0 bottom-0 p-6 text-dust">
+                <p class="flex items-center gap-1.5 text-sm text-ochre">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class="size-3.5 shrink-0 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11Z" /><circle cx="12" cy="10" r="2.5" />
+                  </svg>
+                  {d.tagline}
+                </p>
                 <h3 class="mt-1 font-display text-3xl font-medium">{d.name}</h3>
                 <div class="grid transition-[grid-template-rows,opacity] duration-500 motion-reduce:transition-none lg:grid-rows-[0fr] lg:opacity-0 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-focus-visible:grid-rows-[1fr] lg:group-focus-visible:opacity-100">
                   <div class="overflow-hidden">
-                    <p class="mt-2 max-w-sm text-white/90">{d.blurb}</p>
-                    <p class="mt-3 text-sm font-medium">Explore {d.name}</p>
+                    <p class="mt-2 max-w-sm text-dust/90">{d.blurb}</p>
+                    <p class="mt-3 inline-flex items-center gap-2 text-sm font-medium text-ochre">
+                      Explore {d.name}
+                      <svg viewBox="0 0 24 24" aria-hidden="true" class="size-4 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+                    </p>
                   </div>
                 </div>
               </div>
@@ -49,3 +91,32 @@ const places = destinations.filter((d) => d.category === "beach");
     </ul>
   </div>
 </section>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-beach]").forEach((root) => {
+      const head = root.querySelector<HTMLElement>("[data-fade]");
+      const list = root.querySelector<HTMLElement>("[data-list]");
+      const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-card]"));
+
+      if (head) {
+        head.style.opacity = "0";
+        inView(head, () => { animate(head, { opacity: [0, 1], y: [20, 0] }, { duration: 0.7, ease }); }, { amount: 0.5 });
+      }
+
+      if (list && cards.length) {
+        cards.forEach((c) => (c.style.opacity = "0"));
+        inView(
+          list,
+          () => { animate(cards, { opacity: [0, 1], y: [28, 0] }, { duration: 0.7, delay: stagger(0.1), ease }); },
+          { amount: 0.2 }
+        );
+      }
+    });
+  }
+</script>

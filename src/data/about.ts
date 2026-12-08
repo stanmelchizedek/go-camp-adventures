@@ -6,6 +6,8 @@ export const aboutHero = {
   title: "A family-run safari company based in Arusha, Tanzania",
   intro:
     "We are a small team of Tanzanians and Germans who deeply care about cultural exchange, and we want to share our love for Tanzania and its wildlife with you.",
+    image: "https://images.unsplash.com/photo-1627394678482-833a3d8d10f5?q=80&w=2354&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+    imageAlt: "Elephant in Tarangire National Park, Tanzania",
 };
 
 export const facts = [

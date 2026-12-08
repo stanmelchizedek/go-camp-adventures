@@ -2,28 +2,113 @@
 import SectionHead from "./SectionHead.astro";
 import Button from "./Button.astro";
 import Placeholder from "./Placeholder.astro";
+import { Image } from "astro:assets";
 import { posts } from "../data/content";
 ---
 
-<section id="blog" class="py-20 md:py-28">
-  <div class="wrap">
+<section id="blog" class="relative overflow-hidden py-20 md:py-28" data-blog>
+  <!-- Warm sun-glow, bottom right -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -bottom-48 -right-40 size-136 rounded-full bg-ochre/20 blur-3xl"
+  ></div>
+
+  <div class="wrap relative">
     <SectionHead label="Blog" title="Notes from the road">
       <Button href="#" variant="outline">See more</Button>
     </SectionHead>
 
-    <ul class="mt-10 grid gap-10 md:grid-cols-3 md:gap-6">
+    <ul class="mt-12 grid gap-12 md:grid-cols-3 md:gap-6 lg:gap-8">
       {
         posts.map((p, i) => (
-          <li>
-            <a href={p.href} class="group block">
-              <div class="aspect-[3/2] overflow-hidden rounded-sm">
-                <Placeholder tone={i + 2} />
+          <li data-card class:list={[i === 0 && "md:col-span-2 md:row-span-1"]}>
+            <a
+              href={p.href}
+              class="group flex h-full flex-col rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-terracotta/60 focus-visible:ring-offset-4 focus-visible:ring-offset-sand"
+            >
+              <div
+                class:list={[
+                  "relative overflow-hidden rounded-sm bg-clay",
+                  i === 0 ? "aspect-3/2 md:aspect-16/9" : "aspect-3/2",
+                ]}
+              >
+                <div class="size-full transition-transform duration-700 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none">
+                  {"image" in p && p.image ? (
+                    <Image
+                      src={p.image as any}
+                      alt=""
+                      width={i === 0 ? 1280 : 960}
+                      height={i === 0 ? 720 : 640}
+                      widths={[480, 720, 960, 1280]}
+                      sizes={i === 0 ? "(min-width: 768px) 66vw, 100vw" : "(min-width: 768px) 33vw, 100vw"}
+                      loading="lazy"
+                      decoding="async"
+                      class="size-full object-cover"
+                    />
+                  ) : (
+                    <Placeholder tone={(i % 4) + 1} />
+                  )}
+                </div>
+
+                <!-- Warm tint so any photo sits in the palette -->
+                <div
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-0 bg-linear-to-t from-bark/45 via-transparent to-ochre/10"
+                ></div>
+
+                {"category" in p && p.category && (
+                  <span class="absolute left-4 top-4 rounded-full bg-ochre px-3 py-1 text-xs font-medium text-ink">
+                    {p.category as string}
+                  </span>
+                )}
+
+                {i === 0 && (
+                  <span class="absolute bottom-4 left-4 hidden items-center gap-2 rounded-full bg-dust/90 px-3 py-1 text-xs font-medium text-ink backdrop-blur-sm md:inline-flex">
+                    <span aria-hidden="true" class="size-1.5 rounded-full bg-terracotta"></span>
+                    Latest story
+                  </span>
+                )}
               </div>
-              <time datetime={p.date} class="mt-4 block text-sm text-moss">{p.dateLabel}</time>
-              <h3 class="mt-1 font-display text-xl font-medium leading-snug text-balance underline-offset-4 group-hover:underline">
-                {p.title}
+
+              <div class="mt-5 flex items-center gap-3 text-sm text-moss">
+                <time datetime={p.date}>{p.dateLabel}</time>
+                {"readTime" in p && p.readTime && (
+                  <>
+                    <span aria-hidden="true" class="size-1 rounded-full bg-terracotta/60" />
+                    <span>{p.readTime as string}</span>
+                  </>
+                )}
+              </div>
+
+              <h3
+                class:list={[
+                  "mt-2 font-display font-medium leading-snug text-balance",
+                  i === 0 ? "text-2xl md:text-4xl" : "text-xl md:text-2xl",
+                ]}
+              >
+                <span class="bg-linear-to-r from-terracotta to-terracotta bg-size-[0%_1px] bg-bottom-left bg-no-repeat transition-[background-size] duration-500 ease-out group-hover:bg-size-[100%_1px] group-focus-visible:bg-size-[100%_1px] motion-reduce:transition-none">
+                  {p.title}
+                </span>
               </h3>
-              <p class="mt-2 text-moss">{p.excerpt}</p>
+
+              <p class:list={["mt-3 text-moss", i === 0 ? "line-clamp-3 max-w-2xl md:text-lg" : "line-clamp-3"]}>
+                {p.excerpt}
+              </p>
+
+              <span class="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-medium text-terracotta">
+                Read story
+                <span
+                  aria-hidden="true"
+                  class="flex size-8 items-center justify-center rounded-full bg-terracotta/10 transition-colors duration-300 group-hover:bg-terracotta group-hover:text-dust group-focus-visible:bg-terracotta group-focus-visible:text-dust"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="size-4 fill-none stroke-current stroke-2 transition-transform duration-300 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  >
+                    <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </span>
             </a>
           </li>
         ))
@@ -31,3 +116,30 @@ import { posts } from "../data/content";
     </ul>
   </div>
 </section>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-blog]").forEach((root) => {
+      const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-card]"));
+      if (!cards.length) return;
+
+      cards.forEach((c) => (c.style.opacity = "0"));
+
+      inView(
+        cards[0].parentElement!,
+        () => {
+          animate(
+            cards,
+            { opacity: [0, 1], y: [28, 0] },
+            { duration: 0.7, delay: stagger(0.1), ease: [0.22, 1, 0.36, 1] }
+          );
+        },
+        { amount: 0.15 }
+      );
+    });
+  }
+</script>

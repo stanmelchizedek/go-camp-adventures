@@ -1,41 +1,148 @@
 ---
 import Button from "./Button.astro";
+
+const heading = "Take a moment to explore nature like never before";
+const words = heading.split(/\s+/);
+
+// Words picked out in ochre
+const highlight = new Set(["explore", "nature"]);
+const isHighlight = (w: string) => highlight.has(w.toLowerCase().replace(/[^a-z]/g, ""));
+
+// Trust row, taken from your existing copy. Edit to match what you promise.
+const trust = ["Small groups", "Local guides", "Fixed prices"];
 ---
 
 <section
   data-dark
-  class="relative isolate grid min-h-screen place-items-center overflow-hidden bg-ink px-5 py-32 text-center text-white"
+  data-hero
+  class="grain relative isolate grid min-h-screen place-items-center overflow-hidden bg-bark px-5 pb-36 pt-32 text-center text-dust"
 >
-  <!-- Swap this block for a real photo: <img src="..." alt="" class="absolute inset-0 -z-20 h-full w-full object-cover" /> -->
-  <video
-    autoplay
-    muted
-    loop
-    playsinline
-    class="absolute inset-0 -z-20 h-full w-full object-cover"
-  >
-    <source src="https://photos.smugmug.com/photos/i-Wv6psh2/0/NXPw5mg8bXNd6vWWtGBgSzr2ffwHtJkg7K93rkqwW/1280/i-Wv6psh2-1280.mp4" type="video/mp4" />
-  </video>
-  <!-- <div
-    aria-hidden="true"
-    class="absolute inset-0 -z-20 bg-linear-to-b from-[#24392f] via-[#16221d] to-[#0e1713] opacity-5"
-  ></div> -->
-  <div aria-hidden="true" class="absolute inset-0 -z-10 bg-ink/30"></div>
-
-  <div class="mx-auto max-w-4xl">
-    <h1 class="font-display text-5xl font-medium leading-[1.02] tracking-tight text-balance sm:text-6xl md:text-7xl">
-      Take a moment to explore nature like never before
-    </h1>
-    <p class="mx-auto mt-6 max-w-xl text-lg text-white/80 text-pretty">
-      Customize your dream safari experience with Go Camp Adventures.
-    </p>
-    <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
-      <Button href="#plan" variant="accent" class="px-6 py-3">
-        Build a trip
-      </Button>
-      <Button href="#trips" variant="outline-light" class="px-6 py-3">
-        Browse trips
-      </Button>
+  <!-- Background video, slightly oversized so the scroll drift never shows edges -->
+  <div aria-hidden="true" class="absolute inset-x-0 inset-y-[-6%] -z-20">
+    <div data-bg class="size-full will-change-transform">
+      <video
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        class="size-full object-cover object-center brightness-90"
+      >
+        <source
+          src="https://photos.smugmug.com/photos/i-Wv6psh2/0/NXPw5mg8bXNd6vWWtGBgSzr2ffwHtJkg7K93rkqwW/1280/i-Wv6psh2-1280.mp4"
+          type="video/mp4"
+        />
+      </video>
     </div>
   </div>
+
+  <!-- Warm overlays: flat bark tint for contrast, plus a gradient toward dusk -->
+  <!-- <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-bark/35"></div>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-bark/50 via-transparent to-bark/30"
+  ></div>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 bg-linear-to-tr from-terracotta/20 via-transparent to-ochre/15"
+  ></div> -->
+
+  <!-- Setting-sun glow low on the horizon -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -bottom-72 left-1/2 -z-10 size-150 -translate-x-1/2 rounded-full bg-ochre/25 blur-3xl brightness-75"
+  ></div>
+
+  <div class="mx-auto max-w-4xl">
+    <p data-fade class="inline-flex items-center gap-3 text-sm font-medium text-ochre">
+      <span aria-hidden="true" class="h-px w-8 bg-ochre"></span>
+      Tanzania safaris, planned by locals
+      <span aria-hidden="true" class="h-px w-8 bg-ochre"></span>
+    </p>
+
+    <h1
+      data-heading
+      class="mt-6 font-display text-5xl font-medium leading-[1.02] tracking-tight text-balance sm:text-6xl md:text-7xl"
+    >
+      {
+        words.map((w) => (
+          <>
+            <span class="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom">
+              <span data-word class:list={["inline-block will-change-transform", isHighlight(w) && "text-ochre"]}>
+                {w}
+              </span>
+            </span>{" "}
+          </>
+        ))
+      }
+    </h1>
+
+    <p data-fade class="mx-auto mt-7 max-w-xl text-lg text-dust/90 text-pretty">
+      Customize your dream safari experience with Go Camp Adventures.
+    </p>
+
+    <div data-fade class="mt-10 flex flex-wrap items-center justify-center gap-3">
+      <Button href="#plan" variant="accent" class="px-6 py-3">Build a trip</Button>
+      <Button href="#trips" variant="outline-light" class="px-6 py-3">Browse trips</Button>
+    </div>
+
+  </div>
+
+  <!-- Scroll cue -->
+  <a
+    href="#about"
+    data-fade
+    aria-label="Scroll to the next section"
+    class="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 rounded-full text-xs uppercase tracking-[0.2em] text-dust/80 outline-none transition-colors hover:text-ochre focus-visible:text-ochre"
+  >
+    Scroll
+    <span class="flex h-10 w-6 justify-center rounded-full border border-current pt-2">
+      <span class="h-2 w-1 animate-bounce rounded-full bg-current motion-reduce:animate-none"></span>
+    </span>
+  </a>
 </section>
+
+<script>
+  import { animate, scroll, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-hero]").forEach((root) => {
+      const words = Array.from(root.querySelectorAll<HTMLElement>("[data-word]"));
+      const fades = Array.from(root.querySelectorAll<HTMLElement>("[data-fade]"));
+      const bg = root.querySelector<HTMLElement>("[data-bg]");
+
+      // Hide before animating in. The hero is visible on load, so this plays immediately.
+      words.forEach((w) => (w.style.transform = "translateY(110%)"));
+      fades.forEach((el) => (el.style.opacity = "0"));
+
+      // Eyebrow first, heading words next, then the rest of the content
+      const [eyebrow, ...rest] = fades;
+      if (eyebrow) animate(eyebrow, { opacity: [0, 1], y: [12, 0] }, { duration: 0.6, ease });
+
+      animate(
+        words,
+        { y: ["110%", "0%"] },
+        { duration: 0.9, delay: stagger(0.07, { startDelay: 0.2 }), ease }
+      );
+
+      animate(
+        rest,
+        { opacity: [0, 1], y: [20, 0] },
+        { duration: 0.7, delay: stagger(0.12, { startDelay: 0.2 + words.length * 0.07 }), ease }
+      );
+
+      // Parallax: video drifts down slowly as the hero scrolls away (inside the 6% overflow)
+      if (bg) {
+        scroll(
+          (p: number) => {
+            bg.style.transform = `translate3d(0, ${p * 12}%, 0)`;
+          },
+          { target: root, offset: ["start start", "end start"] }
+        );
+      }
+    });
+  }
+</script>

@@ -2,67 +2,221 @@
 import SectionHead from "./SectionHead.astro";
 import Button from "./Button.astro";
 import Placeholder from "./Placeholder.astro";
+import { Image } from "astro:assets";
 import { trips, tripFilters } from "../data/content";
+
+// Number of trips per filter, shown inside each pill
+const counts = Object.fromEntries(
+  tripFilters.map((f) => [
+    f.value,
+    f.value === "all" ? trips.length : trips.filter((t) => t.category === f.value).length,
+  ])
+);
 ---
 
-<section id="trips" class="py-20 md:py-28">
-  <div class="wrap">
+<section id="trips" class="relative overflow-hidden bg-sand/50 py-20 md:py-28" data-trips>
+  <!-- Warm sun-glow, bottom left -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -bottom-48 -left-40 size-136 rounded-full bg-ochre/20 blur-3xl"
+  ></div>
+
+  <div class="wrap relative">
     <SectionHead label="Itineraries" title="Handcrafted itineraries for every traveller">
       <p class="text-moss">Customize your dream safari experience with Go Camp Adventures.</p>
       <Button href="#" variant="outline">See more</Button>
     </SectionHead>
 
-    <div class="mt-10 flex flex-wrap gap-2" role="group" aria-label="Filter trips" data-trip-filters>
-      {
-        tripFilters.map((f, i) => (
-          <button
-            type="button"
-            data-filter={f.value}
-            aria-pressed={i === 0 ? "true" : "false"}
-            class="rounded-full border border-ink/25 px-4 py-1.5 text-sm font-medium transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-dust"
-          >
-            {f.label}
-          </button>
-        ))
-      }
+    <div class="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter trips" data-trip-filters>
+        {
+          tripFilters.map((f, i) => (
+            <button
+              type="button"
+              data-filter={f.value}
+              aria-pressed={i === 0 ? "true" : "false"}
+              class="inline-flex items-center gap-2 rounded-full border border-bark/25 bg-dust/60 px-4 py-1.5 text-sm font-medium outline-none transition-colors duration-300 hover:border-terracotta hover:text-terracotta focus-visible:ring-2 focus-visible:ring-terracotta/60 focus-visible:ring-offset-2 focus-visible:ring-offset-sand aria-pressed:border-bark aria-pressed:bg-bark aria-pressed:text-dust aria-pressed:hover:text-dust"
+            >
+              {f.label}
+              <span class="text-xs tabular-nums opacity-60">{counts[f.value]}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <p class="text-sm tabular-nums text-moss" aria-live="polite" data-count>
+        {trips.length} {trips.length === 1 ? "trip" : "trips"}
+      </p>
     </div>
 
-    <ul class="mt-8 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4" data-trip-list>
+    <ul class="mt-10 grid gap-x-5 gap-y-14 sm:grid-cols-2 lg:grid-cols-4" data-trip-list>
       {
         trips.map((t, i) => (
           <li data-category={t.category}>
-            <a href={t.href} class="group block">
-              <div class="aspect-[4/5] overflow-hidden rounded-sm">
-                <Placeholder tone={i} />
+            <a
+              href={t.href}
+              class="group block rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-terracotta/60 focus-visible:ring-offset-4 focus-visible:ring-offset-sand"
+            >
+              <!-- Arched frame; the price stamp overlaps its edge, so the clip is a child -->
+              <div class="relative aspect-4/5">
+                <div class="absolute inset-0 overflow-hidden rounded-b-sm rounded-t-[999px] bg-clay">
+                  <div class="size-full transition-transform duration-700 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none">
+                    {"image" in t && t.image ? (
+                      <Image
+                        src={t.image as any}
+                        alt=""
+                        width={640}
+                        height={800}
+                        widths={[320, 480, 640]}
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                        loading="lazy"
+                        decoding="async"
+                        class="size-full object-cover"
+                      />
+                    ) : (
+                      <Placeholder tone={(i % 4) + 1} />
+                    )}
+                  </div>
+
+                  <!-- Warm tint -->
+                  <div
+                    aria-hidden="true"
+                    class="pointer-events-none absolute inset-0 bg-linear-to-t from-bark/55 via-transparent to-ochre/10"
+                  ></div>
+
+                  <span class="absolute bottom-4 left-4 rounded-full bg-dust/90 px-3 py-1 text-xs font-medium text-ink backdrop-blur-sm">
+                    {t.type}
+                  </span>
+                </div>
+
+                <!-- Price stamp: tilted like a hand-stamped label, straightens on hover -->
+                <span
+                  class="absolute -bottom-4 right-3 -rotate-6 rounded-full bg-ochre px-4 py-2 text-center leading-none text-ink shadow-[0_10px_24px_-10px_rgb(58_40_28/0.55)] transition-transform duration-300 ease-out group-hover:rotate-0 group-hover:scale-110 group-focus-visible:rotate-0 group-focus-visible:scale-110 motion-reduce:transition-none"
+                >
+                  <span class="block text-[10px] font-medium uppercase tracking-wider opacity-70">from</span>
+                  <span class="mt-0.5 block font-display text-lg font-medium tabular-nums">{t.price}</span>
+                </span>
               </div>
-              <h3 class="mt-3 font-display text-lg font-medium leading-snug underline-offset-4 group-hover:underline">
-                {t.title}
+
+              <h3 class="mt-8 font-display text-lg font-medium leading-snug text-balance md:text-xl">
+                <span class="bg-linear-to-r from-terracotta to-terracotta bg-size-[0%_1px] bg-bottom-left bg-no-repeat transition-[background-size] duration-500 ease-out group-hover:bg-size-[100%_1px] group-focus-visible:bg-size-[100%_1px] motion-reduce:transition-none">
+                  {t.title}
+                </span>
               </h3>
-              <p class="mt-1 flex justify-between gap-3 text-sm text-moss">
-                <span>{t.days} days, {t.type.toLowerCase()}</span>
-                <span>from {t.price}</span>
-              </p>
+
+              <div class="mt-3 flex items-center justify-between gap-3 border-t border-bark/15 pt-3 text-sm">
+                <span class="inline-flex items-center gap-2 text-moss">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class="size-4 fill-none stroke-terracotta stroke-[1.5]" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" />
+                  </svg>
+                  {t.days} days
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-medium text-terracotta">
+                  View trip
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    class="size-4 fill-none stroke-current stroke-2 transition-transform duration-300 ease-out group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transition-none"
+                  >
+                    <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </div>
             </a>
           </li>
         ))
       }
+
+      <!-- Always-visible "design it for me" card, not affected by the filters -->
+      <li data-cta>
+        <div
+          data-dark
+          class="grain relative flex h-full min-h-80 flex-col justify-between overflow-hidden rounded-lg bg-bark p-7 text-dust"
+        >
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-ochre/30 blur-2xl"
+          ></div>
+          <div class="relative z-10">
+            <p class="text-sm font-medium text-ochre">Something else in mind?</p>
+            <p class="mt-3 font-display text-2xl font-medium leading-tight text-balance md:text-3xl">
+              Don't see your trip? We'll build it around you.
+            </p>
+          </div>
+          <div class="relative z-10 mt-8">
+            <Button href="#plan" variant="light">Plan my trip</Button>
+          </div>
+        </div>
+      </li>
     </ul>
+
+    <p data-empty hidden class="mt-10 text-center text-moss">
+      No trips match this filter yet. Try another one, or tell us what you have in mind.
+    </p>
   </div>
 </section>
 
 <script>
-  const filters = document.querySelector<HTMLElement>("[data-trip-filters]");
-  const items = document.querySelectorAll<HTMLElement>("[data-trip-list] > li");
+  import { animate, inView, stagger } from "motion";
 
-  if (filters) {
-    filters.addEventListener("click", (event) => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+
+  document.querySelectorAll<HTMLElement>("[data-trips]").forEach((root) => {
+    const filters = root.querySelector<HTMLElement>("[data-trip-filters]");
+    const list = root.querySelector<HTMLElement>("[data-trip-list]");
+    const count = root.querySelector<HTMLElement>("[data-count]");
+    const empty = root.querySelector<HTMLElement>("[data-empty]");
+    const cta = root.querySelector<HTMLElement>("[data-cta]");
+    if (!filters || !list) return;
+
+    // Only trip cards are filterable; the CTA card always stays
+    const items = Array.from(list.querySelectorAll<HTMLElement>(":scope > li[data-category]"));
+    const buttons = Array.from(filters.querySelectorAll<HTMLButtonElement>("button[data-filter]"));
+    let token = 0;
+
+    filters.addEventListener("click", async (event) => {
       const btn = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-filter]");
-      if (!btn) return;
+      if (!btn || btn.getAttribute("aria-pressed") === "true") return;
+
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+
       const value = btn.dataset.filter;
-      filters.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      items.forEach((li) => {
-        li.hidden = value !== "all" && li.dataset.category !== value;
-      });
+      const mine = ++token;
+      const next = items.filter((li) => value === "all" || li.dataset.category === value);
+      const visible = items.filter((li) => !li.hidden);
+
+      // 1. Current cards fade out quickly
+      if (!reduce && visible.length) {
+        await animate(visible, { opacity: 0, y: 12 }, { duration: 0.2 }).finished;
+        if (mine !== token) return; // a newer click took over
+      }
+
+      // 2. Swap what is shown
+      items.forEach((li) => (li.hidden = !next.includes(li)));
+      if (count) count.textContent = `${next.length} ${next.length === 1 ? "trip" : "trips"}`;
+      if (empty) empty.hidden = next.length > 0;
+
+      // 3. Matching cards rise in
+      if (reduce) {
+        next.forEach((li) => { li.style.opacity = ""; li.style.transform = ""; });
+      } else {
+        animate(next, { opacity: [0, 1], y: [16, 0] }, { duration: 0.5, delay: stagger(0.06), ease });
+      }
     });
-  }
+
+    // Entrance on first view
+    if (!reduce) {
+      const all = cta ? [...items, cta] : items;
+      all.forEach((li) => (li.style.opacity = "0"));
+      inView(
+        list,
+        () => {
+          animate(all, { opacity: [0, 1], y: [28, 0] }, { duration: 0.7, delay: stagger(0.07), ease });
+        },
+        { amount: 0.15 }
+      );
+    }
+  });
 </script>

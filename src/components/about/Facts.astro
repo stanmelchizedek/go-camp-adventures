@@ -1,18 +1,87 @@
 ---
 import { facts } from "../../data/about";
+
+const n = facts.length;
+
+// Dividers: 2 columns on small screens, one row of 4 from md up
+const divider = (i: number) =>
+  [
+    i < n - 2 ? "border-b" : "",
+    i % 2 === 0 ? "border-r" : "",
+    "md:border-b-0",
+    i === n - 1 ? "md:border-r-0" : "md:border-r",
+  ].join(" ");
 ---
 
-<section class="pb-8">
+<section class="pb-8 pt-4 md:pt-8" data-facts>
   <div class="wrap">
-    <dl class="grid divide-y divide-ink border border-ink md:grid-cols-4 md:divide-x md:divide-y-0">
+    <dl
+      data-band
+      data-dark
+      class="grain relative grid grid-cols-2 overflow-hidden rounded-lg bg-bark text-dust md:grid-cols-4"
+    >
+      <!-- Sun glow -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -right-16 -top-24 size-64 rounded-full bg-ochre/20 blur-3xl"
+      ></div>
+
       {
-        facts.map((f) => (
-          <div class="p-6">
-            <dt class="text-sm text-moss">{f.label}</dt>
-            <dd class="mt-1.5 font-display text-xl font-medium">{f.value}</dd>
+        facts.map((f, i) => (
+          <div
+            data-fact
+            class={`group relative z-10 border-dust/15 p-5 transition-colors duration-300 hover:bg-dust/5 md:p-8 ${divider(i)}`}
+          >
+            <dt class="flex items-center gap-2 text-xs text-dust/70 md:text-sm">
+              <span
+                aria-hidden="true"
+                class="size-1.5 rounded-full bg-ochre transition-transform duration-300 group-hover:scale-150"
+              ></span>
+              {f.label}
+            </dt>
+            <dd class="mt-3 font-display text-xl font-medium leading-tight tracking-tight text-ochre text-balance md:text-3xl">
+              {f.value}
+            </dd>
           </div>
         ))
       }
     </dl>
   </div>
 </section>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const cssEase = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-facts]").forEach((root) => {
+      const band = root.querySelector<HTMLElement>("[data-band]");
+      const items = Array.from(root.querySelectorAll<HTMLElement>("[data-fact]"));
+      if (!band) return;
+
+      band.style.opacity = "0";
+      band.style.transform = "translateY(24px)";
+      items.forEach((el) => (el.style.opacity = "0"));
+
+      inView(
+        band,
+        () => {
+          band.style.transition = `opacity 0.8s ${cssEase}, transform 0.8s ${cssEase}`;
+          requestAnimationFrame(() => {
+            band.style.opacity = "1";
+            band.style.transform = "translateY(0)";
+          });
+          animate(
+            items,
+            { opacity: [0, 1], y: [12, 0] },
+            { duration: 0.6, delay: stagger(0.1, { startDelay: 0.2 }), ease }
+          );
+        },
+        { amount: 0.4 }
+      );
+    });
+  }
+</script>

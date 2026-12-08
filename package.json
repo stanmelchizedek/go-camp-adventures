@@ -17,6 +17,7 @@
     "@fontsource-variable/figtree": "^5.0.0",
     "@tailwindcss/vite": "^4.3.0",
     "astro": "^7.4.0",
+    "motion": "^15.0.1",
     "tailwindcss": "^4.3.0"
   }
 }

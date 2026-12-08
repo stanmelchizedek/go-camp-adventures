@@ -25,7 +25,7 @@ Both should add the same `acf` section to the REST API. Check this in step 4.
 Copy `.env.example` to `.env` and set your WordPress address:
 
 ```
-WP_URL=https://cms.example.com
+WP_URL=https://https://www.gocampadventures.com/
 ```
 
 ## 2. WordPress: post types

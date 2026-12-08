@@ -1,6 +1,6 @@
 ---
-import SectionHead from "../SectionHead.astro";
 import Placeholder from "../Placeholder.astro";
+import { Image } from "astro:assets";
 import { getCategory } from "../../data/destinations";
 import { getDestinations } from "../../lib/destinations";
 
@@ -11,36 +11,83 @@ const routes = destinations.filter((d) => d.category === "trekking");
 ---
 
 <!-- Trekking: big editorial rows; the name slides and the arrow fills on hover -->
-<section id="trekking" class="py-20 md:py-28">
-  <div class="wrap">
-    <SectionHead label={cat.label} title={cat.title}>
-      <p class="text-moss">{cat.intro}</p>
-    </SectionHead>
+<section id="trekking" class="relative overflow-hidden py-20 md:py-28" data-trekking>
+  <!-- Sun glow, top left -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -left-40 -top-40 size-136 rounded-full bg-ochre/20 blur-3xl"
+  ></div>
 
-    <ul class="mt-12 border-t border-ink">
+  <div class="wrap relative">
+    <div data-fade>
+      <p class="flex items-center gap-3 text-sm font-medium text-terracotta">
+        <span aria-hidden="true" class="h-px w-8 bg-terracotta"></span>
+        {cat.label}
+      </p>
+      <h2 class="mt-4 max-w-2xl font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
+        {cat.title}
+      </h2>
+      <p class="mt-5 max-w-xl text-lg leading-relaxed text-moss text-pretty">{cat.intro}</p>
+    </div>
+
+    <ul data-list class="mt-12 border-t border-bark/15">
       {
         routes.map((d, i) => (
-          <li class="border-b border-ink">
+          // <!-- The li is animated on entry; the inner link handles hover, so they never fight over a transform -->
+          <li data-row class="border-b border-bark/15">
             <a
               href={`/destinations/${d.slug}`}
-              class="group grid items-center gap-6 py-8 transition-colors hover:bg-sand/50 md:grid-cols-[1fr_auto] md:gap-10 md:px-4"
+              class="group relative grid items-center gap-6 overflow-hidden rounded-lg py-8 outline-none transition-colors duration-300 hover:bg-sand/60 focus-visible:bg-sand/60 focus-visible:ring-2 focus-visible:ring-terracotta/60 md:grid-cols-[1fr_auto] md:gap-10 md:px-6"
             >
+              <!-- Ochre bar slides in on hover -->
+              <span
+                aria-hidden="true"
+                class="absolute inset-y-4 left-0 w-1 origin-top scale-y-0 rounded-full bg-ochre transition-transform duration-500 ease-out group-hover:scale-y-100 group-focus-visible:scale-y-100 motion-reduce:transition-none"
+              ></span>
+
               <div>
-                <p class="text-sm text-moss">{d.tagline}</p>
-                <h3 class="mt-1 font-display text-5xl font-medium leading-none tracking-tight transition-transform duration-300 motion-safe:group-hover:translate-x-3 md:text-6xl">
+                <p class="flex items-center gap-2 text-sm text-moss">
+                  <span class="font-medium tabular-nums text-terracotta">{String(i + 1).padStart(2, "0")}</span>
+                  <span aria-hidden="true" class="h-px w-5 bg-bark/25"></span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class="size-4 shrink-0 fill-none stroke-terracotta stroke-[1.5]" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m3 20 6-10 4 6 3-4 5 8H3Z" />
+                  </svg>
+                  {d.tagline}
+                </p>
+                <h3 class="mt-2 font-display text-5xl font-medium leading-none tracking-tight transition-[transform,color] duration-300 group-hover:text-terracotta motion-safe:group-hover:translate-x-3 md:text-6xl">
                   {d.name}
                 </h3>
-                <p class="mt-4 max-w-xl text-lg leading-relaxed text-moss">{d.blurb}</p>
+                <p class="mt-4 max-w-xl text-lg leading-relaxed text-moss text-pretty">{d.blurb}</p>
               </div>
+
               <div class="flex items-center gap-6">
-                <div class="aspect-[16/9] w-full overflow-hidden rounded-sm md:aspect-[4/3] md:w-64">
-                  <Placeholder tone={i + 1} />
+                <div class="relative aspect-video w-full overflow-hidden rounded-lg bg-clay md:aspect-4/3 md:w-64">
+                  <div class="size-full transition-transform duration-700 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none">
+                    {"image" in d && d.image ? (
+                      <img
+                        src={d.image as any}
+                        alt=""
+                        width={640}
+                        height={480}
+                        // widths={[320, 480, 640]}
+                        sizes="(min-width: 768px) 16rem, 100vw"
+                        loading="lazy"
+                        decoding="async"
+                        class="size-full object-cover"
+                      />
+                    ) : (
+                      <Placeholder tone={(i % 4) + 1} />
+                    )}
+                  </div>
+                  <!-- Warm tint so any photo sits in the palette -->
+                  <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-linear-to-t from-bark/40 via-transparent to-ochre/10"></div>
                 </div>
+
                 <span
                   aria-hidden="true"
-                  class="hidden size-14 shrink-0 items-center justify-center rounded-full border border-ink transition-colors group-hover:bg-ink group-hover:text-dust md:flex"
+                  class="hidden size-14 shrink-0 items-center justify-center rounded-full bg-terracotta/10 text-terracotta transition-colors duration-300 group-hover:bg-terracotta group-hover:text-dust group-focus-visible:bg-terracotta group-focus-visible:text-dust md:flex"
                 >
-                  <svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
+                  <svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2 transition-transform duration-300 group-hover:rotate-45 motion-reduce:transition-none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
                 </span>
               </div>
             </a>
@@ -50,3 +97,40 @@ const routes = destinations.filter((d) => d.category === "trekking");
     </ul>
   </div>
 </section>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-trekking]").forEach((root) => {
+      const head = root.querySelector<HTMLElement>("[data-fade]");
+      const list = root.querySelector<HTMLElement>("[data-list]");
+      const rows = Array.from(root.querySelectorAll<HTMLElement>("[data-row]"));
+
+      if (head) {
+        head.style.opacity = "0";
+        inView(
+          head,
+          () => {
+            animate(head, { opacity: [0, 1], y: [20, 0] }, { duration: 0.7, ease });
+          },
+          { amount: 0.5 }
+        );
+      }
+
+      if (list && rows.length) {
+        rows.forEach((r) => (r.style.opacity = "0"));
+        inView(
+          list,
+          () => {
+            animate(rows, { opacity: [0, 1], y: [28, 0] }, { duration: 0.7, delay: stagger(0.12), ease });
+          },
+          { amount: 0.15 }
+        );
+      }
+    });
+  }
+</script>

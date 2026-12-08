@@ -44,7 +44,7 @@ async function load(): Promise<AccommodationPage[]> {
     return posts.map((p) => normalize(p, maps));
   } catch (e) {
     console.warn(`[wordpress] Could not load accommodations: ${(e as Error).message}`);
-    return [];
+    return import.meta.env.DEV ? local : [];
   }
 }
 

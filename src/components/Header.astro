@@ -2,17 +2,131 @@
 import Button from "./Button.astro";
 
 interface Props {
-  /** true: transparent, white text, sits on top of a hero. false: normal flow, dark text. */
+  /** true: transparent, light text, sits on top of a hero. false: normal flow, dark text. */
   overlay?: boolean;
 }
 const { overlay = true } = Astro.props;
 
-const links = [
+type Child = { label: string; href: string; note?: string };
+type NavLink = {
+  label: string;
+  href: string;
+  children?: Child[];
+  wide?: boolean;
+  viewAll?: string;
+};
+
+// Edit the children to match your real pages. Items without `children` stay plain links.
+const links: NavLink[] = [
   { label: "Home", href: "/" },
-  { label: "About us", href: "/about-us" },
-  { label: "Destinations", href: "/destinations" },
-  { label: "Itineraries", href: "/itineraries" },
-  { label: "Accommodation", href: "/accommodation" },
+  {
+    label: "About us",
+    href: "/about-us",
+    children: [
+      {
+        label: "Our story",
+        href: "/about-us#story",
+        note: "How Go Camp began in Arusha",
+      },
+      {
+        label: "Meet the team",
+        href: "/about-us#team",
+        note: "Jaffary, Lisa and our guides",
+      },
+      {
+        label: "Guest reviews",
+        href: "/about-us#reviews",
+        note: "What travellers say",
+      },
+    ],
+  },
+  {
+    label: "Destinations",
+    href: "/destinations",
+    wide: true,
+    viewAll: "All destinations",
+    children: [
+      {
+        label: "Serengeti",
+        href: "/destinations/serengeti",
+        note: "Endless plains, great migration",
+      },
+      {
+        label: "Ngorongoro Crater",
+        href: "/destinations/ngorongoro",
+        note: "A world within a crater",
+      },
+      {
+        label: "Tarangire",
+        href: "/destinations/tarangire",
+        note: "Elephants and baobabs",
+      },
+      {
+        label: "Lake Manyara",
+        href: "/destinations/lake-manyara",
+        note: "Tree-climbing lions",
+      },
+      {
+        label: "Kilimanjaro",
+        href: "/destinations/kilimanjaro",
+        note: "Africa's rooftop",
+      },
+      {
+        label: "Zanzibar",
+        href: "/destinations/zanzibar",
+        note: "Beach days after the bush",
+      },
+    ],
+  },
+  {
+    label: "Itineraries",
+    href: "/itineraries",
+    viewAll: "All itineraries",
+    children: [
+      {
+        label: "Group safaris",
+        href: "/itineraries#group",
+        note: "Small groups, fixed dates",
+      },
+      {
+        label: "Private safaris",
+        href: "/itineraries#private",
+        note: "Your pace, your route",
+      },
+      {
+        label: "Safari and beach",
+        href: "/itineraries#beach",
+        note: "Bush then Zanzibar",
+      },
+      {
+        label: "Build a trip",
+        href: "/build-a-trip",
+        note: "Designed around you",
+      },
+    ],
+  },
+  {
+    label: "Accommodation",
+    href: "/accommodation",
+    viewAll: "All accommodation",
+    children: [
+      {
+        label: "Lodges",
+        href: "/accommodation#lodges",
+        note: "Comfort with a view",
+      },
+      {
+        label: "Tented camps",
+        href: "/accommodation#camps",
+        note: "Close to the wild",
+      },
+      {
+        label: "Beach stays",
+        href: "/accommodation#beach",
+        note: "Zanzibar and the coast",
+      },
+    ],
+  },
   // { label: "Travel info", href: "/travel-info" }, // add back once the page exists
   { label: "Contact us", href: "/contact-us" },
 ];
@@ -24,43 +138,188 @@ const ctaHref = "/build-a-trip";
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 
 // A link is "current" on its own page and on pages inside it (/destinations/serengeti highlights Destinations)
-const isActive = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
-const ariaCurrent = (href: string) => (path === href ? "page" : isActive(href) ? "true" : undefined);
+const isActive = (href: string) => {
+  const base = href.split("#")[0];
+  return base === "/"
+    ? path === "/"
+    : path === base || path.startsWith(`${base}/`);
+};
+const ariaCurrent = (href: string) =>
+  path === href ? "page" : isActive(href) ? "true" : undefined;
 
-const linkBase = "transition-colors";
-const linkTone = overlay ? "text-white/80 hover:text-white" : "text-moss hover:text-ink";
-const linkActive = overlay ? "font-semibold text-white" : "font-semibold text-ink";
+const linkTone = overlay
+  ? "text-dust/80 hover:text-dust"
+  : "text-moss hover:text-ink";
+const linkActive = overlay ? "text-dust" : "text-ink";
 ---
 
 <header
+  data-header
+  data-scrolled="false"
   data-dark={overlay ? "" : undefined}
-  class:list={["z-20", overlay ? "absolute inset-x-0 top-0 text-white" : "relative text-ink"]}
+  class:list={[
+    "group/header z-40 transition-[background-color,box-shadow] duration-300 data-[scrolled=true]:backdrop-blur-md",
+    overlay
+      ? "fixed inset-x-0 top-0 text-dust data-[scrolled=true]:bg-bark/90 data-[scrolled=true]:shadow-[0_1px_0_rgb(246_240_228/0.08)]"
+      : "sticky top-0 text-ink data-[scrolled=true]:bg-dust/90 data-[scrolled=true]:shadow-[0_1px_0_rgb(43_32_24/0.08)]",
+  ]}
 >
-  <div class="wrap flex items-center justify-between py-5">
-    <a href="/" class="flex items-center gap-2 font-display text-lg font-semibold tracking-tight">
-      <svg viewBox="0 0 32 32" aria-hidden="true" class:list={["size-6", overlay ? "text-ochre" : "text-tanzanite"]}>
-        <path fill="currentColor" fill-rule="evenodd" d="M16 6 5 25h22L16 6Zm0 8.4L20.6 25h-9.2L16 14.4Z" />
-      </svg>
-      Go Camp
+  <div class="wrap flex items-center justify-between py-4 transition-[padding] duration-300 group-data-[scrolled=true]/header:py-2 lg:py-5 lg:group-data-[scrolled=true]/header:py-3">
+    <a
+      href="/"
+      class="flex items-center gap-2 rounded-sm font-display text-lg font-semibold tracking-tight outline-none"
+    >
+      <img
+        class:list={[
+          "h-14 w-auto md:h-16 ...",
+          overlay && "brightness-0 invert",
+        ]}
+        src="/logo.png"
+        alt="Go Camp Adventures, Safaris and Tours"
+      />
     </a>
 
-    <nav aria-label="Main" class="hidden items-center gap-6 text-sm lg:flex xl:gap-8">
-      {
-        links.map((l) => (
-          <a
-            href={l.href}
-            aria-current={ariaCurrent(l.href)}
-            class:list={[linkBase, isActive(l.href) ? linkActive : linkTone]}
-          >
-            {l.label}
-          </a>
-        ))
-      }
+    <!-- Desktop navigation -->
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-5 text-sm xl:gap-7">
+        {links.map((l, i) => {
+          const active =
+            isActive(l.href) || !!l.children?.some((c) => isActive(c.href));
+          return (
+            <li
+              data-dropdown={l.children ? "" : undefined}
+              data-open="false"
+              class="group/dd relative"
+            >
+              <div class="flex items-center gap-0.5">
+                <a
+                  href={l.href}
+                  aria-current={ariaCurrent(l.href)}
+                  class:list={[
+                    "group/link relative rounded-sm py-2 transition-colors",
+                    active ? ["font-semibold", linkActive] : linkTone,
+                  ]}
+                >
+                  {l.label}
+                  {/* <!-- Ochre underline: always on for the current page, draws in on hover --> */}
+                  <span
+                    aria-hidden="true"
+                    class:list={[
+                      "absolute inset-x-0 -bottom-0.5 h-0.5 origin-left bg-ochre transition-transform duration-300 ease-out group-hover/link:scale-x-100 motion-reduce:transition-none",
+                      active ? "scale-x-100" : "scale-x-0",
+                    ]}
+                  />
+                </a>
+
+                {l.children && (
+                  <button
+                    type="button"
+                    data-trigger
+                    aria-expanded="false"
+                    aria-haspopup="true"
+                    aria-controls={`menu-${i}`}
+                    aria-label={`${l.label} submenu`}
+                    class:list={[
+                      "flex size-6 items-center justify-center rounded-full transition-colors",
+                      linkTone,
+                    ]}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      class="size-3.5 fill-none stroke-current stroke-2 transition-transform duration-300 group-data-[open=true]/dd:rotate-180 motion-reduce:transition-none"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                )}
+              </div>
+
+              {l.children && (
+                // <!-- Outer box keeps a hover bridge under the link; the inner panel animates -->
+                <div
+                  id={`menu-${i}`}
+                  class="pointer-events-none absolute left-1/2 top-full z-30 -translate-x-1/2 pt-4 group-data-[open=true]/dd:pointer-events-auto"
+                >
+                  <div
+                    data-dark
+                    data-panel
+                    class:list={[
+                      "grain invisible translate-y-2 overflow-hidden rounded-lg bg-bark text-dust opacity-0 shadow-[0_24px_60px_-20px_rgb(43_32_24/0.7)] ring-1 ring-dust/10 transition-[opacity,translate,visibility] duration-200 ease-out group-data-[open=true]/dd:visible group-data-[open=true]/dd:translate-y-0 group-data-[open=true]/dd:opacity-100 motion-reduce:transition-none",
+                      l.wide ? "w-136" : "w-80",
+                    ]}
+                  >
+                    {/* <!-- Soft sun glow in the corner --> */}
+                    <div
+                      aria-hidden="true"
+                      class="pointer-events-none absolute -right-16 -top-16 size-44 rounded-full bg-ochre/20 blur-2xl"
+                    />
+
+                    <ul
+                      class:list={[
+                        "relative z-10 grid gap-1 p-3",
+                        l.wide && "grid-cols-2",
+                      ]}
+                    >
+                      {l.children.map((c) => (
+                        <li>
+                          <a
+                            href={c.href}
+                            aria-current={ariaCurrent(c.href)}
+                            class="group/item flex items-start gap-3 rounded-md p-3 outline-none transition-colors hover:bg-dust/10 focus-visible:bg-dust/10"
+                          >
+                            <span
+                              aria-hidden="true"
+                              class="mt-1.5 size-1.5 shrink-0 rounded-full bg-ochre transition-transform duration-300 group-hover/item:scale-150"
+                            />
+                            <span>
+                              <span class="block font-display text-base font-medium leading-tight">
+                                {c.label}
+                              </span>
+                              {c.note && (
+                                <span class="mt-1 block text-[13px] leading-snug text-dust/65">
+                                  {c.note}
+                                </span>
+                              )}
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {l.viewAll && (
+                      <a
+                        href={l.href}
+                        class="relative z-10 flex items-center justify-between border-t border-dust/10 px-6 py-3.5 text-sm font-medium text-ochre outline-none transition-colors hover:bg-dust/5 focus-visible:bg-dust/5"
+                      >
+                        {l.viewAll}
+                        <svg
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                          class="size-4 fill-none stroke-current stroke-2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path d="M5 12h14m-6-6 6 6-6 6" />
+                        </svg>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </nav>
 
     <div class="flex items-center gap-3">
       <div class="hidden sm:block">
-        <Button href={ctaHref} variant={overlay ? "accent" : "solid"}>Build a trip</Button>
+        <Button href={ctaHref} variant={overlay ? "accent" : "solid"}>
+          Build a trip
+        </Button>
       </div>
       <button
         type="button"
@@ -70,13 +329,25 @@ const linkActive = overlay ? "font-semibold text-white" : "font-semibold text-in
         aria-label="Open menu"
         class:list={[
           "group flex size-11 items-center justify-center rounded-full border transition-colors lg:hidden",
-          overlay ? "border-white/40 hover:bg-white/10" : "border-ink/30 hover:bg-ink/5",
+          overlay
+            ? "border-dust/40 hover:bg-dust/10"
+            : "border-ink/30 hover:bg-ink/5",
         ]}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2 group-aria-expanded:hidden" stroke-linecap="round">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          class="size-5 fill-none stroke-current stroke-2 group-aria-expanded:hidden"
+          stroke-linecap="round"
+        >
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="hidden size-5 fill-none stroke-current stroke-2 group-aria-expanded:block" stroke-linecap="round">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          class="hidden size-5 fill-none stroke-current stroke-2 group-aria-expanded:block"
+          stroke-linecap="round"
+        >
           <path d="m6 6 12 12M18 6 6 18" />
         </svg>
       </button>
@@ -88,58 +359,192 @@ const linkActive = overlay ? "font-semibold text-white" : "font-semibold text-in
     id="mobile-menu"
     data-dark
     hidden
-    class="absolute inset-x-0 top-full border-t border-white/10 bg-ink text-white lg:hidden"
+    class="grain absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-dust/10 bg-bark text-dust lg:hidden"
   >
-    <nav aria-label="Mobile" class="wrap flex flex-col py-4">
-      {
-        links.map((l) => (
-          <a
-            href={l.href}
-            aria-current={ariaCurrent(l.href)}
-            class:list={[
-              "border-b border-white/10 py-3.5 text-lg transition-colors hover:text-white",
-              isActive(l.href) ? "font-semibold text-white" : "text-white/80",
-            ]}
-          >
-            {l.label}
-          </a>
-        ))
-      }
+    <nav aria-label="Mobile" class="wrap relative z-10 flex flex-col py-3">
+      {links.map((l, i) => (
+        <div class="border-b border-dust/10">
+          <div class="flex items-center justify-between">
+            <a
+              href={l.href}
+              aria-current={ariaCurrent(l.href)}
+              class:list={[
+                "flex-1 py-3.5 text-lg transition-colors hover:text-dust",
+                isActive(l.href) ? "font-semibold text-dust" : "text-dust/80",
+              ]}
+            >
+              {l.label}
+            </a>
+            {l.children && (
+              <button
+                type="button"
+                data-sub-toggle
+                aria-expanded="false"
+                aria-controls={`sub-${i}`}
+                aria-label={`${l.label} submenu`}
+                class="group/sub flex size-10 items-center justify-center rounded-full text-dust/80 transition-colors hover:bg-dust/10"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  class="size-5 fill-none stroke-current stroke-2 transition-transform duration-300 group-aria-expanded/sub:rotate-180"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            )}
+          </div>
+
+          {l.children && (
+            <ul
+              id={`sub-${i}`}
+              data-sub
+              hidden
+              class="mb-3 ml-1 space-y-0.5 border-l border-ochre/40 pl-4"
+            >
+              {l.children.map((c) => (
+                <li>
+                  <a
+                    href={c.href}
+                    aria-current={ariaCurrent(c.href)}
+                    class="block rounded-sm py-2 text-base text-dust/75 transition-colors hover:text-ochre"
+                  >
+                    {c.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))}
       <div class="pb-2 pt-5">
-        <Button href={ctaHref} variant="accent" class="w-full py-3">Build a trip</Button>
+        <Button href={ctaHref} variant="accent" class="w-full py-3">
+          Build a trip
+        </Button>
       </div>
     </nav>
   </div>
 </header>
 
 <script>
-  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const header = document.querySelector<HTMLElement>("[data-header]");
+  const toggle =
+    document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
   const menu = document.getElementById("mobile-menu");
 
+  // Solid bar once the page has scrolled a little
+  if (header) {
+    const onScroll = () =>
+      (header.dataset.scrolled = String(window.scrollY > 24));
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    // Desktop dropdowns: hover, click and keyboard
+    const dropdowns = Array.from(
+      header.querySelectorAll<HTMLElement>("[data-dropdown]"),
+    );
+    const timers = new WeakMap<HTMLElement, number>();
+
+    const setOpen = (dd: HTMLElement, open: boolean) => {
+      window.clearTimeout(timers.get(dd));
+      dd.dataset.open = String(open);
+      dd.querySelector("[data-trigger]")?.setAttribute(
+        "aria-expanded",
+        String(open),
+      );
+    };
+    const closeAll = (except?: HTMLElement) =>
+      dropdowns.forEach((d) => d !== except && setOpen(d, false));
+
+    dropdowns.forEach((dd) => {
+      const trigger = dd.querySelector<HTMLButtonElement>("[data-trigger]");
+
+      trigger?.addEventListener("click", () => {
+        const open = dd.dataset.open !== "true";
+        closeAll(dd);
+        setOpen(dd, open);
+      });
+
+      // Mouse only: a short delay on open and a longer one on close stops flicker while moving across
+      dd.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse") return;
+        window.clearTimeout(timers.get(dd));
+        timers.set(
+          dd,
+          window.setTimeout(() => {
+            closeAll(dd);
+            setOpen(dd, true);
+          }, 80),
+        );
+      });
+      dd.addEventListener("pointerleave", (e) => {
+        if (e.pointerType !== "mouse") return;
+        window.clearTimeout(timers.get(dd));
+        timers.set(
+          dd,
+          window.setTimeout(() => setOpen(dd, false), 180),
+        );
+      });
+
+      // Close when focus leaves, and on Escape
+      dd.addEventListener("focusout", (e) => {
+        if (!dd.contains(e.relatedTarget as Node | null)) setOpen(dd, false);
+      });
+      dd.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && dd.dataset.open === "true") {
+          setOpen(dd, false);
+          trigger?.focus();
+        }
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!(e.target as HTMLElement).closest("[data-dropdown]")) closeAll();
+    });
+  }
+
+  // Mobile menu
   if (toggle && menu) {
-    const setOpen = (open: boolean) => {
+    const setMenu = (open: boolean) => {
       toggle.setAttribute("aria-expanded", String(open));
       toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
       menu.hidden = !open;
     };
 
-    toggle.addEventListener("click", () => setOpen(menu.hidden));
+    toggle.addEventListener("click", () => setMenu(menu.hidden));
 
     // Close after choosing a link (anchor links don't reload the page)
     menu.addEventListener("click", (e) => {
-      if ((e.target as HTMLElement).closest("a")) setOpen(false);
+      if ((e.target as HTMLElement).closest("a")) setMenu(false);
     });
+
+    // Expandable sub-menus
+    menu
+      .querySelectorAll<HTMLButtonElement>("[data-sub-toggle]")
+      .forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sub = document.getElementById(
+            btn.getAttribute("aria-controls") ?? "",
+          );
+          if (!sub) return;
+          const open = btn.getAttribute("aria-expanded") !== "true";
+          btn.setAttribute("aria-expanded", String(open));
+          sub.hidden = !open;
+        });
+      });
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !menu.hidden) {
-        setOpen(false);
+        setMenu(false);
         toggle.focus();
       }
     });
 
     // If the window grows to desktop width, reset the menu
     window.matchMedia("(min-width: 64rem)").addEventListener("change", (e) => {
-      if (e.matches) setOpen(false);
+      if (e.matches) setMenu(false);
     });
   }
 </script>
