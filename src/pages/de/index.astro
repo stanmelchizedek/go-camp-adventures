@@ -1,33 +1,6 @@
 ---
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Hero from "@/components/Hero.astro";
-import Itineraries from "@/components/Itineraries.astro";
-import About from "@/components/About.astro";
-import Destinations from "@/components/Destinations.astro";
-import TravelStyles from "@/components/TravelStyles.astro";
-import Testimonials from "@/components/Testimonials.astro";
-import Faq from "@/components/Faq.astro";
-import Blog from "@/components/Blog.astro";
-import CtaBanner from "@/components/CtaBanner.astro";
-import Footer from "@/components/Footer.astro";
+// German homepage: the same page, rendered in German (the language comes from the /de/ address)
+import Home from "../index.astro";
 ---
 
-<Layout
-  title="Go Camp Adventures | Small group safaris and tailor made trips"
-  description="Small group tours and tailor made trips, planned by people who have been there. Tell us where you want to go."
->
-  <Header />
-  <main id="main">
-    <Hero />
-    <Itineraries />
-    <About />
-    <Destinations />
-    <TravelStyles />
-    <Testimonials />
-    <Faq />
-    <Blog />
-    <CtaBanner />
-  </main>
-  <Footer />
-</Layout>
+<Home />

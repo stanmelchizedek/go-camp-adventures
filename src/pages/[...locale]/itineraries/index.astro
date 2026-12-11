@@ -1,0 +1,44 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import Header from "../../../components/Header.astro";
+import Footer from "../../../components/Footer.astro";
+import ContactPanel from "../../../components/about/ContactPanel.astro";
+import ItinerariesHero from "../../../components/itineraries/ItinerariesHero.astro";
+import FeaturedTrip from "../../../components/itineraries/FeaturedTrip.astro";
+import TripSection from "../../../components/itineraries/TripSection.astro";
+
+import { getItineraries } from "../../../lib/itineraries";
+import { getLang, localePath } from "../../../i18n/config";
+import { useTr } from "../../../i18n/t";
+import { getItinerariesCopy } from "../../../i18n/copy";
+import { localeStaticPaths } from "../../../i18n/config";
+export const getStaticPaths = localeStaticPaths;
+
+const lang = getLang(Astro);
+const tr = useTr(Astro);
+const { itineraryCategories } = getItinerariesCopy(lang);
+
+
+const trips = await getItineraries(lang);
+const featured = trips.find((t) => t.featured) ?? trips[0];
+---
+
+<Layout
+  title={tr("Itineraries | Go Camp Adventures")}
+  description={tr("Handcrafted safari, trekking, beach and culture itineraries in Tanzania from Go Camp Adventures. Every trip can be adjusted to your dates, pace and budget.")}
+>
+  <Header overlay={false} />
+  <main id="main">
+    <ItinerariesHero />
+    {featured && <FeaturedTrip trip={featured} />}
+    {
+      itineraryCategories.map((c, i) => (
+        <TripSection category={c} trips={trips.filter((t) => t.category === c.id)} tinted={i % 2 === 1} />
+      ))
+    }
+    <div class="pt-16 md:pt-24">
+      <ContactPanel />
+    </div>
+  </main>
+  <Footer />
+</Layout>

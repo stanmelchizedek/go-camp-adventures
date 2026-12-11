@@ -1,20 +1,34 @@
 ---
 // One short form, one screen: name, email and message are the only required fields.
 // Trip details are optional but visible; the rest is tucked into "More options".
-import { contactPanel } from "@/data/about";
-import { priceTiers } from "@/data/accommodations";
-import { itineraryCategories } from "@/data/itineraries";
-import { formCopy, languageOptions, travellerOptions } from "@/data/contact";
-import { getItineraries } from "@/lib/itineraries";
-import { fieldClass as field, labelClass as label, optionalClass as optional, pillClass as pill } from "@/lib/formClasses";
-import HiddenFields from "@/components/forms/HiddenFields.astro";
-import SubmitRow from "@/components/forms/SubmitRow.astro";
-import SuccessPanel from "@/components/forms/SuccessPanel.astro";
+
+import { priceTiers } from "../../data/accommodations";
+
+
+import { getItineraries } from "../../lib/itineraries";
+import { fieldClass as field, labelClass as label, optionalClass as optional, pillClass as pill } from "../../lib/formClasses";
+import HiddenFields from "../forms/HiddenFields.astro";
+import SubmitRow from "../forms/SubmitRow.astro";
+import SuccessPanel from "../forms/SuccessPanel.astro";
+import { getLang, localePath } from "../../i18n/config";
+import { useTr } from "../../i18n/t";
+import { getAbout } from "../../i18n/copy";
+import { getItinerariesCopy } from "../../i18n/copy";
+import { getContact } from "../../i18n/copy";
+import { formMessages } from "../../lib/formMessages";
+
+const lang = getLang(Astro);
+const lp = (path: string) => localePath(path, lang);
+const tr = useTr(Astro);
+const { contactPanel } = getAbout(lang);
+const { itineraryCategories } = getItinerariesCopy(lang);
+const { formCopy, languageOptions, travellerOptions } = getContact(lang);
+
 
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
 
 // Lets the page say "Enquiring about: ..." when a trip page links here (?trip=slug)
-const trips = await getItineraries();
+const trips = await getItineraries(lang);
 const tripJson = JSON.stringify(Object.fromEntries(trips.map((t) => [t.slug, { title: t.title, days: t.days }]))).replace(/</g, "\\u003c");
 
 const styles = [...priceTiers.map((t) => t.label), "Not sure yet"];
@@ -24,26 +38,29 @@ const interests = [...itineraryCategories.map((c) => c.label), "Not sure yet"];
 <div data-enquiry-root>
   <script is:inline type="application/json" id="trip-data" set:html={tripJson} />
 
-  <form id="enquiry" method="post" action={endpoint} data-enquiry-form data-fallback-email={contactPanel.email} class="space-y-8">
+  <form id="enquiry" method="post" action={endpoint} data-enquiry-form data-fallback-email={contactPanel.email}
+    data-i18n={JSON.stringify({ days: tr("{n} days") })}
+    {...formMessages(tr)}
+    class="space-y-8">
     <div id="trip-chip" hidden class="flex flex-wrap items-center justify-between gap-3 rounded-sm bg-sand px-4 py-3">
-      <p class="text-sm"><span class="text-moss">Enquiring about </span><strong id="trip-title"></strong></p>
-      <a href="/contact-us" class="text-sm underline underline-offset-4">Change</a>
+      <p class="text-sm"><span class="text-moss">{tr("Enquiring about")} </span><strong id="trip-title"></strong></p>
+      <a href={lp("/contact-us")} class="text-sm underline underline-offset-4">{tr("Change")}</a>
     </div>
     <HiddenFields subject="New enquiry from the website" />
 
     <div class="grid gap-5 sm:grid-cols-2">
       <div>
-        <label for="f-name" class={label}>Your name</label>
+        <label for="f-name" class={label}>{tr("Your name")}</label>
         <input id="f-name" name="name" type="text" required autocomplete="name" class={field} />
       </div>
       <div>
-        <label for="f-email" class={label}>Email</label>
+        <label for="f-email" class={label}>{tr("Email")}</label>
         <input id="f-email" name="email" type="email" required autocomplete="email" class={field} />
       </div>
     </div>
 
     <div>
-      <label for="f-message" class={label}>Your message</label>
+      <label for="f-message" class={label}>{tr("Your message")}</label>
       <textarea
         id="f-message"
         name="message"
@@ -57,31 +74,31 @@ const interests = [...itineraryCategories.map((c) => c.label), "Not sure yet"];
 
     <div class="space-y-6 border-t border-ink/15 pt-8">
       <p class="font-display text-xl font-medium">
-        A few details help us reply faster <span class={optional + " text-base"}>(all optional)</span>
+        {tr("A few details help us reply faster")} <span class={optional + " text-base"}>{tr("(all optional)")}</span>
       </p>
 
       <div class="grid gap-5 sm:grid-cols-2">
         <div>
-          <label for="f-dates" class={label}>When are you thinking of travelling?</label>
+          <label for="f-dates" class={label}>{tr("When are you thinking of travelling?")}</label>
           <input id="f-dates" name="dates" type="text" placeholder="e.g. June 2027, or flexible" class={field} />
         </div>
         <div>
-          <label for="f-travellers" class={label}>How many travellers?</label>
+          <label for="f-travellers" class={label}>{tr("How many travellers?")}</label>
           <select id="f-travellers" name="travellers" class={field}>
-            <option value="">Not sure yet</option>
+            <option value="">{tr("Not sure yet")}</option>
             {travellerOptions.map((o) => <option value={o}>{o}</option>)}
           </select>
         </div>
       </div>
 
       <fieldset>
-        <legend class={label}>Travel style</legend>
+        <legend class={label}>{tr("Travel style")}</legend>
         <div class="mt-2 flex flex-wrap gap-2">
           {
             styles.map((s) => (
               <label>
                 <input type="radio" name="style" value={s} class="peer sr-only" />
-                <span class={pill}>{s}</span>
+                <span class={pill}>{tr(s)}</span>
               </label>
             ))
           }
@@ -90,7 +107,7 @@ const interests = [...itineraryCategories.map((c) => c.label), "Not sure yet"];
 
       <details class="group border-t border-ink/15 pt-6">
         <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
-          More options
+          {tr("More options")}
           <svg viewBox="0 0 24 24" aria-hidden="true" class="size-4 shrink-0 fill-none stroke-current stroke-2">
             <path d="M5 12h14" stroke-linecap="round" />
             <path d="M12 5v14" stroke-linecap="round" class="transition-opacity group-open:opacity-0" />
@@ -98,13 +115,13 @@ const interests = [...itineraryCategories.map((c) => c.label), "Not sure yet"];
         </summary>
         <div class="mt-6 space-y-6">
           <fieldset>
-            <legend class={label}>What interests you? <span class={optional}>(optional)</span></legend>
+            <legend class={label}>{tr("What interests you?")} <span class={optional}>{tr("(optional)")}</span></legend>
             <div class="mt-2 flex flex-wrap gap-2">
               {
                 interests.map((i) => (
                   <label>
                     <input type="checkbox" name="interests" value={i} class="peer sr-only" />
-                    <span class={pill}>{i}</span>
+                    <span class={pill}>{tr(i)}</span>
                   </label>
                 ))
               }
@@ -112,11 +129,11 @@ const interests = [...itineraryCategories.map((c) => c.label), "Not sure yet"];
           </fieldset>
           <div class="grid gap-5 sm:grid-cols-2">
             <div>
-              <label for="f-phone" class={label}>Phone or WhatsApp <span class={optional}>(optional)</span></label>
+              <label for="f-phone" class={label}>{tr("Phone or WhatsApp")} <span class={optional}>{tr("(optional)")}</span></label>
               <input id="f-phone" name="phone" type="tel" autocomplete="tel" class={field} />
             </div>
             <div>
-              <label for="f-language" class={label}>Reply to me in <span class={optional}>(optional)</span></label>
+              <label for="f-language" class={label}>{tr("Reply to me in")} <span class={optional}>{tr("(optional)")}</span></label>
               <select id="f-language" name="language" class={field}>
                 {languageOptions.map((l) => <option value={l}>{l}</option>)}
               </select>
@@ -133,7 +150,7 @@ const interests = [...itineraryCategories.map((c) => c.label), "Not sure yet"];
 </div>
 
 <script>
-  import { initEnquiryForms } from "@/scripts/enquiry-form";
+  import { initEnquiryForms } from "../../scripts/enquiry-form";
 
   initEnquiryForms();
 
@@ -146,7 +163,8 @@ const interests = [...itineraryCategories.map((c) => c.label), "Not sure yet"];
     const trip = slug ? tripData[slug] : undefined;
     if (slug && trip) {
       byId("trip-chip")!.hidden = false;
-      byId("trip-title")!.textContent = `${trip.title} (${trip.days} days)`;
+      const i18n = JSON.parse(form.dataset.i18n ?? "{}") as Record<string, string>;
+      byId("trip-title")!.textContent = `${trip.title} (${(i18n.days ?? "{n} days").replace("{n}", String(trip.days))})`;
       form.querySelector<HTMLInputElement>("[data-trip]")!.value = slug;
       form.querySelector<HTMLInputElement>("[data-subject]")!.value = `Enquiry: ${trip.title}`;
       const message = byId<HTMLTextAreaElement>("f-message");

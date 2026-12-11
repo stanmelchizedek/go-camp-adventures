@@ -1,0 +1,151 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import Header from "../../../components/Header.astro";
+import Footer from "../../../components/Footer.astro";
+import ContactPanel from "../../../components/about/ContactPanel.astro";
+import StyleSection from "../../../components/accommodation/StyleSection.astro";
+
+import { getAccommodations } from "../../../lib/accommodations";
+import { getLang, localePath } from "../../../i18n/config";
+import { useTr } from "../../../i18n/t";
+import { getAccommodationPage } from "../../../i18n/copy";
+import { localeStaticPaths } from "../../../i18n/config";
+export const getStaticPaths = localeStaticPaths;
+
+const lang = getLang(Astro);
+const tr = useTr(Astro);
+const { accommodationHero, stayStyles } = getAccommodationPage(lang);
+
+const all = await getAccommodations(lang);
+
+const words = accommodationHero.title.split(/\s+/);
+const lastIndex = words.length - 1;
+
+// Jump links to each style section below the hero
+const jumps = stayStyles.map((s) => ({ href: `#${s.tier}`, label: s.label }));
+---
+
+<Layout
+  title={tr("Accommodation | Go Camp Adventures")}
+  description={tr("A curated collection of safari lodges and tented camps across Northern Tanzania, from camping adventures to premium tented camps.")}
+>
+  <Header overlay={false} />
+  <main id="main">
+    <section class="relative overflow-hidden pb-16 pt-10 md:pb-20 md:pt-16" data-acc-hero>
+      <!-- Low sun with faint rings, top right -->
+      <div aria-hidden="true" class="pointer-events-none absolute -right-40 -top-40 size-136 rounded-full bg-ochre/20 blur-3xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-32 size-96 rounded-full border border-bark/10"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -right-4 -top-20 size-56 rounded-full bg-ochre/30"></div>
+
+      <div class="wrap relative">
+        <p data-fade class="flex items-center gap-3 text-sm font-medium text-terracotta">
+          <span aria-hidden="true" class="h-px w-8 bg-terracotta"></span>
+          {accommodationHero.label}
+        </p>
+
+        <h1 class="mt-4 max-w-4xl font-display text-5xl font-medium leading-[1.02] tracking-tight text-balance md:text-7xl">
+          {
+            words.map((w, i) => (
+              <>
+                <span class:list={["relative inline-block", i === lastIndex && "text-terracotta"]}>
+                  <span class="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom">
+                    <span data-word class="inline-block will-change-transform">{w}</span>
+                  </span>
+                  {i === lastIndex && (
+                    <svg aria-hidden="true" viewBox="0 0 220 14" preserveAspectRatio="none" class="absolute -bottom-1 left-0 h-3 w-full overflow-visible text-ochre">
+                      <path
+                        data-squiggle
+                        pathLength="1"
+                        d="M3 9c20-8 38 6 58-1s36-7 56-1 38 6 58-1 28-4 42 0"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="3"
+                        stroke-linecap="round"
+                        style="stroke-dasharray:1;stroke-dashoffset:0"
+                      />
+                    </svg>
+                  )}
+                </span>{" "}
+              </>
+            ))
+          }
+        </h1>
+
+        <div data-fade class="mt-7 max-w-2xl space-y-4 text-lg leading-relaxed text-moss text-pretty md:text-xl">
+          {accommodationHero.intro.map((p) => <p>{p}</p>)}
+        </div>
+
+        {
+          jumps.length > 0 && (
+            <ul data-fade class="mt-9 flex flex-wrap gap-2">
+              {jumps.map((j) => (
+                <li>
+                  <a
+                    href={j.href}
+                    class="group inline-flex items-center gap-2 rounded-full border border-bark/25 bg-dust/60 px-5 py-2 text-sm font-medium outline-none transition-colors hover:border-terracotta hover:text-terracotta focus-visible:ring-2 focus-visible:ring-terracotta/60 focus-visible:ring-offset-2 focus-visible:ring-offset-dust"
+                  >
+                    {j.label}
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="size-4 fill-none stroke-current stroke-2 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 5v14m6-6-6 6-6-6" />
+                    </svg>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </section>
+
+    {
+      stayStyles.map((style, i) => (
+        <StyleSection
+          style={style}
+          places={all.filter((a) => a.tier === style.tier)}
+          reverse={i % 2 === 1}
+          tinted={i % 2 === 1}
+          tone={i}
+        />
+      ))
+    }
+
+    <div class="pt-16 md:pt-24">
+      <ContactPanel />
+    </div>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  import { animate, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const cssEase = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-acc-hero]").forEach((root) => {
+      const words = Array.from(root.querySelectorAll<HTMLElement>("[data-word]"));
+      const fades = Array.from(root.querySelectorAll<HTMLElement>("[data-fade]"));
+      const squiggle = root.querySelector<SVGPathElement>("[data-squiggle]");
+
+      words.forEach((w) => (w.style.transform = "translateY(110%)"));
+      fades.forEach((el) => (el.style.opacity = "0"));
+      if (squiggle) squiggle.style.strokeDashoffset = "1";
+
+      const [eyebrow, ...rest] = fades;
+      if (eyebrow) animate(eyebrow, { opacity: [0, 1], y: [12, 0] }, { duration: 0.6, ease });
+
+      words.forEach((w, i) => (w.style.transition = `transform 0.9s ${cssEase} ${0.15 + i * 0.07}s`));
+      const done = 0.15 + words.length * 0.07;
+      if (squiggle) squiggle.style.transition = `stroke-dashoffset 1s ${cssEase} ${done}s`;
+
+      requestAnimationFrame(() => {
+        words.forEach((w) => (w.style.transform = "translateY(0)"));
+        if (squiggle) squiggle.style.strokeDashoffset = "0";
+      });
+
+      animate(rest, { opacity: [0, 1], y: [20, 0] }, { duration: 0.7, delay: stagger(0.12, { startDelay: done }), ease });
+    });
+  }
+</script>

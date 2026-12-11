@@ -2,33 +2,47 @@
 // Day-by-day plan. Each day can have its own photos and the places you sleep that night.
 import BlockShell from "./BlockShell.astro";
 import RichText from "./RichText.astro";
-import Placeholder from "@/components/Placeholder.astro";
-import ActivityList from "@/components/itineraries/ActivityList.astro";
-import { priceTiers } from "@/data/accommodations";
-import { getAccommodations } from "@/lib/accommodations";
-import type { ItineraryBlock } from "@/lib/types";
+import Placeholder from "../../Placeholder.astro";
+import ActivityList from "../../itineraries/ActivityList.astro";
+import { priceTiers } from "../../../data/accommodations";
+import { getAccommodations } from "../../../lib/accommodations";
+import type { ItineraryBlock } from "../../../lib/types";
+import { getLang, localePath } from "../../../i18n/config";
+import { useTr } from "../../../i18n/t";
+
+const lang = getLang(Astro);
+const tr = useTr(Astro);
 
 interface Props {
   block: ItineraryBlock;
 }
 const { block } = Astro.props;
 
-const stays = await getAccommodations();
+const stays = await getAccommodations(lang);
 const tierLabel = (id: string) => priceTiers.find((t) => t.id === id)?.label ?? "";
 ---
 
 <BlockShell heading={block.heading} background={block.background} id="itinerary">
-  {block.intro && <p class="mb-10 max-w-2xl text-lg leading-relaxed text-moss">{block.intro}</p>}
-  <ol>
+  {block.intro && <p class="mb-10 max-w-2xl border-l-2 border-ochre pl-5 text-lg leading-relaxed text-moss text-pretty">{block.intro}</p>}
+  <ol class="space-y-6 md:space-y-8">
     {
       block.days.map((day, i) => {
         const [lead, ...rest] = day.images;
         const overnight = day.accommodations.map((s) => stays.find((a) => a.slug === s)).filter((a) => a !== undefined);
         return (
-          <li class="grid gap-4 border-t border-ink py-8 md:grid-cols-[7rem_1fr] md:gap-8">
-            <p class="font-display text-xl font-medium text-tanzanite">Day {i + 1}</p>
-            <div>
-              <h3 class="font-display text-2xl font-medium">{day.title}</h3>
+          <li data-reveal class="relative grid gap-5 md:grid-cols-[8rem_1fr] md:gap-8">
+            <!-- Day marker with a line running down to the next day -->
+            <div class="relative md:pt-1">
+              <span class="inline-flex items-center gap-2 rounded-full bg-terracotta px-4 py-2 font-display text-lg font-medium text-dust shadow-[0_8px_20px_-8px_rgb(168_74_40/0.6)]">
+                {tr("Day {n}", { n: i + 1 })}
+              </span>
+              {i < block.days.length - 1 && (
+                <span aria-hidden="true" class="absolute bottom-[-2rem] left-6 top-14 hidden w-px bg-linear-to-b from-ochre to-bark/10 md:block"></span>
+              )}
+            </div>
+
+            <div class="rounded-lg bg-sand/50 p-6 md:p-8">
+              <h3 class="font-display text-2xl font-medium leading-snug text-balance md:text-3xl">{day.title}</h3>
               <div class="mt-3">
                 <RichText html={day.html} />
               </div>
@@ -36,14 +50,15 @@ const tierLabel = (id: string) => priceTiers.find((t) => t.id === id)?.label ?? 
               {day.activities.length > 0 && <ActivityList activities={day.activities} />}
 
               {lead && (
-                <div class="mt-5 max-w-2xl space-y-2">
-                  <div class="aspect-[16/9] overflow-hidden rounded-sm">
+                <div class="mt-6 max-w-2xl space-y-2">
+                  <div class="relative aspect-16/9 overflow-hidden rounded-lg bg-clay">
                     <Placeholder src={lead.src} alt={lead.alt} tone={i} />
+                    <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-linear-to-t from-bark/30 via-transparent to-ochre/10"></div>
                   </div>
                   {rest.length > 0 && (
                     <ul class="grid gap-2" style={`grid-template-columns: repeat(${Math.min(rest.length, 3)}, minmax(0, 1fr))`}>
                       {rest.map((im, j) => (
-                        <li class="aspect-[4/3] overflow-hidden rounded-sm">
+                        <li class="relative aspect-4/3 overflow-hidden rounded-lg bg-clay">
                           <Placeholder src={im.src} alt={im.alt} tone={i + j + 1} />
                         </li>
                       ))}
@@ -53,12 +68,17 @@ const tierLabel = (id: string) => priceTiers.find((t) => t.id === id)?.label ?? 
               )}
 
               {overnight.length > 0 && (
-                <p class="mt-5 flex flex-wrap items-center gap-2 text-sm">
-                  <span class="text-moss">Overnight</span>
+                <p class="mt-6 flex flex-wrap items-center gap-2 text-sm">
+                  <span class="inline-flex items-center gap-1.5 font-medium text-moss">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="size-4 fill-none stroke-terracotta stroke-[1.75]" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" />
+                    </svg>
+                    {tr("Overnight")}
+                  </span>
                   {overnight.map((a) => (
-                    <span class="rounded-full border border-ink/25 px-3 py-1">
+                    <span class="rounded-full bg-dust px-3 py-1 ring-1 ring-bark/10">
                       {a.name}
-                      <span class="text-moss"> ({tierLabel(a.tier).toLowerCase()})</span>
+                      <span class="text-moss"> ({tr(tierLabel(a.tier))})</span>
                     </span>
                   ))}
                 </p>

@@ -1,0 +1,155 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import Header from "../../../components/Header.astro";
+import Footer from "../../../components/Footer.astro";
+import PageHero from "../../../components/PageHero.astro";
+import ContactPanel from "../../../components/about/ContactPanel.astro";
+import TripFacts from "../../../components/itineraries/TripFacts.astro";
+import TripCard from "../../../components/itineraries/TripCard.astro";
+import StayCard from "../../../components/accommodation/StayCard.astro";
+import BlockRenderer from "../../../components/destinations/blocks/BlockRenderer.astro";
+
+import { defaultAccommodationBlocks, getAccommodations } from "../../../lib/accommodations";
+import { getItineraries } from "../../../lib/itineraries";
+import { defaultLang, getLang, localePath, locales } from "../../../i18n/config";
+import { useTr } from "../../../i18n/t";
+import { getAccommodationPage } from "../../../i18n/copy";
+
+const lang = getLang(Astro);
+const tr = useTr(Astro);
+const { getStayStyle } = getAccommodationPage(lang);
+
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const code of locales) {
+    for (const a of await getAccommodations(code)) {
+      paths.push({ params: { locale: code === defaultLang ? undefined : code, slug: a.slug }, props: { a } });
+    }
+  }
+  return paths;
+}
+
+const { a } = Astro.props;
+const style = getStayStyle(a.tier);
+const blocks = a.blocks?.length ? a.blocks : defaultAccommodationBlocks(a, tr);
+const immersive = a.heroStyle === "immersive";
+
+const facts: { label: string; value: string }[] = [];
+if (style) facts.push({ label: tr("Style"), value: style.title });
+if (a.type) facts.push({ label: tr("Type"), value: a.type });
+if (a.location) facts.push({ label: tr("Location"), value: a.location });
+facts.push(...(a.facts ?? []));
+
+// Trips that stay here, and other places in the same style
+const trips = (await getItineraries(lang)).filter((t) => t.accommodations?.includes(a.slug)).slice(0, 4);
+const others = (await getAccommodations(lang)).filter((x) => x.slug !== a.slug && x.tier === a.tier).slice(0, 3);
+---
+
+<Layout
+  title={a.seo?.title ?? `${a.name} | ${tr("Accommodation")} | Go Camp Adventures`}
+  description={a.seo?.description ?? a.summary}
+>
+  <Header overlay={immersive} />
+  <main id="main">
+    <PageHero
+      crumbs={[
+        { label: tr("Accommodation"), href: "/accommodation" },
+        { label: style?.title ?? tr("Stay"), href: `/accommodation#${a.tier}` },
+        { label: a.name },
+      ]}
+      label={style?.label ?? ""}
+      title={a.name}
+      blurb={a.summary}
+      image={a.heroImage}
+      immersive={immersive}
+    />
+    {facts.length > 0 && <TripFacts items={facts} />}
+    <BlockRenderer blocks={blocks} current={{ related: [], accommodations: [] }} />
+
+    {
+      trips.length > 0 && (
+        <section class="relative overflow-hidden py-16 md:py-24" data-related>
+          <div aria-hidden="true" class="pointer-events-none absolute -left-40 -top-40 size-136 rounded-full bg-ochre/20 blur-3xl"></div>
+          <div class="wrap relative">
+            <div data-head class="flex items-center gap-4">
+              <h2 class="font-display text-3xl font-medium tracking-tight text-balance md:text-4xl">
+                {tr("Trips that stay here")}
+              </h2>
+              <span aria-hidden="true" class="h-px flex-1 bg-bark/15"></span>
+              <span class="rounded-full bg-ochre px-3 py-1 text-xs font-medium tabular-nums text-ink">
+                {String(trips.length).padStart(2, "0")}
+              </span>
+            </div>
+            <ul data-list class="mt-10 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+              {trips.map((t, i) => (
+                <li data-card>
+                  <TripCard trip={t} tone={i} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      others.length > 0 && (
+        <section class="relative overflow-hidden bg-sand/50 py-16 md:py-24" data-related>
+          <div aria-hidden="true" class="pointer-events-none absolute -bottom-48 -right-40 size-136 rounded-full bg-ochre/20 blur-3xl"></div>
+          <div class="wrap relative">
+            <div data-head class="flex items-center gap-4">
+              <h2 class="font-display text-3xl font-medium tracking-tight text-balance md:text-4xl">
+                {tr("More places to stay in this style")}
+              </h2>
+              <span aria-hidden="true" class="h-px flex-1 bg-bark/15"></span>
+              <span class="rounded-full bg-ochre px-3 py-1 text-xs font-medium tabular-nums text-ink">
+                {String(others.length).padStart(2, "0")}
+              </span>
+            </div>
+            <ul data-list class="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              {others.map((s, i) => (
+                <li data-card>
+                  <StayCard stay={s} tone={i} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    <div class="pt-16 md:pt-24">
+      <ContactPanel />
+    </div>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-related]").forEach((root) => {
+      const head = root.querySelector<HTMLElement>("[data-head]");
+      const list = root.querySelector<HTMLElement>("[data-list]");
+      const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-card]"));
+
+      if (head) {
+        head.style.opacity = "0";
+        inView(head, () => { animate(head, { opacity: [0, 1], y: [16, 0] }, { duration: 0.6, ease }); }, { amount: 0.6 });
+      }
+      if (list && cards.length) {
+        cards.forEach((c) => (c.style.opacity = "0"));
+        inView(
+          list,
+          () => { animate(cards, { opacity: [0, 1], y: [28, 0] }, { duration: 0.7, delay: stagger(0.08), ease }); },
+          { amount: 0.1 }
+        );
+      }
+    });
+  }
+</script>

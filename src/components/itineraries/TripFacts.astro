@@ -5,17 +5,49 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<section class="pb-4 pt-2">
+<section class="pb-6 pt-2 md:pt-4" data-trip-facts>
   <div class="wrap">
-    <dl class="grid gap-x-8 gap-y-6 border-y border-ink py-6 sm:grid-cols-2 lg:grid-cols-4">
+    <dl class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
       {
         items.map((f) => (
-          <div>
-            <dt class="text-sm text-moss">{f.label}</dt>
-            <dd class="mt-1 text-lg font-medium">{f.value}</dd>
+          <div
+            data-fact
+            class="group relative overflow-hidden rounded-lg bg-sand/60 p-5 transition-colors duration-300 hover:bg-sand md:p-6"
+          >
+            <!-- Accent bar grows on hover -->
+            <span
+              aria-hidden="true"
+              class="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-terracotta transition-transform duration-500 ease-out group-hover:scale-x-100 motion-reduce:transition-none"
+            ></span>
+            <dt class="flex items-center gap-2 text-sm text-moss">
+              <span aria-hidden="true" class="size-1.5 rounded-full bg-terracotta transition-transform duration-300 group-hover:scale-150"></span>
+              {f.label}
+            </dt>
+            <dd class="mt-2 font-display text-xl font-medium leading-tight text-balance md:text-2xl">{f.value}</dd>
           </div>
         ))
       }
     </dl>
   </div>
 </section>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-trip-facts]").forEach((root) => {
+      const items = Array.from(root.querySelectorAll<HTMLElement>("[data-fact]"));
+      if (!items.length) return;
+      items.forEach((el) => (el.style.opacity = "0"));
+      inView(
+        root,
+        () => {
+          animate(items, { opacity: [0, 1], y: [16, 0] }, { duration: 0.6, delay: stagger(0.08), ease: [0.22, 1, 0.36, 1] });
+        },
+        { amount: 0.3 }
+      );
+    });
+  }
+</script>

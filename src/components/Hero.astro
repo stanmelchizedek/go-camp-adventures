@@ -1,15 +1,19 @@
 ---
 import Button from "./Button.astro";
+import { useTr } from "../i18n/t";
 
-const heading = "Take a moment to explore nature like never before";
+const tr = useTr(Astro);
+
+
+const heading = tr("Take a moment to explore nature like never before");
 const words = heading.split(/\s+/);
 
 // Words picked out in ochre
-const highlight = new Set(["explore", "nature"]);
-const isHighlight = (w: string) => highlight.has(w.toLowerCase().replace(/[^a-z]/g, ""));
+const highlight = new Set(tr("explore,nature").split(",").map((w) => w.trim().toLowerCase()));
+const isHighlight = (w: string) => highlight.has(w.toLowerCase().replace(/[^\p{L}]/gu, ""));
 
 // Trust row, taken from your existing copy. Edit to match what you promise.
-const trust = ["Small groups", "Local guides", "Fixed prices"];
+const trust = ["Small groups", "Local guides", "Fixed prices"].map((w) => tr(w));
 ---
 
 <section
@@ -56,7 +60,7 @@ const trust = ["Small groups", "Local guides", "Fixed prices"];
   <div class="mx-auto max-w-4xl">
     <p data-fade class="inline-flex items-center gap-3 text-sm font-medium text-ochre">
       <span aria-hidden="true" class="h-px w-8 bg-ochre"></span>
-      Tanzania safaris, planned by locals
+      {tr("Tanzania safaris, planned by locals")}
       <span aria-hidden="true" class="h-px w-8 bg-ochre"></span>
     </p>
 
@@ -78,12 +82,12 @@ const trust = ["Small groups", "Local guides", "Fixed prices"];
     </h1>
 
     <p data-fade class="mx-auto mt-7 max-w-xl text-lg text-dust/90 text-pretty">
-      Customize your dream safari experience with Go Camp Adventures.
+      {tr("Customize your dream safari experience with Go Camp Adventures.")}
     </p>
 
     <div data-fade class="mt-10 flex flex-wrap items-center justify-center gap-3">
-      <Button href="#plan" variant="accent" class="px-6 py-3">Build a trip</Button>
-      <Button href="#trips" variant="outline-light" class="px-6 py-3">Browse trips</Button>
+      <Button href="#plan" variant="accent" class="px-6 py-3">{tr("Build a trip")}</Button>
+      <Button href="#trips" variant="outline-light" class="px-6 py-3">{tr("Browse trips")}</Button>
     </div>
 
   </div>
@@ -92,10 +96,10 @@ const trust = ["Small groups", "Local guides", "Fixed prices"];
   <a
     href="#about"
     data-fade
-    aria-label="Scroll to the next section"
+    aria-label={tr("Scroll to the next section")}
     class="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 rounded-full text-xs uppercase tracking-[0.2em] text-dust/80 outline-none transition-colors hover:text-ochre focus-visible:text-ochre"
   >
-    Scroll
+    {tr("Scroll")}
     <span class="flex h-10 w-6 justify-center rounded-full border border-current pt-2">
       <span class="h-2 w-1 animate-bounce rounded-full bg-current motion-reduce:animate-none"></span>
     </span>

@@ -1,5 +1,12 @@
 ---
 import Button from "./Button.astro";
+import LanguageSwitcher from "./LanguageSwitcher.astro";
+import { getLang, localePath, splitLocale } from "../i18n/config";
+import { useTr } from "../i18n/t";
+
+const lang = getLang(Astro);
+const lp = (path: string) => localePath(path, lang);
+const tr = useTr(Astro);
 
 interface Props {
   /** true: transparent, light text, sits on top of a hero. false: normal flow, dark text. */
@@ -135,7 +142,7 @@ const links: NavLink[] = [
 const ctaHref = "/build-a-trip";
 
 // Ignore a trailing slash so production builds match too
-const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const path = splitLocale(Astro.url.pathname).rest.replace(/\/$/, "") || "/";
 
 // A link is "current" on its own page and on pages inside it (/destinations/serengeti highlights Destinations)
 const isActive = (href: string) => {
@@ -166,7 +173,7 @@ const linkActive = overlay ? "text-dust" : "text-ink";
 >
   <div class="wrap flex items-center justify-between py-4 transition-[padding] duration-300 group-data-[scrolled=true]/header:py-2 lg:py-5 lg:group-data-[scrolled=true]/header:py-3">
     <a
-      href="/"
+      href={lp("/")}
       class="flex items-center gap-2 rounded-sm font-display text-lg font-semibold tracking-tight outline-none"
     >
       <img
@@ -175,12 +182,12 @@ const linkActive = overlay ? "text-dust" : "text-ink";
           overlay && "brightness-0 invert",
         ]}
         src="/logo.png"
-        alt="Go Camp Adventures, Safaris and Tours"
+        alt={tr("Go Camp Adventures, Safaris and Tours")}
       />
     </a>
 
     <!-- Desktop navigation -->
-    <nav aria-label="Main" class="hidden lg:block">
+    <nav aria-label={tr("Main")} class="hidden lg:block">
       <ul class="flex items-center gap-5 text-sm xl:gap-7">
         {links.map((l, i) => {
           const active =
@@ -193,14 +200,14 @@ const linkActive = overlay ? "text-dust" : "text-ink";
             >
               <div class="flex items-center gap-0.5">
                 <a
-                  href={l.href}
+                  href={lp(l.href)}
                   aria-current={ariaCurrent(l.href)}
                   class:list={[
                     "group/link relative rounded-sm py-2 transition-colors",
                     active ? ["font-semibold", linkActive] : linkTone,
                   ]}
                 >
-                  {l.label}
+                  {tr(l.label)}
                   {/* <!-- Ochre underline: always on for the current page, draws in on hover --> */}
                   <span
                     aria-hidden="true"
@@ -218,7 +225,7 @@ const linkActive = overlay ? "text-dust" : "text-ink";
                     aria-expanded="false"
                     aria-haspopup="true"
                     aria-controls={`menu-${i}`}
-                    aria-label={`${l.label} submenu`}
+                    aria-label={`${tr(l.label)} submenu`}
                     class:list={[
                       "flex size-6 items-center justify-center rounded-full transition-colors",
                       linkTone,
@@ -266,7 +273,7 @@ const linkActive = overlay ? "text-dust" : "text-ink";
                       {l.children.map((c) => (
                         <li>
                           <a
-                            href={c.href}
+                            href={lp(c.href)}
                             aria-current={ariaCurrent(c.href)}
                             class="group/item flex items-start gap-3 rounded-md p-3 outline-none transition-colors hover:bg-dust/10 focus-visible:bg-dust/10"
                           >
@@ -276,11 +283,11 @@ const linkActive = overlay ? "text-dust" : "text-ink";
                             />
                             <span>
                               <span class="block font-display text-base font-medium leading-tight">
-                                {c.label}
+                                {tr(c.label)}
                               </span>
                               {c.note && (
                                 <span class="mt-1 block text-[13px] leading-snug text-dust/65">
-                                  {c.note}
+                                  {tr(c.note)}
                                 </span>
                               )}
                             </span>
@@ -291,10 +298,10 @@ const linkActive = overlay ? "text-dust" : "text-ink";
 
                     {l.viewAll && (
                       <a
-                        href={l.href}
+                        href={lp(l.href)}
                         class="relative z-10 flex items-center justify-between border-t border-dust/10 px-6 py-3.5 text-sm font-medium text-ochre outline-none transition-colors hover:bg-dust/5 focus-visible:bg-dust/5"
                       >
-                        {l.viewAll}
+                        {tr(l.viewAll)}
                         <svg
                           viewBox="0 0 24 24"
                           aria-hidden="true"
@@ -316,17 +323,18 @@ const linkActive = overlay ? "text-dust" : "text-ink";
     </nav>
 
     <div class="flex items-center gap-3">
+      <LanguageSwitcher onDark={overlay} class="hidden md:flex" />
       <div class="hidden sm:block">
-        <Button href={ctaHref} variant={overlay ? "accent" : "solid"}>
-          Build a trip
-        </Button>
+        <Button href={ctaHref} variant={overlay ? "accent" : "solid"}>{tr("Build a trip")}</Button>
       </div>
       <button
         type="button"
         data-menu-toggle
         aria-expanded="false"
         aria-controls="mobile-menu"
-        aria-label="Open menu"
+        aria-label={tr("Open menu")}
+        data-label-open={tr("Open menu")}
+        data-label-close={tr("Close menu")}
         class:list={[
           "group flex size-11 items-center justify-center rounded-full border transition-colors lg:hidden",
           overlay
@@ -361,19 +369,19 @@ const linkActive = overlay ? "text-dust" : "text-ink";
     hidden
     class="grain absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-dust/10 bg-bark text-dust lg:hidden"
   >
-    <nav aria-label="Mobile" class="wrap relative z-10 flex flex-col py-3">
+    <nav aria-label={tr("Mobile")} class="wrap relative z-10 flex flex-col py-3">
       {links.map((l, i) => (
         <div class="border-b border-dust/10">
           <div class="flex items-center justify-between">
             <a
-              href={l.href}
+              href={lp(l.href)}
               aria-current={ariaCurrent(l.href)}
               class:list={[
                 "flex-1 py-3.5 text-lg transition-colors hover:text-dust",
                 isActive(l.href) ? "font-semibold text-dust" : "text-dust/80",
               ]}
             >
-              {l.label}
+              {tr(l.label)}
             </a>
             {l.children && (
               <button
@@ -381,7 +389,7 @@ const linkActive = overlay ? "text-dust" : "text-ink";
                 data-sub-toggle
                 aria-expanded="false"
                 aria-controls={`sub-${i}`}
-                aria-label={`${l.label} submenu`}
+                aria-label={`${tr(l.label)} submenu`}
                 class="group/sub flex size-10 items-center justify-center rounded-full text-dust/80 transition-colors hover:bg-dust/10"
               >
                 <svg
@@ -407,11 +415,11 @@ const linkActive = overlay ? "text-dust" : "text-ink";
               {l.children.map((c) => (
                 <li>
                   <a
-                    href={c.href}
+                    href={lp(c.href)}
                     aria-current={ariaCurrent(c.href)}
                     class="block rounded-sm py-2 text-base text-dust/75 transition-colors hover:text-ochre"
                   >
-                    {c.label}
+                    {tr(c.label)}
                   </a>
                 </li>
               ))}
@@ -419,10 +427,9 @@ const linkActive = overlay ? "text-dust" : "text-ink";
           )}
         </div>
       ))}
+      <LanguageSwitcher onDark class="pt-4" />
       <div class="pb-2 pt-5">
-        <Button href={ctaHref} variant="accent" class="w-full py-3">
-          Build a trip
-        </Button>
+        <Button href={ctaHref} variant="accent" class="w-full py-3">{tr("Build a trip")}</Button>
       </div>
     </nav>
   </div>
@@ -509,7 +516,10 @@ const linkActive = overlay ? "text-dust" : "text-ink";
   if (toggle && menu) {
     const setMenu = (open: boolean) => {
       toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      toggle.setAttribute(
+        "aria-label",
+        open ? (toggle.dataset.labelClose ?? "Close menu") : (toggle.dataset.labelOpen ?? "Open menu"),
+      );
       menu.hidden = !open;
     };
 

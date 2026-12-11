@@ -1,15 +1,23 @@
 ---
 import Button from "./Button.astro";
 import { Image } from "astro:assets";
-import { stats } from "@/data/content";
+import { getLang, localePath } from "../i18n/config";
+import { useTr } from "../i18n/t";
+import { getContent } from "../i18n/copy";
+
+const lang = getLang(Astro);
+const tr = useTr(Astro);
+const { stats } = getContent(lang);
+
+
 
 const heading =
-  "Whether you're seeking calmness, connection, or pure adventure, we will create the ideal safari package for your individual wishes!";
+  tr("Whether you're seeking calmness, connection, or pure adventure, we will create the ideal safari package for your individual wishes!");
 const words = heading.split(/\s+/);
 
 // Words picked out in terracotta
-const highlight = new Set(["calmness", "connection", "adventure"]);
-const isHighlight = (w: string) => highlight.has(w.toLowerCase().replace(/[^a-z]/g, ""));
+const highlight = new Set(tr("calmness,connection,adventure").split(",").map((w) => w.trim().toLowerCase()));
+const isHighlight = (w: string) => highlight.has(w.toLowerCase().replace(/[^\p{L}]/gu, ""));
 ---
 
 <section id="about" class="relative overflow-hidden py-20 md:py-28" data-about>
@@ -22,7 +30,7 @@ const isHighlight = (w: string) => highlight.has(w.toLowerCase().replace(/[^a-z]
   <div class="wrap relative">
     <p class="flex items-center gap-3 text-sm font-medium text-terracotta">
       <span aria-hidden="true" class="h-px w-8 bg-terracotta"></span>
-      About us
+      {tr("About us")}
     </p>
 
     <h2
@@ -52,7 +60,7 @@ const isHighlight = (w: string) => highlight.has(w.toLowerCase().replace(/[^a-z]
           <div data-parallax class="absolute inset-x-0 -inset-y-[8%] will-change-transform">
             <Image
               src="https://photos.smugmug.com/photos/i-hjC2kb4/0/MxMwvqJJFLXpq6CRNDzrwTWbZmpdFMKPHFVp4MHvp/X2/i-hjC2kb4-X2.jpg"
-              alt="Guests watching wildlife from an open safari vehicle"
+              alt={tr("Guests watching wildlife from an open safari vehicle")}
               width={1280}
               height={806}
               widths={[640, 960, 1280]}
@@ -77,7 +85,7 @@ const isHighlight = (w: string) => highlight.has(w.toLowerCase().replace(/[^a-z]
               <path id="about-badge-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
             </defs>
             <text class="fill-current text-[10.5px] font-medium uppercase tracking-[0.22em]">
-              <textPath href="#about-badge-circle">Small groups • Local guides • Arusha •</textPath>
+              <textPath href="#about-badge-circle">{tr("Small groups • Local guides • Arusha •")}</textPath>
             </text>
           </svg>
           <svg viewBox="0 0 24 24" class="size-8 fill-none stroke-current stroke-[1.5] md:size-10" stroke-linecap="round" stroke-linejoin="round">
@@ -89,14 +97,14 @@ const isHighlight = (w: string) => highlight.has(w.toLowerCase().replace(/[^a-z]
 
       <div class="flex flex-col justify-between gap-14">
         <div data-fade-group>
-          <p data-fade class="text-sm font-medium text-terracotta">Why us</p>
+          <p data-fade class="text-sm font-medium text-terracotta">{tr("Why us")}</p>
           <h3
             data-fade
             class="mt-3 font-display text-3xl font-medium tracking-tight text-balance md:text-5xl"
           >
-            Travel better,
+            {tr("Travel better,")}
             <span class="relative inline-block whitespace-nowrap">
-              not busier.
+              {tr("not busier.")}
               <!-- Hand-drawn underline -->
               <svg
                 aria-hidden="true"
@@ -119,11 +127,10 @@ const isHighlight = (w: string) => highlight.has(w.toLowerCase().replace(/[^a-z]
             </span>
           </h3>
           <p data-fade class="mt-6 max-w-md text-lg leading-relaxed text-moss">
-            We keep groups small and guides local, so you spend your days in the
-            place itself instead of in a queue, a coach or a gift shop.
+            {tr("We keep groups small and guides local, so you spend your days in the place itself instead of in a queue, a coach or a gift shop.")}
           </p>
           <div data-fade class="mt-7">
-            <Button href="#" variant="outline">See more</Button>
+            <Button href="#" variant="outline">{tr("See more")}</Button>
           </div>
         </div>
 

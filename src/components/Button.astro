@@ -1,35 +1,95 @@
 ---
+import { getLang, localePath } from "../i18n/config";
+
 type Variant = "solid" | "accent" | "outline" | "light" | "outline-light";
+type Icon = "plane" | "arrow";
 
 interface Props {
   href?: string;
   variant?: Variant;
   type?: "button" | "submit";
+  /** Optional icon that flies out and back in on hover */
+  icon?: Icon;
   class?: string;
   [attr: string]: unknown;
 }
 
-const { href, variant = "solid", type = "button", class: className, ...rest } = Astro.props;
+const { href, variant = "solid", type = "button", icon, class: className, ...rest } = Astro.props;
 
 const base =
-  "inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition-colors";
+  "group/btn relative isolate inline-flex items-center justify-center overflow-hidden rounded-full px-5 py-2.5 text-sm font-medium outline-none transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
 
-const variants: Record<Variant, string> = {
-  solid: "bg-ink text-dust hover:bg-tanzanite",
-  accent: "bg-ochre text-ink hover:bg-white",
-  outline: "border border-ink/30 text-ink hover:border-ink hover:bg-ink hover:text-dust",
-  light: "bg-white text-ink hover:bg-ochre",
-  "outline-light": "border border-white/50 text-white hover:bg-white hover:text-ink",
+// `fill` is the flat colour that grows in on hover; `text` is the label colour while hovered
+const variants: Record<Variant, { base: string; fill: string; text: string }> = {
+  solid: {
+    base: "bg-bark text-dust hover:shadow-[0_14px_26px_-14px_rgb(58_40_28/0.7)]",
+    fill: "bg-terracotta",
+    text: "",
+  },
+  accent: {
+    base: "bg-ochre text-ink hover:shadow-[0_14px_26px_-14px_rgb(219_164_58/0.8)]",
+    fill: "bg-terracotta",
+    text: "group-hover/btn:text-dust group-focus-visible/btn:text-dust",
+  },
+  outline: {
+    base: "border border-bark/30 text-ink hover:border-bark",
+    fill: "bg-bark",
+    text: "group-hover/btn:text-dust group-focus-visible/btn:text-dust",
+  },
+  light: {
+    base: "bg-dust text-ink hover:shadow-[0_14px_26px_-14px_rgb(0_0_0/0.5)]",
+    fill: "bg-ochre",
+    text: "",
+  },
+  "outline-light": {
+    base: "border border-dust/50 text-dust hover:border-dust",
+    fill: "bg-dust",
+    text: "group-hover/btn:text-ink group-focus-visible/btn:text-ink",
+  },
 };
+const v = variants[variant];
 
+// Paper plane (flies up and right) and arrow (flies right)
+const paths: Record<Icon, string> = {
+  plane: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+};
+const out = icon === "plane" ? "group-hover/btn:translate-x-5 group-hover/btn:-translate-y-5 group-focus-visible/btn:translate-x-5 group-focus-visible/btn:-translate-y-5" : "group-hover/btn:translate-x-5 group-focus-visible/btn:translate-x-5";
+const into = icon === "plane" ? "-translate-x-5 translate-y-5 group-hover/btn:translate-x-0 group-hover/btn:translate-y-0 group-focus-visible/btn:translate-x-0 group-focus-visible/btn:translate-y-0" : "-translate-x-5 group-hover/btn:translate-x-0 group-focus-visible/btn:translate-x-0";
+const iconBase = "absolute inset-0 size-4 fill-none stroke-current stroke-2 transition-transform duration-500 ease-out motion-reduce:transition-none";
+
+// Internal links get the language prefix automatically (/contact-us becomes /de/contact-us on German pages)
+const link = href ? localePath(href, getLang(Astro)) : undefined;
 const Tag = href ? "a" : "button";
 ---
 
 <Tag
-  href={href}
+  href={link}
   type={href ? undefined : type}
-  class:list={[base, variants[variant], className]}
+  class:list={[base, v.base, className]}
   {...rest}
 >
-  <slot />
+  <!-- Flat colour circle that grows from the bottom edge on hover -->
+  <span
+    aria-hidden="true"
+    class:list={[
+      "pointer-events-none absolute left-1/2 top-full -z-10 aspect-square w-[130%] -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full transition-transform duration-500 ease-out group-hover/btn:scale-100 group-focus-visible/btn:scale-100 motion-reduce:transition-none",
+      v.fill,
+    ]}></span>
+
+  <span class:list={["relative inline-flex items-center gap-2 transition-colors duration-300", v.text]}>
+    <slot />
+    {
+      icon && (
+        <span aria-hidden="true" class="relative block size-4 shrink-0 overflow-hidden">
+          <svg viewBox="0 0 24 24" class:list={[iconBase, out]} stroke-linecap="round" stroke-linejoin="round">
+            <Fragment set:html={paths[icon]} />
+          </svg>
+          <svg viewBox="0 0 24 24" class:list={[iconBase, "delay-75", into]} stroke-linecap="round" stroke-linejoin="round">
+            <Fragment set:html={paths[icon]} />
+          </svg>
+        </span>
+      )
+    }
+  </span>
 </Tag>

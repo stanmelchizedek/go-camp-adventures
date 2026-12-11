@@ -1,13 +1,25 @@
 ---
 // A short enquiry form in a modal, opened from the booking card on a trip page.
 // Without JavaScript the buttons are plain links to the full contact form.
-import { contactPanel } from "@/data/about";
-import { travellerOptions } from "@/data/contact";
-import { fieldClass as field, labelClass as label, optionalClass as optional } from "@/lib/formClasses";
-import HiddenFields from "@/components/forms/HiddenFields.astro";
-import SubmitRow from "@/components/forms/SubmitRow.astro";
-import SuccessPanel from "@/components/forms/SuccessPanel.astro";
-import type { ItineraryPage } from "@/lib/types";
+
+
+import { fieldClass as field, labelClass as label, optionalClass as optional } from "../../lib/formClasses";
+import HiddenFields from "../forms/HiddenFields.astro";
+import SubmitRow from "../forms/SubmitRow.astro";
+import SuccessPanel from "../forms/SuccessPanel.astro";
+import type { ItineraryPage } from "../../lib/types";
+import { getLang, localePath } from "../../i18n/config";
+import { useTr } from "../../i18n/t";
+import { getAbout } from "../../i18n/copy";
+import { getContact } from "../../i18n/copy";
+import { formMessages } from "../../lib/formMessages";
+
+const lang = getLang(Astro);
+const lp = (path: string) => localePath(path, lang);
+const tr = useTr(Astro);
+const { contactPanel } = getAbout(lang);
+const { travellerOptions } = getContact(lang);
+
 
 interface Props {
   trip: ItineraryPage;
@@ -19,74 +31,96 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
 <dialog
   id="trip-enquiry"
   aria-labelledby="trip-enquiry-title"
-  class="m-0 mt-auto max-h-[92svh] w-full max-w-none overflow-y-auto rounded-t-lg bg-dust p-0 text-ink backdrop:bg-ink/60 sm:m-auto sm:max-w-lg sm:rounded-lg"
+  class="m-0 mt-auto max-h-[92svh] w-full max-w-none overflow-y-auto rounded-t-lg bg-dust p-0 text-ink shadow-[0_30px_80px_-30px_rgb(58_40_28/0.7)] backdrop:bg-bark/60 backdrop:backdrop-blur-sm sm:m-auto sm:max-w-lg sm:rounded-lg"
 >
+  <!-- Ochre bar across the top -->
+  <div aria-hidden="true" class="h-1.5 bg-ochre"></div>
+
   <div data-enquiry-root class="p-6 sm:p-8">
     <div class="flex items-start justify-between gap-4">
-      <div>
-        <p class="text-sm text-moss">Enquire about</p>
-        <h2 id="trip-enquiry-title" class="mt-1 font-display text-2xl font-medium leading-tight tracking-tight">{trip.title}</h2>
-        <p class="mt-1 text-sm text-moss">{trip.days} days. We reply within one working day.</p>
+      <div class="flex items-start gap-4">
+        <span aria-hidden="true" class="mt-1 flex size-11 shrink-0 items-center justify-center rounded-full bg-terracotta text-dust">
+          <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" />
+          </svg>
+        </span>
+        <div>
+          <p class="text-sm font-medium text-terracotta">{tr("Enquire about")}</p>
+          <h2 id="trip-enquiry-title" class="mt-1 font-display text-2xl font-medium leading-tight tracking-tight text-balance">{trip.title}</h2>
+          <p class="mt-1 text-sm text-moss">{tr("{n} days. We reply within one working day.", { n: trip.days })}</p>
+        </div>
       </div>
       <button
         type="button"
         data-close
-        aria-label="Close"
-        class="flex size-10 shrink-0 items-center justify-center rounded-full border border-ink/30 transition-colors hover:border-ink hover:bg-ink hover:text-dust"
+        aria-label={tr("Close")}
+        class="group flex size-10 shrink-0 items-center justify-center rounded-full bg-terracotta/10 text-terracotta outline-none transition-colors duration-300 hover:bg-terracotta hover:text-dust focus-visible:ring-2 focus-visible:ring-terracotta/60"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2 transition-transform duration-300 group-hover:rotate-90 motion-reduce:transition-none" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg>
       </button>
     </div>
 
-    <form method="post" action={endpoint} data-enquiry-form data-fallback-email={contactPanel.email} class="mt-6 space-y-5">
+    <form method="post" action={endpoint} data-enquiry-form data-fallback-email={contactPanel.email} {...formMessages(tr)} class="mt-6 space-y-5">
       <HiddenFields subject={`Enquiry: ${trip.title}`} trip={trip.slug} />
 
       <div class="grid gap-5 sm:grid-cols-2">
         <div>
-          <label for="te-name" class={label}>Your name</label>
+          <label for="te-name" class={label}>{tr("Your name")}</label>
           <input id="te-name" name="name" type="text" required autocomplete="name" autofocus class={field} />
         </div>
         <div>
-          <label for="te-email" class={label}>Email</label>
+          <label for="te-email" class={label}>{tr("Email")}</label>
           <input id="te-email" name="email" type="email" required autocomplete="email" class={field} />
         </div>
       </div>
 
       <div class="grid gap-5 sm:grid-cols-2">
         <div>
-          <label for="te-dates" class={label}>When? <span class={optional}>(optional)</span></label>
+          <label for="te-dates" class={label}>{tr("When?")} <span class={optional}>{tr("(optional)")}</span></label>
           <input id="te-dates" name="dates" type="text" placeholder="e.g. June 2027" class={field} />
         </div>
         <div>
-          <label for="te-travellers" class={label}>Travellers <span class={optional}>(optional)</span></label>
+          <label for="te-travellers" class={label}>{tr("Travellers")} <span class={optional}>{tr("(optional)")}</span></label>
           <select id="te-travellers" name="travellers" class={field}>
-            <option value="">Not sure yet</option>
+            <option value="">{tr("Not sure yet")}</option>
             {travellerOptions.map((o) => <option value={o}>{o}</option>)}
           </select>
         </div>
       </div>
 
       <div>
-        <label for="te-message" class={label}>Anything we should know? <span class={optional}>(optional)</span></label>
+        <label for="te-message" class={label}>{tr("Anything we should know?")} <span class={optional}>{tr("(optional)")}</span></label>
         <textarea id="te-message" name="message" rows="3" class={field}></textarea>
       </div>
 
-      <SubmitRow label="Send enquiry" note="" />
+      <SubmitRow label={tr("Send enquiry")} note="" />
     </form>
 
     <SuccessPanel closable />
 
-    <p class="mt-6 border-t border-ink/15 pt-5 text-sm text-moss">
-      Want to change this trip?
-      <a href={`/build-a-trip?from=${trip.slug}`} class="font-medium text-ink underline underline-offset-4">Build your own version</a>.
-      Prefer the full form?
-      <a href={`/contact-us?trip=${trip.slug}`} class="font-medium text-ink underline underline-offset-4">Contact us</a>.
+    <p class="mt-6 rounded-lg bg-sand/60 p-4 text-sm leading-relaxed text-moss">
+      {tr("Want to change this trip?")}
+      <a href={lp(`/build-a-trip?from=${trip.slug}`)} class="font-medium text-terracotta underline decoration-ochre decoration-2 underline-offset-4 transition-colors hover:text-bark">{tr("Build your own version")}</a>
+      {" "}
+      {tr("Prefer the full form?")}
+      <a href={lp(`/contact-us?trip=${trip.slug}`)} class="font-medium text-terracotta underline decoration-ochre decoration-2 underline-offset-4 transition-colors hover:text-bark">{tr("Contact us")}</a>
     </p>
   </div>
 </dialog>
 
+<style>
+  /* Sheet rises in on phones, fades up on larger screens */
+  dialog[open] { animation: enquiry-in 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  dialog[open]::backdrop { animation: enquiry-fade 0.3s ease-out; }
+  @keyframes enquiry-in { from { opacity: 0; transform: translateY(28px) scale(0.98); } to { opacity: 1; transform: none; } }
+  @keyframes enquiry-fade { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    dialog[open], dialog[open]::backdrop { animation: none; }
+  }
+</style>
+
 <script>
-  import { initEnquiryForms, resetEnquiryForm } from "@/scripts/enquiry-form";
+  import { initEnquiryForms, resetEnquiryForm } from "../../scripts/enquiry-form";
 
   initEnquiryForms();
 

@@ -1,6 +1,6 @@
 ---
 import BlockShell from "./BlockShell.astro";
-import type { HighlightsBlock } from "@/lib/types";
+import type { HighlightsBlock } from "../../../lib/types";
 
 interface Props {
   block: HighlightsBlock;
@@ -9,14 +9,16 @@ const { block } = Astro.props;
 ---
 
 <BlockShell heading={block.heading} background={block.background}>
-  <ul class="grid gap-x-12 md:grid-cols-2">
+  <ul class="grid gap-3 md:grid-cols-2">
     {
       block.items.map((item) => (
-        <li class="flex gap-3 border-b border-ink/15 py-4 text-lg">
-          <svg viewBox="0 0 24 24" aria-hidden="true" class="mt-1.5 size-4 shrink-0 fill-none stroke-tanzanite stroke-[2.5]" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m5 12 5 5L20 7" />
-          </svg>
-          {item}
+        <li data-reveal>
+          <div class="flex h-full items-start gap-3.5 rounded-lg bg-sand/60 px-4 py-3.5 text-lg transition-colors duration-300 hover:bg-sand">
+            <span aria-hidden="true" class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-terracotta/10 text-terracotta">
+              <svg viewBox="0 0 24 24" class="size-3.5 fill-none stroke-current stroke-[2.5]" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7" /></svg>
+            </span>
+            <span class="text-pretty">{item}</span>
+          </div>
         </li>
       ))
     }

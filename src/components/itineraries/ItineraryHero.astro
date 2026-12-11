@@ -1,8 +1,11 @@
 ---
-// Same two looks as destinations: "standard" (photo below the title) or "immersive"
-import Placeholder from "@/components/Placeholder.astro";
-import Breadcrumbs from "@/components/Breadcrumbs.astro";
-import type { ItineraryPage } from "@/lib/types";
+// Same two looks as destinations: "standard" (photo below the title) or "immersive".
+// The markup lives in PageHero so both stay in sync.
+import PageHero from "../PageHero.astro";
+import type { ItineraryPage } from "../../lib/types";
+import { useTr } from "../../i18n/t";
+
+const tr = useTr(Astro);
 
 interface Props {
   trip: ItineraryPage;
@@ -12,45 +15,17 @@ interface Props {
 const { trip, categoryId, categoryLabel } = Astro.props;
 const immersive = trip.heroStyle === "immersive";
 const crumbs = [
-  { label: "Itineraries", href: "/itineraries" },
+  { label: tr("Itineraries"), href: "/itineraries" },
   { label: categoryLabel, href: `/itineraries#${categoryId}` },
   { label: trip.title },
 ];
 ---
 
-{
-  immersive ? (
-    <section data-dark class="relative isolate overflow-hidden bg-ink text-white">
-      <div class="absolute inset-0 -z-20">
-        {trip.heroImage ? (
-          <img src={trip.heroImage.src} alt={trip.heroImage.alt} class="h-full w-full object-cover" />
-        ) : (
-          <div class="h-full w-full bg-linear-to-b from-[#24392f] via-[#16221d] to-[#0e1713]" />
-        )}
-      </div>
-      <div aria-hidden="true" class="absolute inset-0 -z-10 bg-linear-to-t from-ink/85 via-ink/40 to-ink/30" />
-      <div class="wrap flex min-h-[70svh] flex-col justify-end pb-14 pt-32">
-        <Breadcrumbs items={crumbs} tone="light" />
-        <p class="mt-8 text-sm font-medium text-ochre">{categoryLabel}</p>
-        <h1 class="mt-3 max-w-4xl font-display text-5xl font-medium leading-[1.02] tracking-tight text-balance md:text-7xl">
-          {trip.title}
-        </h1>
-        {trip.blurb && <p class="mt-6 max-w-xl text-lg leading-relaxed text-white/85 text-pretty">{trip.blurb}</p>}
-      </div>
-    </section>
-  ) : (
-    <section class="pb-10 pt-8 md:pb-14">
-      <div class="wrap">
-        <Breadcrumbs items={crumbs} />
-        <p class="mt-10 text-sm font-medium text-tanzanite">{categoryLabel}</p>
-        <h1 class="mt-3 max-w-4xl font-display text-5xl font-medium leading-[1.02] tracking-tight text-balance md:text-7xl">
-          {trip.title}
-        </h1>
-        {trip.blurb && <p class="mt-6 max-w-xl text-lg leading-relaxed text-moss text-pretty">{trip.blurb}</p>}
-        <div class="mt-12 aspect-[4/3] overflow-hidden rounded-sm sm:aspect-[16/9] md:aspect-auto md:h-[30rem]">
-          <Placeholder src={trip.heroImage?.src} alt={trip.heroImage?.alt} tone={1} />
-        </div>
-      </div>
-    </section>
-  )
-}
+<PageHero
+  crumbs={crumbs}
+  label={categoryLabel}
+  title={trip.title}
+  blurb={trip.blurb}
+  image={trip.heroImage}
+  immersive={immersive}
+/>

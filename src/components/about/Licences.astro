@@ -1,5 +1,9 @@
 ---
 import { Image } from "astro:assets";
+import { useTr } from "../../i18n/t";
+
+const tr = useTr(Astro);
+
 
 // Replace with your real licences and memberships.
 // Add a `logo` (imported image) to each one when you have it.
@@ -25,10 +29,10 @@ const tones = [
       <div>
         <p data-fade class="flex items-center gap-3 text-sm font-medium text-terracotta">
           <span aria-hidden="true" class="h-px w-8 bg-terracotta"></span>
-          Licences and memberships
+          {tr("Licences and memberships")}
         </p>
         <p data-fade class="mt-3 max-w-md text-lg leading-relaxed text-moss text-pretty">
-          Licensed, insured and accountable, so you can book with confidence.
+          {tr("Licensed, insured and accountable, so you can book with confidence.")}
         </p>
       </div>
     </div>
@@ -52,7 +56,7 @@ const tones = [
                 {m.logo ? (
                   <Image
                     src={m.logo}
-                    alt={m.name}
+                    alt={tr(m.name)}
                     width={240}
                     height={96}
                     loading="lazy"
@@ -73,7 +77,7 @@ const tones = [
                       </svg>
                     </span>
                     <span class="text-sm font-medium leading-tight text-moss transition-colors group-hover:text-ink">
-                      {m.name}
+                      {tr(m.name)}
                     </span>
                   </div>
                 )}

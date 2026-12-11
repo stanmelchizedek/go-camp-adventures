@@ -1,6 +1,14 @@
 ---
 import Button from "./Button.astro";
-import { footerColumns } from "@/data/content";
+import { getLang, localePath } from "../i18n/config";
+import { useTr } from "../i18n/t";
+import { getContent } from "../i18n/copy";
+
+const lang = getLang(Astro);
+const tr = useTr(Astro);
+const { footerColumns } = getContent(lang);
+
+
 
 const year = new Date().getFullYear();
 const social =
@@ -33,12 +41,12 @@ const social =
       <div>
         <p class="flex items-center gap-3 text-sm font-medium text-ochre">
           <span aria-hidden="true" class="h-px w-8 bg-ochre"></span>
-          Stay in touch
+          {tr("Stay in touch")}
         </p>
         <h2 class="mt-4 font-display text-4xl font-medium tracking-tight text-balance md:text-6xl">
-          Where to
+          {tr("Where to")}
           <span class="relative inline-block whitespace-nowrap text-ochre">
-            next?
+            {tr("next?")}
             <svg
               aria-hidden="true"
               viewBox="0 0 220 14"
@@ -59,23 +67,23 @@ const social =
           </span>
         </h2>
         <p class="mt-5 max-w-md text-dust/75">
-          One short email a month with new departures, quiet season ideas and the odd last minute place. No spam, unsubscribe any time.
+          {tr("One short email a month with new departures, quiet season ideas and the odd last minute place. No spam, unsubscribe any time.")}
         </p>
       </div>
 
       <!-- Point action at your email provider's form endpoint -->
       <form action="#" method="post" class="flex flex-col gap-3 sm:flex-row">
-        <label for="newsletter-email" class="sr-only">Email address</label>
+        <label for="newsletter-email" class="sr-only">{tr("Email address")}</label>
         <input
           id="newsletter-email"
           name="email"
           type="email"
           required
           autocomplete="email"
-          placeholder="Type your email"
+          placeholder={tr("Type your email")}
           class="min-w-0 flex-1 rounded-full border border-dust/25 bg-dust/10 px-5 py-3 text-dust outline-none transition-colors placeholder:text-dust/60 focus:border-ochre focus:bg-dust/15"
         />
-        <Button type="submit" variant="accent" class="px-6 py-3">Subscribe</Button>
+        <Button type="submit" variant="accent" class="px-6 py-3">{tr("Subscribe")}</Button>
       </form>
     </div>
 
@@ -93,14 +101,14 @@ const social =
           Go Camp Adventures
         </p>
         <p class="mt-4 max-w-xs text-dust/75">
-          Small group tours and tailor made trips, planned by people who have been there.
+          {tr("Small group tours and tailor made trips, planned by people who have been there.")}
         </p>
         <p class="mt-4 inline-flex items-center gap-2 text-sm text-dust/75">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="size-4 shrink-0 fill-none stroke-ochre stroke-2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11Z" />
             <circle cx="12" cy="10" r="2.5" />
           </svg>
-          Arusha, Tanzania
+          {tr("Arusha, Tanzania")}
         </p>
       </div>
       {
@@ -133,7 +141,7 @@ const social =
     </p>
 
     <div data-fade class="mt-8 flex flex-col gap-6 border-t border-dust/15 pt-8 sm:flex-row sm:items-center sm:justify-between">
-      <p class="text-sm text-dust/70">© {year} Go Camp Adventures. All rights reserved.</p>
+      <p class="text-sm text-dust/70">{tr("© {year} Go Camp Adventures. All rights reserved.", { year })}</p>
 
       <div class="flex items-center gap-4">
         <ul class="flex gap-3">
@@ -163,7 +171,7 @@ const social =
         <button
           type="button"
           data-top
-          aria-label="Back to top"
+          aria-label={tr("Back to top")}
           class="flex size-10 items-center justify-center rounded-full bg-terracotta text-dust transition-all duration-300 hover:-translate-y-0.5 hover:bg-ochre hover:text-ink motion-reduce:transition-none"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round">

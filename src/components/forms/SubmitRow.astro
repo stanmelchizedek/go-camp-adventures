@@ -1,6 +1,15 @@
 ---
-import Button from "@/components/Button.astro";;
-import { contactPanel } from "@/data/about";
+import Button from "../Button.astro";
+import { getLang, localePath } from "../../i18n/config";
+import { useTr } from "../../i18n/t";
+import { getAbout } from "../../i18n/copy";
+
+const lang = getLang(Astro);
+const lp = (path: string) => localePath(path, lang);
+const tr = useTr(Astro);
+const { contactPanel } = getAbout(lang);
+
+
 
 interface Props {
   label?: string;
@@ -11,16 +20,16 @@ const { label = "Send enquiry", note = "We reply within one working day." } = As
 
 <div>
   <p data-error role="alert" hidden class="mb-4 rounded-sm border border-ink bg-sand px-4 py-3 text-sm">
-    Sorry, that didn't send. Please try again, or email us at
+    {tr("Sorry, that didn't send. Please try again, or email us at")}
     <a href={`mailto:${contactPanel.email}`} class="underline underline-offset-4">{contactPanel.email}</a>.
   </p>
   <p data-note role="status" hidden class="mb-4 rounded-sm border border-ink bg-sand px-4 py-3 text-sm"></p>
   <slot />
   <div class="flex flex-wrap items-center gap-4">
-    <Button type="submit" variant="solid" class="px-7 py-3">{label}</Button>
+    <Button type="submit" variant="solid" class="px-7 py-3">{tr(label)}</Button>
     <p class="text-sm text-moss">
-      {note}
-      <a href="/privacy-policy" class="underline underline-offset-4">How we handle your details</a>
+      {note && tr(note)}
+      <a href={lp("/privacy-policy")} class="underline underline-offset-4">{tr("How we handle your details")}</a>
     </p>
   </div>
 </div>

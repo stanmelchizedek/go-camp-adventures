@@ -1,9 +1,12 @@
 ---
 // One accommodation style (e.g. Standard Lodges): photo + what to expect, then the places we use
-import Placeholder from "@/components/Placeholder.astro";
+import Placeholder from "../Placeholder.astro";
 import StayCard from "./StayCard.astro";
-import type { StayStyle } from "@/data/accommodation-page";
-import type { AccommodationPage } from "@/lib/types";
+import type { StayStyle } from "../../data/accommodation-page";
+import type { AccommodationPage } from "../../lib/types";
+import { useTr } from "../../i18n/t";
+
+const tr = useTr(Astro);
 
 interface Props {
   style: StayStyle;
@@ -15,23 +18,77 @@ interface Props {
 const { style, places, reverse = false, tinted = false, tone = 0 } = Astro.props;
 ---
 
-<section id={style.tier} class:list={["py-16 md:py-24", tinted && "bg-sand/50"]}>
-  <div class="wrap">
-    <div class="grid items-center gap-10 md:grid-cols-2 md:gap-16">
-      <div class:list={["aspect-[4/3] overflow-hidden rounded-sm", reverse && "md:order-last"]}>
-        <Placeholder src={style.image?.src} alt={style.image?.alt} tone={tone} />
+<section
+  id={style.tier}
+  data-style-section
+  class:list={["relative overflow-hidden py-16 md:py-24", tinted && "bg-sand/50"]}
+>
+  <div
+    aria-hidden="true"
+    class:list={[
+      "pointer-events-none absolute size-136 rounded-full bg-ochre/20 blur-3xl",
+      reverse ? "-bottom-48 -left-40" : "-right-40 -top-40",
+    ]}
+  ></div>
+
+  <div class="wrap relative">
+    <div class="grid items-center gap-14 md:grid-cols-2 md:gap-16 lg:gap-24">
+      <!-- Arched photo with a sun disc behind it -->
+      <div
+        data-frame
+        class:list={["relative isolate aspect-4/5 md:aspect-auto md:min-h-136", reverse && "md:order-last"]}
+      >
+        <div
+          data-sun
+          aria-hidden="true"
+          class:list={[
+            "absolute -top-5 -z-10 size-36 rounded-full bg-ochre md:-top-8 md:size-48",
+            reverse ? "-left-4 md:-left-8" : "-right-4 md:-right-8",
+          ]}
+        ></div>
+
+        <div data-clip class="absolute inset-0 overflow-hidden rounded-b-sm rounded-t-[999px] bg-clay">
+          <div class="size-full">
+            <Placeholder src={style.image?.src} alt={style.image?.alt} tone={tone} />
+          </div>
+          <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-linear-to-t from-bark/55 via-transparent to-ochre/10"></div>
+        </div>
+
+        <!-- Tilted stamp with the section number -->
+        <p
+          data-stamp
+          aria-hidden="true"
+          class:list={[
+            "absolute -bottom-4 flex -rotate-6 items-center gap-2 rounded-full bg-terracotta px-5 py-2.5 font-display text-lg tabular-nums text-dust shadow-[0_10px_24px_-10px_rgb(58_40_28/0.55)]",
+            reverse ? "right-4 md:right-8" : "left-4 md:left-8",
+          ]}
+        >
+          <svg viewBox="0 0 24 24" class="size-4 shrink-0 fill-none stroke-current stroke-[1.75]" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18M5 21V10l7-6 7 6v11M10 21v-6h4v6" />
+          </svg>
+          {String(tone + 1).padStart(2, "0")}
+        </p>
       </div>
-      <div>
-        <p class="text-sm font-medium text-tanzanite">{style.label}</p>
-        <h2 class="mt-3 font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">{style.title}</h2>
-        <ul class="mt-6 divide-y divide-ink/15 border-y border-ink/15">
+
+      <div data-text>
+        <p data-fade class="flex items-center gap-3 text-sm font-medium text-terracotta">
+          <span aria-hidden="true" class="h-px w-8 bg-terracotta"></span>
+          {style.label}
+        </p>
+        <h2 data-fade class="mt-4 font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
+          {style.title}
+        </h2>
+
+        <ul class="mt-8 space-y-2">
           {
             style.features.map((f) => (
-              <li class="flex gap-3 py-3.5 text-lg">
-                <svg viewBox="0 0 24 24" aria-hidden="true" class="mt-1.5 size-4 shrink-0 fill-none stroke-tanzanite stroke-[2.5]" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m5 12 5 5L20 7" />
-                </svg>
-                {f}
+              <li data-fade class="flex items-start gap-3.5 rounded-lg bg-sand/60 px-4 py-3.5 text-lg transition-colors duration-300 hover:bg-sand">
+                <span aria-hidden="true" class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-terracotta/10 text-terracotta">
+                  <svg viewBox="0 0 24 24" class="size-3.5 fill-none stroke-current stroke-[2.5]" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m5 12 5 5L20 7" />
+                  </svg>
+                </span>
+                <span class="text-pretty">{f}</span>
               </li>
             ))
           }
@@ -41,11 +98,18 @@ const { style, places, reverse = false, tinted = false, tone = 0 } = Astro.props
 
     {
       places.length > 0 && (
-        <div class="mt-14">
-          <h3 class="font-display text-2xl font-medium">Places we use</h3>
-          <ul class="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-20 md:mt-24">
+          <div data-head class="flex items-center gap-4">
+            <h3 class="font-display text-2xl font-medium md:text-3xl">{tr("Places we use")}</h3>
+            <span aria-hidden="true" class="h-px flex-1 bg-bark/15"></span>
+            <span class="rounded-full bg-ochre px-3 py-1 text-xs font-medium tabular-nums text-ink">
+              {String(places.length).padStart(2, "0")}
+            </span>
+          </div>
+
+          <ul data-list class="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {places.map((p, i) => (
-              <li>
+              <li data-card>
                 <StayCard stay={p} tone={i + tone} />
               </li>
             ))}
@@ -55,3 +119,75 @@ const { style, places, reverse = false, tinted = false, tone = 0 } = Astro.props
     }
   </div>
 </section>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const cssEase = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-style-section]").forEach((root) => {
+      const frame = root.querySelector<HTMLElement>("[data-frame]");
+      const clip = root.querySelector<HTMLElement>("[data-clip]");
+      const sun = root.querySelector<HTMLElement>("[data-sun]");
+      const stamp = root.querySelector<HTMLElement>("[data-stamp]");
+      const text = root.querySelector<HTMLElement>("[data-text]");
+      const fades = Array.from(root.querySelectorAll<HTMLElement>("[data-text] [data-fade]"));
+      const head = root.querySelector<HTMLElement>("[data-head]");
+      const list = root.querySelector<HTMLElement>("[data-list]");
+      const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-card]"));
+
+      // Arch rises in, sun and stamp follow (CSS transitions)
+      if (frame && clip) {
+        clip.style.opacity = "0";
+        clip.style.transform = "translateY(48px)";
+        if (sun) { sun.style.opacity = "0"; sun.style.transform = "scale(0.5)"; }
+        if (stamp) { stamp.style.opacity = "0"; stamp.style.transform = "rotate(-6deg) translateY(16px)"; }
+
+        inView(
+          frame,
+          () => {
+            clip.style.transition = `opacity 0.9s ${cssEase}, transform 1.1s ${cssEase}`;
+            if (sun) sun.style.transition = `opacity 0.8s ${cssEase} 0.3s, transform 1s ${cssEase} 0.3s`;
+            if (stamp) stamp.style.transition = `opacity 0.6s ${cssEase} 0.9s, transform 0.8s ${cssEase} 0.9s`;
+            requestAnimationFrame(() => {
+              clip.style.opacity = "1";
+              clip.style.transform = "translateY(0)";
+              if (sun) { sun.style.opacity = "1"; sun.style.transform = "scale(1)"; }
+              if (stamp) { stamp.style.opacity = "1"; stamp.style.transform = "rotate(-6deg) translateY(0)"; }
+            });
+          },
+          { amount: 0.2 }
+        );
+      }
+
+      // Text and features: staggered fade-up
+      if (text && fades.length) {
+        fades.forEach((el) => (el.style.opacity = "0"));
+        inView(
+          text,
+          () => {
+            animate(fades, { opacity: [0, 1], y: [24, 0] }, { duration: 0.7, delay: stagger(0.08), ease });
+          },
+          { amount: 0.2 }
+        );
+      }
+
+      // "Places we use": heading, then cards
+      if (head) {
+        head.style.opacity = "0";
+        inView(head, () => { animate(head, { opacity: [0, 1], y: [16, 0] }, { duration: 0.6, ease }); }, { amount: 0.6 });
+      }
+      if (list && cards.length) {
+        cards.forEach((c) => (c.style.opacity = "0"));
+        inView(
+          list,
+          () => { animate(cards, { opacity: [0, 1], y: [28, 0] }, { duration: 0.7, delay: stagger(0.08), ease }); },
+          { amount: 0.1 }
+        );
+      }
+    });
+  }
+</script>

@@ -1,0 +1,190 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import Header from "../../../components/Header.astro";
+import Footer from "../../../components/Footer.astro";
+import Placeholder from "../../../components/Placeholder.astro";
+import ContactPanel from "../../../components/about/ContactPanel.astro";
+
+import ItineraryHero from "../../../components/itineraries/ItineraryHero.astro";
+import TripFacts from "../../../components/itineraries/TripFacts.astro";
+import TripCard from "../../../components/itineraries/TripCard.astro";
+import BookingCard from "../../../components/itineraries/BookingCard.astro";
+import TripEnquiryModal from "../../../components/itineraries/TripEnquiryModal.astro";
+import BlockRenderer from "../../../components/destinations/blocks/BlockRenderer.astro";
+
+
+import { getDestinations } from "../../../lib/destinations";
+import { defaultItineraryBlocks, getItineraries } from "../../../lib/itineraries";
+import { defaultLang, getLang, localePath, locales } from "../../../i18n/config";
+import { useTr } from "../../../i18n/t";
+import { getDestinationsCopy } from "../../../i18n/copy";
+import { getItinerariesCopy } from "../../../i18n/copy";
+
+const lang = getLang(Astro);
+const lp = (path: string) => localePath(path, lang);
+const tr = useTr(Astro);
+const { getCategory } = getDestinationsCopy(lang);
+const { getItineraryCategory } = getItinerariesCopy(lang);
+
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const code of locales) {
+    for (const t of await getItineraries(code)) {
+      paths.push({ params: { locale: code === defaultLang ? undefined : code, slug: t.slug }, props: { t } });
+    }
+  }
+  return paths;
+}
+
+const { t } = Astro.props;
+const category = getItineraryCategory(t.category);
+const blocks = t.blocks?.length ? t.blocks : defaultItineraryBlocks(t, tr);
+const immersive = t.heroStyle === "immersive";
+const hasPricing = blocks.some((b) => b.type === "pricing");
+
+// Quick facts under the hero
+const facts: { label: string; value: string }[] = [{ label: tr("Duration"), value: tr("{n} days", { n: t.days }) }];
+if (t.groupSize) facts.push({ label: tr("Group size"), value: t.groupSize });
+if (t.activityLevel) facts.push({ label: tr("Activity level"), value: tr(t.activityLevel) });
+if (t.season) facts.push({ label: tr("Best season"), value: t.season });
+facts.push(...(t.facts ?? []));
+
+// Places on this trip link to the Destinations pages
+const allDestinations = await getDestinations(lang);
+const places = t.destinations.map((s) => allDestinations.find((d) => d.slug === s)).filter((d) => d !== undefined);
+
+// Other trips: same type first
+const all = await getItineraries(lang);
+const others = all.filter((x) => x.slug !== t.slug);
+const similar = [...others.filter((x) => x.category === t.category), ...others.filter((x) => x.category !== t.category)].slice(0, 4);
+---
+
+<Layout
+  title={t.seo?.title ?? `${t.title} | ${tr("Itineraries")} | Go Camp Adventures`}
+  description={t.seo?.description ?? t.blurb}
+>
+  <Header overlay={immersive} />
+  <main id="main">
+    <ItineraryHero trip={t} categoryId={category.id} categoryLabel={category.label} />
+    <TripFacts items={facts} />
+
+    <section class="pt-6 md:pt-10">
+      <div class="wrap grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
+        <!-- Blocks are made for full-width pages; here they sit in the left column,
+             so remove their own page gutters, tints, glows and extra spacing. -->
+        <div class="[&_.blur-3xl]:hidden [&_.wrap]:max-w-none [&_.wrap]:px-0 [&_section]:bg-transparent [&_section]:py-8 md:[&_section]:py-10">
+          <BlockRenderer blocks={blocks} current={{ related: t.destinations, accommodations: t.accommodations ?? [] }} />
+        </div>
+        <BookingCard trip={t} hasPricing={hasPricing} />
+      </div>
+    </section>
+
+    {
+      places.length > 0 && (
+        <section class="relative overflow-hidden py-16 md:py-24" data-related>
+          <div aria-hidden="true" class="pointer-events-none absolute -left-40 -top-40 size-136 rounded-full bg-ochre/20 blur-3xl"></div>
+          <div class="wrap relative">
+            <div data-head class="flex items-center gap-4">
+              <h2 class="font-display text-3xl font-medium tracking-tight text-balance md:text-4xl">{tr("Where you'll go")}</h2>
+              <span aria-hidden="true" class="h-px flex-1 bg-bark/15"></span>
+              <span class="rounded-full bg-ochre px-3 py-1 text-xs font-medium tabular-nums text-ink">
+                {String(places.length).padStart(2, "0")}
+              </span>
+            </div>
+            <ul data-list class="mt-10 grid gap-10 md:grid-cols-3 md:gap-6">
+              {places.map((p, i) => (
+                <li data-card>
+                  <a
+                    href={lp(`/destinations/${p.slug}`)}
+                    class="group block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-terracotta/60 focus-visible:ring-offset-4"
+                  >
+                    <div class="relative aspect-4/3 overflow-hidden rounded-lg bg-clay">
+                      <div class="size-full transition-transform duration-700 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none">
+                        <Placeholder src={p.heroImage?.src} alt={p.heroImage?.alt} tone={i} />
+                      </div>
+                      <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-linear-to-t from-bark/50 via-transparent to-ochre/10"></div>
+                      <span class="absolute left-4 top-4 rounded-full bg-ochre px-3 py-1 text-xs font-medium text-ink">
+                        {getCategory(p.category).label}
+                      </span>
+                      <span aria-hidden="true" class="absolute bottom-4 right-4 flex size-10 translate-y-2 items-center justify-center rounded-full bg-dust text-ink opacity-0 transition-all duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none">
+                        <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
+                      </span>
+                    </div>
+                    <h3 class="mt-4 font-display text-2xl font-medium leading-snug text-balance">
+                      <span class="bg-linear-to-r from-terracotta to-terracotta bg-size-[0%_1px] bg-bottom-left bg-no-repeat transition-[background-size] duration-500 ease-out group-hover:bg-size-[100%_1px] group-focus-visible:bg-size-[100%_1px] motion-reduce:transition-none">
+                        {p.name}
+                      </span>
+                    </h3>
+                    <p class="mt-1 text-moss text-pretty">{p.blurb}</p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      similar.length > 0 && (
+        <section class="relative overflow-hidden bg-sand/50 py-16 md:py-24" data-related>
+          <div aria-hidden="true" class="pointer-events-none absolute -bottom-48 -right-40 size-136 rounded-full bg-ochre/20 blur-3xl"></div>
+          <div class="wrap relative">
+            <div data-head class="flex items-center gap-4">
+              <h2 class="font-display text-3xl font-medium tracking-tight text-balance md:text-4xl">{tr("More trips")}</h2>
+              <span aria-hidden="true" class="h-px flex-1 bg-bark/15"></span>
+              <span class="rounded-full bg-ochre px-3 py-1 text-xs font-medium tabular-nums text-ink">
+                {String(similar.length).padStart(2, "0")}
+              </span>
+            </div>
+            <ul data-list class="mt-10 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+              {similar.map((s, i) => (
+                <li data-card>
+                  <TripCard trip={s} tone={i} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    <div class="pt-16 md:pt-24">
+      <ContactPanel />
+    </div>
+  </main>
+  <!-- Space for the phone enquiry bar -->
+  <div class="pb-16 lg:pb-0">
+    <Footer />
+  </div>
+  <TripEnquiryModal trip={t} />
+</Layout>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-related]").forEach((root) => {
+      const head = root.querySelector<HTMLElement>("[data-head]");
+      const list = root.querySelector<HTMLElement>("[data-list]");
+      const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-card]"));
+
+      if (head) {
+        head.style.opacity = "0";
+        inView(head, () => { animate(head, { opacity: [0, 1], y: [16, 0] }, { duration: 0.6, ease }); }, { amount: 0.6 });
+      }
+      if (list && cards.length) {
+        cards.forEach((c) => (c.style.opacity = "0"));
+        inView(
+          list,
+          () => { animate(cards, { opacity: [0, 1], y: [28, 0] }, { duration: 0.7, delay: stagger(0.08), ease }); },
+          { amount: 0.1 }
+        );
+      }
+    });
+  }
+</script>

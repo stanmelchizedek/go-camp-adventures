@@ -1,5 +1,11 @@
 ---
-import { steps } from "@/data/about";
+import { getLang, localePath } from "../../i18n/config";
+import { getAbout } from "../../i18n/copy";
+
+const lang = getLang(Astro);
+const { steps } = getAbout(lang);
+
+
 
 const total = steps.items.length;
 ---

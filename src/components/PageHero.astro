@@ -4,7 +4,7 @@
 // (use with <Header overlay />).
 import Placeholder from "./Placeholder.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
-import type { Img } from "@/lib/types";
+import type { Img } from "../lib/types";
 
 interface Props {
   crumbs: { label: string; href?: string }[];
@@ -15,37 +15,163 @@ interface Props {
   immersive?: boolean;
 }
 const { crumbs, label, title, blurb, image, immersive = false } = Astro.props;
+
+const words = title.trim().split(/\s+/);
+const lastIndex = words.length - 1;
 ---
 
 {
   immersive ? (
-    <section data-dark class="relative isolate overflow-hidden bg-ink text-white">
-      <div class="absolute inset-0 -z-20">
-        {image ? (
-          <img src={image.src} alt={image.alt} class="h-full w-full object-cover" />
-        ) : (
-          <div class="h-full w-full bg-linear-to-b from-[#24392f] via-[#16221d] to-[#0e1713]" />
-        )}
+    <section data-dark data-page-hero="immersive" class="grain relative isolate overflow-hidden bg-bark text-dust">
+      <!-- Photo, slightly oversized so the scroll drift never shows edges -->
+      <div class="absolute inset-x-0 -inset-y-[8%] -z-20">
+        <div data-bg class="size-full will-change-transform">
+          {image ? (
+            <img src={image.src} alt={image.alt} loading="eager" class="size-full object-cover" />
+          ) : (
+            <div class="size-full bg-linear-to-b from-terracotta/60 via-bark to-ink" />
+          )}
+        </div>
       </div>
-      <div aria-hidden="true" class="absolute inset-0 -z-10 bg-linear-to-t from-ink/85 via-ink/40 to-ink/30" />
+
+      <!-- Warm overlays -->
+      <div aria-hidden="true" class="absolute inset-0 -z-10 bg-bark/30" />
+      <div aria-hidden="true" class="absolute inset-0 -z-10 bg-linear-to-t from-bark/90 via-bark/35 to-bark/40" />
+      <div aria-hidden="true" class="absolute inset-0 -z-10 bg-linear-to-tr from-terracotta/20 via-transparent to-ochre/15" />
+      <div aria-hidden="true" class="pointer-events-none absolute -bottom-72 left-1/2 -z-10 size-200 -translate-x-1/2 rounded-full bg-ochre/25 blur-3xl" />
+
       <div class="wrap flex min-h-[70svh] flex-col justify-end pb-14 pt-32">
-        <Breadcrumbs items={crumbs} tone="light" />
-        <p class="mt-8 text-sm font-medium text-ochre">{label}</p>
-        <h1 class="mt-3 max-w-4xl font-display text-5xl font-medium leading-[1.02] tracking-tight text-balance md:text-7xl">{title}</h1>
-        {blurb && <p class="mt-6 max-w-xl text-lg leading-relaxed text-white/85 text-pretty">{blurb}</p>}
+        <div data-fade>
+          <Breadcrumbs items={crumbs} tone="light" />
+        </div>
+        <p data-fade class="mt-8 flex items-center gap-3 text-sm font-medium text-ochre">
+          <span aria-hidden="true" class="h-px w-8 bg-ochre" />
+          {label}
+        </p>
+        <h1 class="mt-4 max-w-4xl font-display text-5xl font-medium leading-[1.02] tracking-tight text-balance md:text-7xl">
+          {words.map((w, i) => (
+            <>
+              <span class:list={["relative inline-block", i === lastIndex && "text-ochre"]}>
+                <span class="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom">
+                  <span data-word class="inline-block will-change-transform">{w}</span>
+                </span>
+                {i === lastIndex && (
+                  <svg aria-hidden="true" viewBox="0 0 220 14" preserveAspectRatio="none" class="absolute -bottom-1 left-0 h-3 w-full overflow-visible text-terracotta">
+                    <path data-squiggle pathLength="1" d="M3 9c20-8 38 6 58-1s36-7 56-1 38 6 58-1 28-4 42 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" style="stroke-dasharray:1;stroke-dashoffset:0" />
+                  </svg>
+                )}
+              </span>{" "}
+            </>
+          ))}
+        </h1>
+        {blurb && <p data-fade class="mt-6 max-w-xl text-lg leading-relaxed text-dust/90 text-pretty">{blurb}</p>}
       </div>
     </section>
   ) : (
-    <section class="pb-10 pt-8 md:pb-14">
-      <div class="wrap">
-        <Breadcrumbs items={crumbs} />
-        <p class="mt-10 text-sm font-medium text-tanzanite">{label}</p>
-        <h1 class="mt-3 max-w-4xl font-display text-5xl font-medium leading-[1.02] tracking-tight text-balance md:text-7xl">{title}</h1>
-        {blurb && <p class="mt-6 max-w-xl text-lg leading-relaxed text-moss text-pretty">{blurb}</p>}
-        <div class="mt-12 aspect-[4/3] overflow-hidden rounded-sm sm:aspect-[16/9] md:aspect-auto md:h-[30rem]">
-          <Placeholder src={image?.src} alt={image?.alt} tone={1} />
+    <section class="relative overflow-hidden pb-14 pt-8 md:pb-20" data-page-hero="standard">
+      <div aria-hidden="true" class="pointer-events-none absolute -right-40 -top-40 size-136 rounded-full bg-ochre/20 blur-3xl" />
+
+      <div class="wrap relative">
+        <div data-fade>
+          <Breadcrumbs items={crumbs} />
+        </div>
+        <p data-fade class="mt-10 flex items-center gap-3 text-sm font-medium text-terracotta">
+          <span aria-hidden="true" class="h-px w-8 bg-terracotta" />
+          {label}
+        </p>
+        <h1 class="mt-4 max-w-4xl font-display text-5xl font-medium leading-[1.02] tracking-tight text-balance md:text-7xl">
+          {words.map((w, i) => (
+            <>
+              <span class:list={["relative inline-block", i === lastIndex && "text-terracotta"]}>
+                <span class="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom">
+                  <span data-word class="inline-block will-change-transform">{w}</span>
+                </span>
+                {i === lastIndex && (
+                  <svg aria-hidden="true" viewBox="0 0 220 14" preserveAspectRatio="none" class="absolute -bottom-1 left-0 h-3 w-full overflow-visible text-ochre">
+                    <path data-squiggle pathLength="1" d="M3 9c20-8 38 6 58-1s36-7 56-1 38 6 58-1 28-4 42 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" style="stroke-dasharray:1;stroke-dashoffset:0" />
+                  </svg>
+                )}
+              </span>{" "}
+            </>
+          ))}
+        </h1>
+        {blurb && <p data-fade class="mt-7 max-w-xl text-lg leading-relaxed text-moss text-pretty md:text-xl">{blurb}</p>}
+
+        <!-- Frame is never clipped itself, so it can be the scroll target -->
+        <div data-frame class="relative isolate mt-14 aspect-4/3 sm:aspect-video md:mt-16 md:aspect-auto md:h-120">
+          <div data-sun aria-hidden="true" class="absolute -right-4 -top-5 -z-10 size-32 rounded-full bg-ochre md:-right-8 md:-top-8 md:size-48" />
+          <div data-clip class="absolute inset-0 overflow-hidden rounded-lg bg-clay">
+            <div data-parallax class="absolute inset-x-0 -inset-y-[8%] will-change-transform">
+              <Placeholder src={image?.src} alt={image?.alt} tone={1} />
+            </div>
+            <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-linear-to-t from-bark/45 via-transparent to-ochre/10" />
+          </div>
         </div>
       </div>
     </section>
   )
 }
+
+<script>
+  import { animate, scroll, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const cssEase = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-page-hero]").forEach((root) => {
+      const words = Array.from(root.querySelectorAll<HTMLElement>("[data-word]"));
+      const fades = Array.from(root.querySelectorAll<HTMLElement>("[data-fade]"));
+      const squiggle = root.querySelector<SVGPathElement>("[data-squiggle]");
+      const frame = root.querySelector<HTMLElement>("[data-frame]");
+      const clip = root.querySelector<HTMLElement>("[data-clip]");
+      const para = root.querySelector<HTMLElement>("[data-parallax]");
+      const sun = root.querySelector<HTMLElement>("[data-sun]");
+      const bg = root.querySelector<HTMLElement>("[data-bg]");
+
+      words.forEach((w) => (w.style.transform = "translateY(110%)"));
+      fades.forEach((el) => (el.style.opacity = "0"));
+      if (squiggle) squiggle.style.strokeDashoffset = "1";
+
+      // Text is above the fold, so it plays straight away
+      const done = 0.15 + words.length * 0.07;
+      words.forEach((w, i) => (w.style.transition = `transform 0.9s ${cssEase} ${0.15 + i * 0.07}s`));
+      if (squiggle) squiggle.style.transition = `stroke-dashoffset 1s ${cssEase} ${done}s`;
+
+      if (frame && clip) {
+        clip.style.opacity = "0";
+        clip.style.transform = "translateY(48px)";
+        if (sun) { sun.style.opacity = "0"; sun.style.transform = "scale(0.5)"; }
+        clip.style.transition = `opacity 0.9s ${cssEase} 0.4s, transform 1.1s ${cssEase} 0.4s`;
+        if (sun) sun.style.transition = `opacity 0.8s ${cssEase} 0.8s, transform 1s ${cssEase} 0.8s`;
+      }
+
+      requestAnimationFrame(() => {
+        words.forEach((w) => (w.style.transform = "translateY(0)"));
+        if (squiggle) squiggle.style.strokeDashoffset = "0";
+        if (clip) { clip.style.opacity = "1"; clip.style.transform = "translateY(0)"; }
+        if (sun) { sun.style.opacity = "1"; sun.style.transform = "scale(1)"; }
+      });
+
+      // Eyebrow and breadcrumbs first, then the rest
+      animate(fades, { opacity: [0, 1], y: [14, 0] }, { duration: 0.7, delay: stagger(0.1, { startDelay: 0.05 }), ease });
+
+      // Parallax: standard photo drifts inside its frame (±6%, inside the 8% overflow)
+      if (frame && para) {
+        scroll(
+          (p: number) => { para.style.transform = `translate3d(0, ${p * 12 - 6}%, 0)`; },
+          { target: frame, offset: ["start end", "end start"] }
+        );
+      }
+
+      // Immersive photo drifts down as the hero scrolls away (inside the 8% overflow)
+      if (bg) {
+        scroll(
+          (p: number) => { bg.style.transform = `translate3d(0, ${p * 8}%, 0)`; },
+          { target: root, offset: ["start start", "end start"] }
+        );
+      }
+    });
+  }
+</script>

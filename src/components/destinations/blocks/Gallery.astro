@@ -1,7 +1,7 @@
 ---
 import BlockShell from "./BlockShell.astro";
-import Placeholder from "@/components/Placeholder.astro";
-import type { GalleryBlock } from "@/lib/types";
+import Placeholder from "../../Placeholder.astro";
+import type { GalleryBlock } from "../../../lib/types";
 
 interface Props {
   block: GalleryBlock;
@@ -18,12 +18,15 @@ const mosaic = items.length >= 3; // first photo large, the rest in a grid
     {
       items.map((image, i) => (
         <li
-          class:list={[
-            "overflow-hidden rounded-sm",
-            mosaic ? (i === 0 ? "col-span-2 row-span-2 min-h-64" : "aspect-square") : "aspect-[4/3]",
-          ]}
+          data-reveal
+          class:list={[mosaic ? (i === 0 ? "col-span-2 row-span-2 min-h-64" : "aspect-square") : "aspect-4/3"]}
         >
-          <Placeholder src={image?.src} alt={image?.alt} tone={i + 1} />
+          <div class="group relative size-full overflow-hidden rounded-lg bg-clay">
+            <div class="size-full transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none">
+              <Placeholder src={image?.src} alt={image?.alt} tone={i + 1} />
+            </div>
+            <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-linear-to-t from-bark/35 via-transparent to-ochre/10 opacity-70 transition-opacity duration-500 group-hover:opacity-30"></div>
+          </div>
         </li>
       ))
     }

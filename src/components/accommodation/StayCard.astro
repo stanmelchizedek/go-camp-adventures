@@ -1,6 +1,10 @@
 ---
-import Placeholder from "@/components/Placeholder.astro";
-import type { AccommodationPage } from "@/lib/types";
+import Placeholder from "../Placeholder.astro";
+import type { AccommodationPage } from "../../lib/types";
+import { getLang, localePath } from "../../i18n/config";
+
+const lang = getLang(Astro);
+const lp = (path: string) => localePath(path, lang);
 
 interface Props {
   stay: AccommodationPage;
@@ -10,11 +14,51 @@ const { stay, tone = 0 } = Astro.props;
 const photo = stay.images[0];
 ---
 
-<a href={`/accommodation/${stay.slug}`} class="group block">
-  <div class="aspect-[4/3] overflow-hidden rounded-sm">
-    <Placeholder src={photo?.src} alt={photo?.alt} tone={tone} />
+<a
+  href={lp(`/accommodation/${stay.slug}`)}
+  class="group block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-terracotta/60 focus-visible:ring-offset-4"
+>
+  <div class="relative aspect-4/3 overflow-hidden rounded-lg bg-clay">
+    <div class="size-full transition-transform duration-700 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none">
+      <Placeholder src={photo?.src} alt={photo?.alt} tone={tone} />
+    </div>
+
+    <!-- Warm tint -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-linear-to-t from-bark/50 via-transparent to-ochre/10"></div>
+
+    {
+      stay.type && (
+        <span class="absolute left-4 top-4 rounded-full bg-ochre px-3 py-1 text-xs font-medium text-ink">
+          {stay.type}
+        </span>
+      )
+    }
+
+    <span
+      aria-hidden="true"
+      class="absolute bottom-4 right-4 flex size-10 translate-y-2 items-center justify-center rounded-full bg-dust text-ink opacity-0 transition-all duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none"
+    >
+      <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 17 17 7M8 7h9v9" />
+      </svg>
+    </span>
   </div>
-  <p class="mt-4 text-sm text-moss">{[stay.type, stay.location].filter(Boolean).join(", ")}</p>
-  <h3 class="mt-1 font-display text-2xl font-medium underline-offset-4 group-hover:underline">{stay.name}</h3>
-  {stay.summary && <p class="mt-2 line-clamp-2 text-moss">{stay.summary}</p>}
+
+  {
+    stay.location && (
+      <p class="mt-4 flex items-center gap-1.5 text-sm text-moss">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="size-3.5 shrink-0 fill-none stroke-terracotta stroke-2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11Z" />
+          <circle cx="12" cy="10" r="2.5" />
+        </svg>
+        {stay.location}
+      </p>
+    )
+  }
+  <h3 class="mt-1.5 font-display text-2xl font-medium leading-snug text-balance">
+    <span class="bg-linear-to-r from-terracotta to-terracotta bg-size-[0%_1px] bg-bottom-left bg-no-repeat transition-[background-size] duration-500 ease-out group-hover:bg-size-[100%_1px] group-focus-visible:bg-size-[100%_1px] motion-reduce:transition-none">
+      {stay.name}
+    </span>
+  </h3>
+  {stay.summary && <p class="mt-2 line-clamp-2 text-moss text-pretty">{stay.summary}</p>}
 </a>

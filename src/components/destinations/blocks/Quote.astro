@@ -1,5 +1,5 @@
 ---
-import type { QuoteBlock } from "@/lib/types";
+import type { QuoteBlock } from "../../../lib/types";
 
 interface Props {
   block: QuoteBlock;
@@ -7,20 +7,47 @@ interface Props {
 const { block } = Astro.props;
 ---
 
-<section class:list={["py-14 md:py-20", block.background === "tinted" && "bg-sand/50"]}>
-  <div class="wrap">
-    <figure class="max-w-4xl">
-      <blockquote class="font-display text-3xl font-medium leading-tight tracking-tight text-balance md:text-5xl">
+<section
+  data-quote
+  class:list={["relative overflow-hidden py-16 md:py-24", block.background === "tinted" && "bg-sand/50"]}
+>
+  <div aria-hidden="true" class="pointer-events-none absolute -left-40 -top-40 size-136 rounded-full bg-ochre/20 blur-3xl"></div>
+  <div class="wrap relative">
+    <figure data-fig class="relative max-w-4xl">
+      <span aria-hidden="true" class="pointer-events-none absolute -left-2 -top-10 select-none font-display text-[9rem] leading-none text-terracotta/15 md:-left-6 md:-top-14 md:text-[13rem]">
+        &ldquo;
+      </span>
+      <blockquote class="relative border-l-4 border-ochre pl-6 font-display text-3xl font-medium leading-tight tracking-tight text-balance md:pl-10 md:text-5xl">
         {block.quote}
       </blockquote>
       {
         block.author && (
-          <figcaption class="mt-6 text-sm">
-            <span class="font-medium">{block.author}</span>
-            {block.role && <span class="block text-moss">{block.role}</span>}
+          <figcaption class="mt-8 flex items-center gap-3 pl-6 text-sm md:pl-10">
+            <span aria-hidden="true" class="flex size-11 items-center justify-center rounded-full bg-terracotta text-sm font-medium text-dust">
+              {block.author.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase()}
+            </span>
+            <span>
+              <span class="block font-medium">{block.author}</span>
+              {block.role && <span class="block text-moss">{block.role}</span>}
+            </span>
           </figcaption>
         )
       }
     </figure>
   </div>
 </section>
+
+<script>
+  import { animate, inView } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-quote]").forEach((root) => {
+      const fig = root.querySelector<HTMLElement>("[data-fig]");
+      if (!fig) return;
+      fig.style.opacity = "0";
+      inView(fig, () => { animate(fig, { opacity: [0, 1], y: [24, 0] }, { duration: 0.8, ease: [0.22, 1, 0.36, 1] }); }, { amount: 0.3 });
+    });
+  }
+</script>

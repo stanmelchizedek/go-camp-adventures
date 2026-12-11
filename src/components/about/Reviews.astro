@@ -1,7 +1,13 @@
 ---
-import Placeholder from "@/components/Placeholder.astro";
+import Placeholder from "../Placeholder.astro";
 import { Image } from "astro:assets";
-import { reviews } from "@/data/about";
+import { getLang, localePath } from "../../i18n/config";
+import { getAbout } from "../../i18n/copy";
+
+const lang = getLang(Astro);
+const { reviews } = getAbout(lang);
+
+
 
 const initials = (name: string) =>
   name

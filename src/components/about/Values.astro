@@ -1,5 +1,11 @@
 ---
-import { values } from "@/data/about";
+import { getLang, localePath } from "../../i18n/config";
+import { getAbout } from "../../i18n/copy";
+
+const lang = getLang(Astro);
+const { values } = getAbout(lang);
+
+
 
 // One icon per value: wildlife (eye), culture (people), the land (mountains)
 const icons = [

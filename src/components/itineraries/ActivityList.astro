@@ -1,7 +1,11 @@
 ---
 // What you do on one day: a compact list under the day's description
-import Placeholder from "@/components/Placeholder.astro";
-import type { Activity } from "@/lib/types";
+import Placeholder from "../Placeholder.astro";
+import type { Activity } from "../../lib/types";
+import { useTr } from "../../i18n/t";
+
+const tr = useTr(Astro);
+
 
 interface Props {
   activities: Activity[];
@@ -10,7 +14,7 @@ const { activities } = Astro.props;
 ---
 
 <div class="mt-5 max-w-2xl">
-  <p class="text-sm text-moss">Activities</p>
+  <p class="text-sm text-moss">{tr("Activities")}</p>
   <ul class="mt-2 divide-y divide-ink/15 border-y border-ink/15">
     {
       activities.map((a, i) => (
@@ -24,7 +28,7 @@ const { activities } = Astro.props;
             <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span class="font-medium">{a.name}</span>
               {a.duration && <span class="text-sm text-moss">{a.duration}</span>}
-              {a.optional && <span class="rounded-full border border-ink/25 px-2.5 py-0.5 text-xs">Optional</span>}
+              {a.optional && <span class="rounded-full border border-ink/25 px-2.5 py-0.5 text-xs">{tr("Optional")}</span>}
             </p>
             {a.text && <p class="mt-1 leading-relaxed text-moss">{a.text}</p>}
           </div>

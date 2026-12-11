@@ -1,4 +1,11 @@
 ---
+import { getLang, localePath } from "../../i18n/config";
+import { useTr } from "../../i18n/t";
+
+const lang = getLang(Astro);
+const lp = (path: string) => localePath(path, lang);
+const tr = useTr(Astro);
+
 interface Props {
   categoryId: string;
   categoryLabel: string;
@@ -11,11 +18,11 @@ const hover = tone === "light" ? "hover:text-white" : "hover:text-ink";
 const current = tone === "light" ? "text-white" : "text-ink";
 ---
 
-<nav aria-label="Breadcrumb" class:list={["text-sm", muted]}>
+<nav aria-label={tr("Breadcrumb")} class:list={["text-sm", muted]}>
   <ol class="flex flex-wrap items-center gap-2">
-    <li><a href="/destinations" class={hover}>Destinations</a></li>
+    <li><a href={lp("/destinations")} class={hover}>{tr("Destinations")}</a></li>
     <li aria-hidden="true">/</li>
-    <li><a href={`/destinations#${categoryId}`} class={hover}>{categoryLabel}</a></li>
+    <li><a href={lp(`/destinations#${categoryId}`)} class={hover}>{categoryLabel}</a></li>
     <li aria-hidden="true">/</li>
     <li aria-current="page" class={current}>{name}</li>
   </ol>

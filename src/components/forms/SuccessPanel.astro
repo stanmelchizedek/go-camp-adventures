@@ -1,5 +1,12 @@
 ---
-import Button from "@/components/Button.astro";;
+import Button from "../Button.astro";
+import { getLang, localePath } from "../../i18n/config";
+import { useTr } from "../../i18n/t";
+
+const lang = getLang(Astro);
+const lp = (path: string) => localePath(path, lang);
+const tr = useTr(Astro);
+
 
 interface Props {
   /** Inside a modal: show a Close button instead of a link home */
@@ -9,15 +16,15 @@ const { closable = false } = Astro.props;
 ---
 
 <div data-success role="status" tabindex="-1" hidden class="border border-ink p-8 outline-offset-4">
-  <h2 class="font-display text-3xl font-medium tracking-tight">Thank you<span data-success-name></span>.</h2>
+  <h2 class="font-display text-3xl font-medium tracking-tight">{tr("Thank you")}<span data-success-name></span>.</h2>
   <p class="mt-3 max-w-md text-lg leading-relaxed text-moss">
-    We have your enquiry. A trip designer will reply within one working day.
+    {tr("We have your enquiry. A trip designer will reply within one working day.")}
   </p>
   {
     closable ? (
-      <Button type="button" variant="outline" class="mt-6" data-close>Close</Button>
+      <Button type="button" variant="outline" class="mt-6" data-close>{tr("Close")}</Button>
     ) : (
-      <Button href="/" variant="outline" class="mt-6">Back to the homepage</Button>
+      <Button href={lp("/")} variant="outline" class="mt-6">{tr("Back to the homepage")}</Button>
     )
   }
 </div>

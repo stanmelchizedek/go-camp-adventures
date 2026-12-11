@@ -1,12 +1,14 @@
 // Light lookups (post ID -> slug) so linked content can be turned into slugs.
-// A missing content type (e.g. Accommodations not created yet) is skipped with a warning.
+// A post and its translations share one slug (the original's). A missing content type
+// (e.g. Accommodations not created yet) is skipped with a warning.
 import type { IdMaps } from "./acf";
+import { canonicalSlugs } from "./translations";
 import { fetchAll, wpEnabled } from "./wordpress";
 
 async function slugMap(path: string) {
   try {
-    const rows = await fetchAll<{ id: number; slug: string }>(path, { _fields: "id,slug" });
-    return new Map(rows.map((r) => [r.id, r.slug] as [number, string]));
+    const rows = await fetchAll<{ id: number; slug: string; acf?: unknown }>(path, { _fields: "id,slug,acf" });
+    return canonicalSlugs(rows);
   } catch (e) {
     console.warn(`[wordpress] Could not load "${path}": ${(e as Error).message}`);
     return new Map<number, string>();

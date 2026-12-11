@@ -1,8 +1,8 @@
 ---
-import SectionHead from "@/components/SectionHead.astro";
+import SectionHead from "../SectionHead.astro";
 import TripCard from "./TripCard.astro";
-import type { ItineraryCategory } from "@/data/itineraries";
-import type { ItineraryPage } from "@/lib/types";
+import type { ItineraryCategory } from "../../data/itineraries";
+import type { ItineraryPage } from "../../lib/types";
 
 interface Props {
   category: ItineraryCategory;
@@ -14,14 +14,29 @@ const { category, trips, tinted = false } = Astro.props;
 
 {
   trips.length > 0 && (
-    <section id={category.id} class:list={["py-16 md:py-24", tinted && "bg-sand/50"]}>
-      <div class="wrap">
-        <SectionHead label={category.label} title={category.title}>
-          <p class="text-moss">{category.intro}</p>
-        </SectionHead>
-        <ul class="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+    <section
+      id={category.id}
+      data-trip-section
+      class:list={["relative overflow-hidden py-16 md:py-24", tinted && "bg-sand/50"]}
+    >
+      <div
+        aria-hidden="true"
+        class:list={[
+          "pointer-events-none absolute size-136 rounded-full bg-ochre/20 blur-3xl",
+          tinted ? "-bottom-48 -right-40" : "-left-40 -top-40",
+        ]}
+      ></div>
+
+      <div class="wrap relative">
+        <div data-head>
+          <SectionHead label={category.label} title={category.title}>
+            <p class="text-moss">{category.intro}</p>
+          </SectionHead>
+        </div>
+
+        <ul data-list class="mt-12 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
           {trips.map((t, i) => (
-            <li>
+            <li data-card>
               <TripCard trip={t} tone={i} />
             </li>
           ))}
@@ -30,3 +45,32 @@ const { category, trips, tinted = false } = Astro.props;
     </section>
   )
 }
+
+<script>
+  import { animate, inView, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-trip-section]").forEach((root) => {
+      const head = root.querySelector<HTMLElement>("[data-head]");
+      const list = root.querySelector<HTMLElement>("[data-list]");
+      const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-card]"));
+
+      if (head) {
+        head.style.opacity = "0";
+        inView(head, () => { animate(head, { opacity: [0, 1], y: [20, 0] }, { duration: 0.7, ease }); }, { amount: 0.5 });
+      }
+
+      if (list && cards.length) {
+        cards.forEach((c) => (c.style.opacity = "0"));
+        inView(
+          list,
+          () => { animate(cards, { opacity: [0, 1], y: [28, 0] }, { duration: 0.7, delay: stagger(0.08), ease }); },
+          { amount: 0.1 }
+        );
+      }
+    });
+  }
+</script>

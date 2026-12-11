@@ -1,7 +1,13 @@
 ---
-import Button from "@/components/Button.astro";;
-import Placeholder from "@/components/Placeholder.astro";
-import type { ItineraryPage } from "@/lib/types";
+import Button from "../Button.astro";
+import Placeholder from "../Placeholder.astro";
+import type { ItineraryPage } from "../../lib/types";
+import { getLang, localePath } from "../../i18n/config";
+import { useTr } from "../../i18n/t";
+
+const lang = getLang(Astro);
+const lp = (path: string) => localePath(path, lang);
+const tr = useTr(Astro);
 
 interface Props {
   trip: ItineraryPage;
@@ -9,38 +15,125 @@ interface Props {
 const { trip } = Astro.props;
 ---
 
-<section class="pb-16 md:pb-24">
-  <div class="wrap">
-    <article class="grid items-center gap-8 md:grid-cols-2 md:gap-14">
-      <div class="aspect-[4/3] overflow-hidden rounded-sm">
-        <Placeholder src={trip.heroImage?.src} alt={trip.heroImage?.alt} tone={1} />
+<section class="relative overflow-hidden pb-20 md:pb-28" data-featured>
+  <div aria-hidden="true" class="pointer-events-none absolute -bottom-48 -left-40 size-136 rounded-full bg-ochre/20 blur-3xl"></div>
+
+  <div class="wrap relative">
+    <article class="grid items-center gap-14 md:grid-cols-2 md:gap-16 lg:gap-24">
+      <!-- Arched photo, sun disc behind it, price stamp on its edge -->
+      <div data-frame class="relative isolate aspect-4/5 md:aspect-auto md:min-h-140">
+        <div
+          data-sun
+          aria-hidden="true"
+          class="absolute -right-4 -top-5 -z-10 size-36 rounded-full bg-ochre md:-right-8 md:-top-8 md:size-52"
+        ></div>
+
+        <div data-clip class="absolute inset-0 overflow-hidden rounded-b-sm rounded-t-[999px] bg-clay">
+          <div class="size-full">
+            <Placeholder src={trip.heroImage?.src} alt={trip.heroImage?.alt} tone={1} />
+          </div>
+          <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-linear-to-t from-bark/55 via-transparent to-ochre/10"></div>
+        </div>
+
+        {trip.priceFrom && (
+          <p
+            data-stamp
+            class="absolute -bottom-4 left-4 -rotate-6 rounded-full bg-terracotta px-5 py-2.5 text-center leading-none text-dust shadow-[0_10px_24px_-10px_rgb(58_40_28/0.55)] md:left-8"
+          >
+            <span class="block text-[10px] font-medium uppercase tracking-wider opacity-80">{tr("From")}</span>
+            <span class="mt-0.5 block font-display text-xl font-medium tabular-nums">{trip.priceFrom}</span>
+          </p>
+        )}
       </div>
-      <div>
-        <p class="text-sm font-medium text-tanzanite">Featured trip</p>
-        <h2 class="mt-3 font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
+
+      <div data-text>
+        <p data-fade class="flex items-center gap-3 text-sm font-medium text-terracotta">
+          <span aria-hidden="true" class="h-px w-8 bg-terracotta"></span>
+          {tr("Featured trip")}
+        </p>
+        <h2 data-fade class="mt-4 font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
           {trip.title}
         </h2>
-        <p class="mt-4 max-w-lg text-lg leading-relaxed text-moss">{trip.summary}</p>
-        <dl class="mt-6 flex flex-wrap gap-x-10 gap-y-4 border-y border-ink/20 py-4">
-          <div>
-            <dt class="text-sm text-moss">Duration</dt>
-            <dd class="font-medium">{trip.days} days</dd>
+        <p data-fade class="mt-5 max-w-lg border-l-2 border-ochre pl-5 text-lg leading-relaxed text-moss text-pretty">
+          {trip.summary}
+        </p>
+
+        <dl data-fade class="mt-7 flex flex-wrap gap-3">
+          <div class="rounded-lg bg-sand/60 px-5 py-3">
+            <dt class="text-sm text-moss">{tr("Duration")}</dt>
+            <dd class="font-display text-xl font-medium">{tr("{n} days", { n: trip.days })}</dd>
           </div>
           {trip.activityLevel && (
-            <div>
-              <dt class="text-sm text-moss">Activity level</dt>
-              <dd class="font-medium">{trip.activityLevel}</dd>
+            <div class="rounded-lg bg-sand/60 px-5 py-3">
+              <dt class="text-sm text-moss">{tr("Activity level")}</dt>
+              <dd class="font-display text-xl font-medium">{tr(trip.activityLevel)}</dd>
             </div>
           )}
           {trip.priceFrom && (
-            <div>
-              <dt class="text-sm text-moss">From</dt>
-              <dd class="font-medium">{trip.priceFrom}</dd>
+            <div class="rounded-lg bg-sand/60 px-5 py-3">
+              <dt class="text-sm text-moss">{tr("From")}</dt>
+              <dd class="font-display text-xl font-medium tabular-nums text-terracotta">{trip.priceFrom}</dd>
             </div>
           )}
         </dl>
-        <Button href={`/itineraries/${trip.slug}`} class="mt-8">View itinerary</Button>
+
+        <div data-fade class="mt-9">
+          <Button href={lp(`/itineraries/${trip.slug}`)}>{tr("View itinerary")}</Button>
+        </div>
       </div>
     </article>
   </div>
 </section>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const cssEase = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-featured]").forEach((root) => {
+      const frame = root.querySelector<HTMLElement>("[data-frame]");
+      const clip = root.querySelector<HTMLElement>("[data-clip]");
+      const sun = root.querySelector<HTMLElement>("[data-sun]");
+      const stamp = root.querySelector<HTMLElement>("[data-stamp]");
+      const text = root.querySelector<HTMLElement>("[data-text]");
+      const fades = Array.from(root.querySelectorAll<HTMLElement>("[data-fade]"));
+
+      if (frame && clip) {
+        clip.style.opacity = "0";
+        clip.style.transform = "translateY(48px)";
+        if (sun) { sun.style.opacity = "0"; sun.style.transform = "scale(0.5)"; }
+        if (stamp) { stamp.style.opacity = "0"; stamp.style.transform = "rotate(-6deg) translateY(16px)"; }
+
+        inView(
+          frame,
+          () => {
+            clip.style.transition = `opacity 0.9s ${cssEase}, transform 1.1s ${cssEase}`;
+            if (sun) sun.style.transition = `opacity 0.8s ${cssEase} 0.3s, transform 1s ${cssEase} 0.3s`;
+            if (stamp) stamp.style.transition = `opacity 0.6s ${cssEase} 0.9s, transform 0.8s ${cssEase} 0.9s`;
+            requestAnimationFrame(() => {
+              clip.style.opacity = "1";
+              clip.style.transform = "translateY(0)";
+              if (sun) { sun.style.opacity = "1"; sun.style.transform = "scale(1)"; }
+              if (stamp) { stamp.style.opacity = "1"; stamp.style.transform = "rotate(-6deg) translateY(0)"; }
+            });
+          },
+          { amount: 0.2 }
+        );
+      }
+
+      if (text && fades.length) {
+        fades.forEach((el) => (el.style.opacity = "0"));
+        inView(
+          text,
+          () => {
+            animate(fades, { opacity: [0, 1], y: [24, 0] }, { duration: 0.7, delay: stagger(0.1), ease });
+          },
+          { amount: 0.2 }
+        );
+      }
+    });
+  }
+</script>

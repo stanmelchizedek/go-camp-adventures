@@ -1,6 +1,13 @@
 ---
-import Placeholder from "@/components/Placeholder.astro";
-import type { ItineraryPage } from "@/lib/types";
+import Placeholder from "../Placeholder.astro";
+import type { ItineraryPage } from "../../lib/types";
+import { getLang, localePath } from "../../i18n/config";
+import { useTr } from "../../i18n/t";
+
+const tr = useTr(Astro);
+
+const lang = getLang(Astro);
+const lp = (path: string) => localePath(path, lang);
 
 interface Props {
   trip: ItineraryPage;
@@ -9,15 +16,61 @@ interface Props {
 const { trip, tone = 0 } = Astro.props;
 ---
 
-<a href={`/itineraries/${trip.slug}`} class="group block">
-  <div class="aspect-[4/5] overflow-hidden rounded-sm">
-    <Placeholder src={trip.heroImage?.src} alt={trip.heroImage?.alt} tone={tone} />
+<a
+  href={lp(`/itineraries/${trip.slug}`)}
+  class="group block rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-terracotta/60 focus-visible:ring-offset-4"
+>
+  <!-- Arched frame; the price stamp overlaps its edge, so the clip is a child -->
+  <div class="relative aspect-4/5">
+    <div class="absolute inset-0 overflow-hidden rounded-b-sm rounded-t-[999px] bg-clay">
+      <div class="size-full transition-transform duration-700 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none">
+        <Placeholder src={trip.heroImage?.src} alt={trip.heroImage?.alt} tone={tone} />
+      </div>
+
+      <!-- Warm tint -->
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-linear-to-t from-bark/55 via-transparent to-ochre/10"></div>
+
+      {
+        trip.activityLevel && (
+          <span class="absolute bottom-4 left-4 rounded-full bg-dust/90 px-3 py-1 text-xs font-medium text-ink backdrop-blur-sm">
+            {tr(trip.activityLevel)}
+          </span>
+        )
+      }
+    </div>
+
+    {
+      trip.priceFrom && (
+        <span class="absolute -bottom-4 right-3 -rotate-6 rounded-full bg-ochre px-4 py-2 text-center leading-none text-ink shadow-[0_10px_24px_-10px_rgb(58_40_28/0.55)] transition-transform duration-300 ease-out group-hover:rotate-0 group-hover:scale-110 group-focus-visible:rotate-0 group-focus-visible:scale-110 motion-reduce:transition-none">
+          <span class="block text-[10px] font-medium uppercase tracking-wider opacity-70">{tr("From")}</span>
+          <span class="mt-0.5 block font-display text-lg font-medium tabular-nums">{trip.priceFrom}</span>
+        </span>
+      )
+    }
   </div>
-  <h3 class="mt-4 font-display text-xl font-medium leading-snug underline-offset-4 group-hover:underline">
-    {trip.title}
+
+  <h3 class="mt-8 font-display text-xl font-medium leading-snug text-balance">
+    <span class="bg-linear-to-r from-terracotta to-terracotta bg-size-[0%_1px] bg-bottom-left bg-no-repeat transition-[background-size] duration-500 ease-out group-hover:bg-size-[100%_1px] group-focus-visible:bg-size-[100%_1px] motion-reduce:transition-none">
+      {trip.title}
+    </span>
   </h3>
-  <p class="mt-1 flex justify-between gap-3 text-sm text-moss">
-    <span>{trip.days} days{trip.activityLevel ? `, ${trip.activityLevel.toLowerCase()}` : ""}</span>
-    {trip.priceFrom && <span>from {trip.priceFrom}</span>}
-  </p>
+
+  <div class="mt-3 flex items-center justify-between gap-3 border-t border-bark/15 pt-3 text-sm">
+    <span class="inline-flex items-center gap-2 text-moss">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="size-4 shrink-0 fill-none stroke-terracotta stroke-[1.5]" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" />
+      </svg>
+      {tr("{n} days", { n: trip.days })}
+    </span>
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      class="size-4 fill-none stroke-terracotta stroke-2 transition-transform duration-300 ease-out group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transition-none"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M5 12h14m-6-6 6 6-6 6" />
+    </svg>
+  </div>
 </a>

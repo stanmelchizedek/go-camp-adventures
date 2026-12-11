@@ -1,0 +1,12 @@
+# Old WordPress addresses -> new site. Works on Cloudflare Pages and Netlify.
+# The first two German pages were checked against the live site; the others follow the same pattern but
+# please compare with your old sitemap before launch.
+/de/about-us-deutsch/        /de/about-us/        301
+/de/accommodation-deutsch/   /de/accommodation/   301
+/de/destinations-deutsch/    /de/destinations/    301
+/de/contact-us-deutsch/      /de/contact-us/      301
+/de/privacy-policy-deutsch/  /de/privacy-policy/  301
+
+# The Activities page was folded into the itineraries (each trip lists its own activities)
+/activities/                 /itineraries/        301
+/de/activities-deutsch/      /de/itineraries/     301

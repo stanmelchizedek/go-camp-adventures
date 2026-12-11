@@ -1,11 +1,16 @@
 ---
 // Where you'll stay, grouped by travel style, with a photo gallery for each place
 import BlockShell from "./BlockShell.astro";
-import Placeholder from "@/components/Placeholder.astro";
-import { priceTiers } from "@/data/accommodations";
-import { getAccommodations } from "@/lib/accommodations";
-import { wpEnabled } from "@/lib/wordpress";
-import type { AccommodationBlock, BlockContext } from "@/lib/types";
+import Placeholder from "../../Placeholder.astro";
+import { priceTiers } from "../../../data/accommodations";
+import { getAccommodations } from "../../../lib/accommodations";
+import { wpEnabled } from "../../../lib/wordpress";
+import type { AccommodationBlock, BlockContext } from "../../../lib/types";
+import { getLang } from "../../../i18n/config";
+import { useTr } from "../../../i18n/t";
+
+const tr = useTr(Astro);
+const lang = getLang(Astro);
 
 interface Props {
   block: AccommodationBlock;
@@ -14,7 +19,7 @@ interface Props {
 const { block, current } = Astro.props;
 
 // Use the places picked in this block, or the trip's own list
-const all = await getAccommodations();
+const all = await getAccommodations(lang);
 const slugs = block.slugs?.length ? block.slugs : (current.accommodations ?? []);
 const items = slugs.map((s) => all.find((a) => a.slug === s)).filter((a) => a !== undefined);
 const groups = priceTiers
@@ -24,42 +29,59 @@ const groups = priceTiers
 
 {
   groups.length > 0 && (
-    <BlockShell heading={block.heading ?? "Where you'll stay"} background={block.background} id="accommodation">
-      {block.intro && <p class="mb-8 max-w-2xl text-lg leading-relaxed text-moss">{block.intro}</p>}
-      <div class="space-y-12">
+    <BlockShell heading={block.heading ?? tr("Where you'll stay")} background={block.background} id="accommodation">
+      {block.intro && <p class="mb-8 max-w-2xl border-l-2 border-ochre pl-5 text-lg leading-relaxed text-moss text-pretty">{block.intro}</p>}
+      <div class="space-y-14">
         {groups.map((g) => (
           <div>
-            <h3 class="font-display text-2xl font-medium">{g.tier.label}</h3>
-            <ul class="mt-5 grid gap-8 sm:grid-cols-2">
+            <div data-reveal class="flex items-center gap-4">
+              <h3 class="font-display text-2xl font-medium md:text-3xl">{tr(g.tier.label)}</h3>
+              <span aria-hidden="true" class="h-px flex-1 bg-bark/15"></span>
+              <span class="rounded-full bg-ochre px-3 py-1 text-xs font-medium tabular-nums text-ink">{String(g.items.length).padStart(2, "0")}</span>
+            </div>
+            <ul class="mt-6 grid gap-6 sm:grid-cols-2">
               {g.items.map((a, i) => {
                 const [lead, ...rest] = a.images;
                 // With no photos yet (local data) show three placeholder thumbnails
                 const thumbs = a.images.length ? rest.slice(0, 3) : wpEnabled ? [] : [undefined, undefined, undefined];
                 return (
-                  <li>
-                    <article>
-                      <div class="aspect-[16/10] overflow-hidden rounded-sm">
-                        <Placeholder src={lead?.src} alt={lead?.alt} tone={i} />
+                  <li data-reveal class="flex">
+                    <article class="group flex w-full flex-col overflow-hidden rounded-lg bg-sand/50 p-3 transition-[transform,background-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:bg-sand hover:shadow-[0_18px_40px_-22px_rgb(58_40_28/0.45)] motion-reduce:transition-none">
+                      <div class="relative aspect-16/10 overflow-hidden rounded-lg bg-clay">
+                        <div class="size-full transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none">
+                          <Placeholder src={lead?.src} alt={lead?.alt} tone={i} />
+                        </div>
+                        <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-linear-to-t from-bark/40 via-transparent to-ochre/10"></div>
+                        {a.type && <span class="absolute left-3 top-3 rounded-full bg-ochre px-3 py-1 text-xs font-medium text-ink">{a.type}</span>}
                       </div>
                       {thumbs.length > 0 && (
                         <ul class="mt-1.5 grid grid-cols-3 gap-1.5">
                           {thumbs.map((im, j) => (
-                            <li class="aspect-[4/3] overflow-hidden rounded-sm">
+                            <li class="relative aspect-4/3 overflow-hidden rounded-md bg-clay">
                               <Placeholder src={im?.src} alt={im?.alt} tone={i + j + 1} />
                             </li>
                           ))}
                         </ul>
                       )}
-                      <p class="mt-4 text-sm text-moss">{[a.type, a.location].filter(Boolean).join(", ")}</p>
-                      <h4 class="mt-1 font-display text-2xl font-medium">{a.name}</h4>
-                      {a.summary && <p class="mt-2 leading-relaxed text-moss">{a.summary}</p>}
-                      {a.amenities.length > 0 && (
-                        <ul class="mt-3 flex flex-wrap gap-2">
-                          {a.amenities.map((x) => (
-                            <li class="rounded-full border border-ink/25 px-3 py-1 text-sm">{x}</li>
-                          ))}
-                        </ul>
-                      )}
+                      <div class="flex flex-1 flex-col px-2 pb-3 pt-4">
+                        {a.location && (
+                          <p class="flex items-center gap-1.5 text-sm text-moss">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-3.5 shrink-0 fill-none stroke-terracotta stroke-2" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11Z" /><circle cx="12" cy="10" r="2.5" />
+                            </svg>
+                            {a.location}
+                          </p>
+                        )}
+                        <h4 class="mt-1.5 font-display text-2xl font-medium leading-snug text-balance">{a.name}</h4>
+                        {a.summary && <p class="mt-2 leading-relaxed text-moss text-pretty">{a.summary}</p>}
+                        {a.amenities.length > 0 && (
+                          <ul class="mt-4 flex flex-wrap gap-2">
+                            {a.amenities.map((x) => (
+                              <li class="rounded-full bg-dust px-3 py-1 text-sm ring-1 ring-bark/10">{x}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
                     </article>
                   </li>
                 );

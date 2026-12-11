@@ -1,10 +1,17 @@
 ---
-import Placeholder from "@/components/Placeholder.astro";
+import Placeholder from "../Placeholder.astro";
 import { Image } from "astro:assets";
-import { getCategory } from "@/data/destinations";
-import { getDestinations } from "@/lib/destinations";
 
-const destinations = await getDestinations();
+import { getDestinations } from "../../lib/destinations";
+import { getLang, localePath } from "../../i18n/config";
+import { getDestinationsCopy } from "../../i18n/copy";
+
+const lang = getLang(Astro);
+const lp = (path: string) => localePath(path, lang);
+const { getCategory } = getDestinationsCopy(lang);
+
+
+const destinations = await getDestinations(lang);
 
 const cat = getCategory("trekking");
 const routes = destinations.filter((d) => d.category === "trekking");
@@ -36,7 +43,7 @@ const routes = destinations.filter((d) => d.category === "trekking");
           // <!-- The li is animated on entry; the inner link handles hover, so they never fight over a transform -->
           <li data-row class="border-b border-bark/15">
             <a
-              href={`/destinations/${d.slug}`}
+              href={lp(`/destinations/${d.slug}`)}
               class="group relative grid items-center gap-6 overflow-hidden rounded-lg py-8 outline-none transition-colors duration-300 hover:bg-sand/60 focus-visible:bg-sand/60 focus-visible:ring-2 focus-visible:ring-terracotta/60 md:grid-cols-[1fr_auto] md:gap-10 md:px-6"
             >
               <!-- Ochre bar slides in on hover -->

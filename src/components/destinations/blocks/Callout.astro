@@ -1,25 +1,79 @@
 ---
-import Button from "@/components/Button.astro";;
-import type { CalloutBlock } from "@/lib/types";
+import Button from "../../Button.astro";
+import type { CalloutBlock } from "../../../lib/types";
 
 interface Props {
   block: CalloutBlock;
 }
 const { block } = Astro.props;
+
+const words = block.heading?.trim().split(/\s+/) ?? [];
+const head = words.slice(0, -1).join(" ");
+const tail = words.length ? words[words.length - 1] : "";
 ---
 
-<section class="py-14 md:py-20">
+<section class="py-14 md:py-20" data-callout>
   <div class="wrap">
-    <div data-dark class="rounded-lg bg-tanzanite px-6 py-16 text-center text-white md:py-20">
+    <div
+      data-card
+      data-dark
+      class="grain relative isolate overflow-hidden rounded-lg bg-bark px-6 py-16 text-center text-dust md:py-20"
+    >
+      <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-24 -z-10 size-80 rounded-full bg-ochre/25 blur-3xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -bottom-40 -left-24 -z-10 size-96 rounded-full bg-terracotta/25 blur-3xl"></div>
+
       {
         block.heading && (
-          <h2 class="mx-auto max-w-2xl font-display text-3xl font-medium leading-tight tracking-tight text-balance md:text-5xl">
-            {block.heading}
+          <h2 data-fade class="mx-auto max-w-2xl font-display text-3xl font-medium leading-tight tracking-tight text-balance md:text-5xl">
+            {head}{head && " "}
+            <span class="relative inline-block whitespace-nowrap text-ochre">
+              {tail}
+              <svg aria-hidden="true" viewBox="0 0 220 14" preserveAspectRatio="none" class="absolute -bottom-2 left-0 h-3 w-full overflow-visible">
+                <path data-squiggle pathLength="1" d="M3 9c20-8 38 6 58-1s36-7 56-1 38 6 58-1 28-4 42 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" style="stroke-dasharray:1;stroke-dashoffset:0" />
+              </svg>
+            </span>
           </h2>
         )
       }
-      {block.text && <p class="mx-auto mt-4 max-w-xl text-lg text-white/80 text-pretty">{block.text}</p>}
-      {block.button && <Button href={block.button.href} variant="light" class="mt-8 px-6 py-3">{block.button.label}</Button>}
+      {block.text && <p data-fade class="mx-auto mt-5 max-w-xl text-lg text-dust/85 text-pretty">{block.text}</p>}
+      {block.button && <div data-fade class="mt-8"><Button href={block.button.href} variant="light" class="px-6 py-3">{block.button.label}</Button></div>}
     </div>
   </div>
 </section>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const cssEase = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>("[data-callout]").forEach((root) => {
+      const card = root.querySelector<HTMLElement>("[data-card]");
+      const items = Array.from(root.querySelectorAll<HTMLElement>("[data-fade]"));
+      const squiggle = root.querySelector<SVGPathElement>("[data-squiggle]");
+      if (!card) return;
+
+      card.style.opacity = "0";
+      card.style.transform = "translateY(24px)";
+      items.forEach((el) => (el.style.opacity = "0"));
+      if (squiggle) squiggle.style.strokeDashoffset = "1";
+
+      inView(
+        card,
+        () => {
+          card.style.transition = `opacity 0.8s ${cssEase}, transform 0.8s ${cssEase}`;
+          if (squiggle) squiggle.style.transition = `stroke-dashoffset 1s ${cssEase} 0.9s`;
+          requestAnimationFrame(() => {
+            card.style.opacity = "1";
+            card.style.transform = "translateY(0)";
+            if (squiggle) squiggle.style.strokeDashoffset = "0";
+          });
+          animate(items, { opacity: [0, 1], y: [18, 0] }, { duration: 0.7, delay: stagger(0.1, { startDelay: 0.25 }), ease });
+        },
+        { amount: 0.3 }
+      );
+    });
+  }
+</script>

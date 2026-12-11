@@ -1,7 +1,16 @@
 ---
-import Button from "@/components/Button.astro";;
+import Button from "../Button.astro";
 import { Image } from "astro:assets";
-import { story } from "@/data/about";
+import { getLang, localePath } from "../../i18n/config";
+import { useTr } from "../../i18n/t";
+import { getAbout } from "../../i18n/copy";
+
+const lang = getLang(Astro);
+const lp = (path: string) => localePath(path, lang);
+const tr = useTr(Astro);
+const { story } = getAbout(lang);
+
+
 
 const [lead, ...rest] = story.paragraphs;
 ---
@@ -28,7 +37,7 @@ const [lead, ...rest] = story.paragraphs;
           <div data-zoom class="size-full">
             <Image
               src="https://images.unsplash.com/photo-1745158677765-2709ed594ae5?q=80&w=2340&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
-              alt="The team in Arusha"
+              alt={tr("The team in Arusha")}
               width={1280}
               height={1600}
               widths={[640, 960, 1280]}
@@ -56,7 +65,7 @@ const [lead, ...rest] = story.paragraphs;
           <path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11Z" />
           <circle cx="12" cy="10" r="2.5" />
         </svg>
-        Our team in Arusha
+        {tr("Our team in Arusha")}
       </p>
     </div>
 
@@ -84,7 +93,7 @@ const [lead, ...rest] = story.paragraphs;
       </div>
 
       <div data-fade class="mt-9">
-        <Button href="/destinations" variant="outline">See our destinations</Button>
+        <Button href={lp("/destinations")} variant="outline">{tr("See our destinations")}</Button>
       </div>
     </div>
   </div>

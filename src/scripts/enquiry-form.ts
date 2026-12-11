@@ -64,7 +64,7 @@ function init(form: HTMLFormElement): void {
       const subject = String(data.get("_subject") ?? "Enquiry");
       location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
       if (note) {
-        note.textContent = `Your email app should open with your enquiry ready to send. If it doesn't, email us at ${to}.`;
+        note.textContent = (form.dataset.msgEmailNote ?? "Your email app should open with your enquiry ready to send. If it doesn't, email us at {email}.").replace("{email}", to);
         note.hidden = false;
       }
       return;
@@ -72,7 +72,7 @@ function init(form: HTMLFormElement): void {
 
     if (submit) submit.disabled = true;
     const original = submit?.textContent ?? "";
-    if (submit) submit.textContent = "Sending...";
+    if (submit) submit.textContent = form.dataset.msgSending ?? "Sending...";
     try {
       const res = await fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } });
       if (!res.ok) throw new Error(String(res.status));

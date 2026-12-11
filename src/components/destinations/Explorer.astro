@@ -1,7 +1,7 @@
 ---
-import Button from "@/components/Button.astro";;
-import Placeholder from "@/components/Placeholder.astro";
-import { categories, destinations } from "@/data/destinations";
+import Button from "../Button.astro";
+import Placeholder from "../Placeholder.astro";
+import { categories, destinations } from "../../data/destinations";
 
 const first = destinations.find((d) => d.category === categories[0].id)!;
 const chip =

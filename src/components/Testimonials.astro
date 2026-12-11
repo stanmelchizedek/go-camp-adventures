@@ -1,5 +1,13 @@
 ---
-import { testimonials } from "@/data/content";
+import { getLang, localePath } from "../i18n/config";
+import { useTr } from "../i18n/t";
+import { getContent } from "../i18n/copy";
+
+const lang = getLang(Astro);
+const tr = useTr(Astro);
+const { testimonials } = getContent(lang);
+
+
 
 const arrow =
   "flex size-11 items-center justify-center rounded-full border border-dust/40 text-dust transition-colors hover:border-ochre hover:bg-ochre hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ochre disabled:pointer-events-none disabled:opacity-30";
@@ -19,7 +27,7 @@ const initials = (name: string) =>
   data-carousel
   role="region"
   aria-roledescription="carousel"
-  aria-label="Testimonials"
+  aria-label={tr("Testimonials")}
   class="grain relative overflow-hidden bg-terracotta py-20 text-dust md:py-28"
 >
   <!-- Sun glow and deep-earth shadow -->
@@ -37,12 +45,12 @@ const initials = (name: string) =>
       <div>
         <p class="flex items-center gap-3 text-sm font-medium text-ochre">
           <span aria-hidden="true" class="h-px w-8 bg-ochre"></span>
-          Testimonials
+          {tr("Testimonials")}
         </p>
         <h2 class="mt-4 max-w-2xl font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
-          What everyone has to{" "}
+          {tr("What everyone has to")}{" "}
           <span class="relative inline-block whitespace-nowrap">
-           say about us
+           {tr("say about us")}
             <svg
               aria-hidden="true"
               viewBox="0 0 220 14"
@@ -62,10 +70,10 @@ const initials = (name: string) =>
       </div>
 
       <div class="flex gap-2">
-        <button type="button" data-prev aria-label="Previous testimonial" class={arrow}>
+        <button type="button" data-prev aria-label={tr("Previous testimonial")} class={arrow}>
           <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2"><path d="m15 5-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
-        <button type="button" data-next aria-label="Next testimonial" class={arrow}>
+        <button type="button" data-next aria-label={tr("Next testimonial")} class={arrow}>
           <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2"><path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
       </div>
@@ -77,7 +85,7 @@ const initials = (name: string) =>
   <ul
     data-track
     tabindex="0"
-    aria-label="Testimonial list"
+    aria-label={tr("Testimonial list")}
     class="relative z-10 mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-10 pt-6 outline-none [padding-inline:var(--gutter,1.5rem)] [scroll-padding-inline:var(--gutter,1.5rem)] [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-ochre/70 [&::-webkit-scrollbar]:hidden"
   >
     {

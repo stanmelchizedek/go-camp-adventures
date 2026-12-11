@@ -1,7 +1,15 @@
 ---
 import Button from "./Button.astro";
-import { destinations } from "@/data/content";
+
 import { Image } from "astro:assets";
+import { getLang, localePath } from "../i18n/config";
+import { useTr } from "../i18n/t";
+import { getContent } from "../i18n/copy";
+
+const lang = getLang(Astro);
+const tr = useTr(Astro);
+const { destinations } = getContent(lang);
+
 
 const arrow =
   "flex size-11 items-center justify-center rounded-full border border-dust/30 text-dust transition-colors hover:border-ochre hover:bg-ochre hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ochre disabled:pointer-events-none disabled:opacity-30";
@@ -13,7 +21,7 @@ const arrow =
   data-destinations
   role="region"
   aria-roledescription="carousel"
-  aria-label="Destinations"
+  aria-label={tr("Destinations")}
   class="grain relative overflow-hidden bg-bark py-20 text-dust md:py-28"
 >
   <!-- Late-afternoon glow -->
@@ -32,23 +40,23 @@ const arrow =
       <div>
         <p class="flex items-center gap-3 text-sm font-medium text-ochre">
           <span aria-hidden="true" class="h-px w-8 bg-ochre"></span>
-          Destinations
+          {tr("Destinations")}
         </p>
         <h2 class="mt-4 max-w-2xl font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
-          Variety of destinations we know at heart
+          {tr("Variety of destinations we know at heart")}
         </h2>
       </div>
 
       <div class="flex items-center gap-3">
         <div class="flex gap-2">
-          <button type="button" data-prev aria-label="Previous destinations" class={arrow}>
+          <button type="button" data-prev aria-label={tr("Previous destinations")} class={arrow}>
             <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2"><path d="m15 5-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </button>
-          <button type="button" data-next aria-label="Next destinations" class={arrow}>
+          <button type="button" data-next aria-label={tr("Next destinations")} class={arrow}>
             <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2"><path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </button>
         </div>
-        <Button href="#" variant="outline-light" class="hidden sm:inline-flex">All destinations</Button>
+        <Button href="#" variant="outline-light" class="hidden sm:inline-flex">{tr("All destinations")}</Button>
       </div>
     </div>
   </div>
@@ -56,7 +64,7 @@ const arrow =
   <ul
     data-track
     tabindex="0"
-    aria-label="Destination list"
+    aria-label={tr("Destination list")}
     class="bleed-pad relative z-10 mt-12 flex cursor-grab snap-x snap-mandatory gap-4 overflow-x-auto pb-14 outline-none scrollbar-none focus-visible:ring-2 focus-visible:ring-ochre/70 [&::-webkit-scrollbar]:hidden"
   >
     {

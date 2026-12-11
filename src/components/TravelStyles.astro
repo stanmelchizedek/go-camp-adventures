@@ -1,7 +1,15 @@
 ---
 import Placeholder from "./Placeholder.astro";
 import { Image } from "astro:assets";
-import { travelStyles } from "@/data/content";
+import { getLang, localePath } from "../i18n/config";
+import { useTr } from "../i18n/t";
+import { getContent } from "../i18n/copy";
+
+const lang = getLang(Astro);
+const tr = useTr(Astro);
+const { travelStyles } = getContent(lang);
+
+
 
 const total = String(travelStyles.length).padStart(2, "0");
 ---
@@ -72,14 +80,14 @@ const total = String(travelStyles.length).padStart(2, "0");
       <div data-head>
         <p class="flex items-center gap-3 text-sm font-medium text-terracotta">
           <span aria-hidden="true" class="h-px w-8 bg-terracotta"></span>
-          Ways to travel
+          {tr("Ways to travel")}
         </p>
         <h2
           class="mt-4 max-w-lg font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl"
         >
-          Choose your style to
+          {tr("Choose your style to")}
           <span class="relative inline-block whitespace-nowrap text-terracotta">
-            fulfil your dreams
+            {tr("fulfil your dreams")}
             <svg
               aria-hidden="true"
               viewBox="0 0 220 14"

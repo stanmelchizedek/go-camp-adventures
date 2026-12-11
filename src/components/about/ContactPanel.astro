@@ -1,10 +1,18 @@
 ---
-import Button from "@/components/Button.astro";
+import Button from "../Button.astro";
 import { Image } from "astro:assets";
-import { contactPanel } from "@/data/about";
+import { getLang, localePath } from "../../i18n/config";
+import { useTr } from "../../i18n/t";
+import { getAbout } from "../../i18n/copy";
+
+const lang = getLang(Astro);
+const tr = useTr(Astro);
+const { contactPanel } = getAbout(lang);
+
+
 
 // Swap for your own photo. A local import is best:
-//   import bg from "@/assets/contact-bg.jpg";
+//   import bg from "../../assets/contact-bg.jpg";
 const bg =
   "https://images.unsplash.com/photo-1627394678482-833a3d8d10f5?q=80&w=2354&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
 
@@ -14,7 +22,7 @@ const head = titleWords.slice(0, -1).join(" ");
 const tail = titleWords[titleWords.length - 1];
 ---
 
-<section id="plan" class="pb-20 md:pb-28" data-panel>
+<section id="plan" class="pb-20 md:pb-28" data-panel data-i18n={JSON.stringify({ copied: tr("Email address copied"), unavailable: tr("Copy is not available in this browser") })}>
   <div class="wrap">
     <div
       data-dark
@@ -95,8 +103,8 @@ const tail = titleWords[titleWords.length - 1];
       </h2>
 
       <div data-fade class="mt-9 flex flex-wrap items-center justify-center gap-3">
-        <Button href={`tel:${contactPanel.phone}`} variant="light" class="px-6 py-3">Call us</Button>
-        <Button href={contactPanel.formHref} variant="outline-light" class="px-6 py-3">Contact form</Button>
+        <Button href={`tel:${contactPanel.phone}`} variant="light" class="px-6 py-3">{tr("Call us")}</Button>
+        <Button href={contactPanel.formHref} variant="outline-light" class="px-6 py-3">{tr("Contact form")}</Button>
       </div>
 
       <!-- Email, location and a copy shortcut -->
@@ -119,7 +127,7 @@ const tail = titleWords[titleWords.length - 1];
           <button
             type="button"
             data-copy={contactPanel.email}
-            aria-label="Copy email address"
+            aria-label={tr("Copy email address")}
             class="flex size-8 items-center justify-center rounded-full outline-none transition-colors hover:bg-dust/15 focus-visible:ring-2 focus-visible:ring-ochre/80"
           >
             <svg data-copy-icon viewBox="0 0 24 24" aria-hidden="true" class="size-4 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round">
@@ -167,20 +175,22 @@ const tail = titleWords[titleWords.length - 1];
     const status = root.querySelector<HTMLElement>("[data-copy-status]");
     if (!card) return;
 
+    const words = JSON.parse(root.dataset.i18n ?? "{}") as Record<string, string>;
+
     // Copy email works with or without motion
     copyBtn?.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(copyBtn.dataset.copy ?? "");
         copyIcon?.classList.add("hidden");
         checkIcon?.classList.remove("hidden");
-        if (status) status.textContent = "Email address copied";
+        if (status) status.textContent = words.copied ?? "Email address copied";
         setTimeout(() => {
           copyIcon?.classList.remove("hidden");
           checkIcon?.classList.add("hidden");
           if (status) status.textContent = "";
         }, 2000);
       } catch {
-        if (status) status.textContent = "Copy is not available in this browser";
+        if (status) status.textContent = words.unavailable ?? "Copy is not available in this browser";
       }
     });
 

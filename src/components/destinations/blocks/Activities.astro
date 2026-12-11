@@ -1,9 +1,12 @@
 ---
 // Activities that happen throughout the trip (day-specific ones go on each day instead)
 import BlockShell from "./BlockShell.astro";
-import Placeholder from "@/components/Placeholder.astro";
-import { wpEnabled } from "@/lib/wordpress";
-import type { ActivitiesBlock } from "@/lib/types";
+import Placeholder from "../../Placeholder.astro";
+import { wpEnabled } from "../../../lib/wordpress";
+import type { ActivitiesBlock } from "../../../lib/types";
+import { useTr } from "../../../i18n/t";
+
+const tr = useTr(Astro);
 
 interface Props {
   block: ActivitiesBlock;
@@ -11,25 +14,34 @@ interface Props {
 const { block } = Astro.props;
 ---
 
-<BlockShell heading={block.heading ?? "Activities on this trip"} background={block.background} id="activities">
-  {block.intro && <p class="mb-8 max-w-2xl text-lg leading-relaxed text-moss">{block.intro}</p>}
-  <ul class="grid gap-x-6 gap-y-10 sm:grid-cols-2">
+<BlockShell heading={block.heading ?? tr("Activities on this trip")} background={block.background} id="activities">
+  {block.intro && <p class="mb-8 max-w-2xl border-l-2 border-ochre pl-5 text-lg leading-relaxed text-moss text-pretty">{block.intro}</p>}
+  <ul class="grid gap-5 sm:grid-cols-2 lg:gap-6">
     {
       block.items.map((a, i) => (
-        <li>
-          <article class:list={[!a.image && wpEnabled && "border-t border-ink pt-5"]}>
-            {/* With no photo yet (local data) show a grey placeholder so the layout is visible */}
+        <li data-reveal class="flex">
+          <article class="group flex w-full flex-col overflow-hidden rounded-lg bg-sand/50 transition-[transform,background-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:bg-sand hover:shadow-[0_18px_40px_-22px_rgb(58_40_28/0.45)] motion-reduce:transition-none">
+            {/* With no photo yet (local data) show a placeholder so the layout is visible */}
             {(a.image || !wpEnabled) && (
-              <div class="mb-4 aspect-[16/10] overflow-hidden rounded-sm">
-                <Placeholder src={a.image?.src} alt={a.image?.alt} tone={i} />
+              <div class="relative aspect-16/10 overflow-hidden bg-clay">
+                <div class="size-full transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none">
+                  <Placeholder src={a.image?.src} alt={a.image?.alt} tone={i} />
+                </div>
+                <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-linear-to-t from-bark/40 via-transparent to-ochre/10"></div>
+                {a.duration && (
+                  <span class="absolute bottom-3 left-3 rounded-full bg-dust/90 px-3 py-1 text-xs font-medium text-ink backdrop-blur-sm">{a.duration}</span>
+                )}
               </div>
             )}
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h3 class="font-display text-2xl font-medium">{a.name}</h3>
-              {a.optional && <span class="rounded-full border border-ink/25 px-2.5 py-0.5 text-xs">Optional</span>}
+            <div class="flex flex-1 flex-col p-5 md:p-6">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h3 class="font-display text-2xl font-medium leading-snug text-balance">{a.name}</h3>
+                {a.optional && <span class="rounded-full bg-ochre px-2.5 py-0.5 text-xs font-medium text-ink">{tr("Optional")}</span>}
+              </div>
+              {/* When there is no photo, the duration sits in the text instead of on the image */}
+              {a.duration && !(a.image || !wpEnabled) && <p class="mt-1 text-sm text-terracotta">{a.duration}</p>}
+              {a.text && <p class="mt-2 leading-relaxed text-moss text-pretty">{a.text}</p>}
             </div>
-            {a.duration && <p class="mt-1 text-sm text-moss">{a.duration}</p>}
-            {a.text && <p class="mt-2 leading-relaxed text-moss">{a.text}</p>}
           </article>
         </li>
       ))

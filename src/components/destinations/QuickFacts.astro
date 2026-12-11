@@ -1,4 +1,8 @@
 ---
+import { useTr } from "../../i18n/t";
+
+const tr = useTr(Astro);
+
 interface Props {
   type: string;
   bestTime?: string;
@@ -11,13 +15,13 @@ const { type, bestTime, facts = [] } = Astro.props;
   <div class="wrap">
     <dl class="grid gap-x-8 gap-y-6 border-y border-ink py-6 sm:grid-cols-2 lg:grid-cols-4">
       <div>
-        <dt class="text-sm text-moss">Type</dt>
+        <dt class="text-sm text-moss">{tr("Type")}</dt>
         <dd class="mt-1 text-lg font-medium">{type}</dd>
       </div>
       {
         bestTime && (
           <div class="lg:col-span-2">
-            <dt class="text-sm text-moss">Best time to go</dt>
+            <dt class="text-sm text-moss">{tr("Best time to go")}</dt>
             <dd class="mt-1 text-lg">{bestTime}</dd>
           </div>
         )

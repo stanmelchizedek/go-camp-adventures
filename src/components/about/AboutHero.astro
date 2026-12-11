@@ -1,6 +1,14 @@
 ---
 import { Image } from "astro:assets";
-import { aboutHero } from "@/data/about";
+import { getLang, localePath } from "../../i18n/config";
+import { useTr } from "../../i18n/t";
+import { getAbout } from "../../i18n/copy";
+
+const lang = getLang(Astro);
+const tr = useTr(Astro);
+const { aboutHero } = getAbout(lang);
+
+
 
 const words = aboutHero.title.split(/\s+/);
 const lastIndex = words.length - 1;
@@ -114,7 +122,7 @@ const lastIndex = words.length - 1;
             <path id="about-hero-badge" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
           </defs>
           <text class="fill-current text-[10.5px] font-medium uppercase tracking-[0.22em]">
-            <textPath href="#about-hero-badge">Small groups • Local guides • Arusha •</textPath>
+            <textPath href="#about-hero-badge">{tr("Small groups • Local guides • Arusha •")}</textPath>
           </text>
         </svg>
         <svg

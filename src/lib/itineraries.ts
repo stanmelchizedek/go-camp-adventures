@@ -1,11 +1,15 @@
 // Itineraries come from WordPress (custom post type "itinerary") when WP_URL is set,
 // otherwise from the local list in src/data/itineraries.ts
-import { itineraries as local, itineraryCategories, type ItineraryCategoryId } from "@/data/itineraries";
-import { priceTiers } from "@/data/accommodations";
+import { itineraryCategories, type ItineraryCategoryId } from "../data/itineraries";
+import { priceTiers } from "../data/accommodations";
 import type { Block, ItineraryPage } from "./types";
 import { type IdMaps, type WPPost, esc, featured, isObj, lines, list, slugsFrom, str, toBlocks } from "./acf";
 import { decode, fetchAll, stripTags, wpEnabled } from "./wordpress";
 import { getIdMaps } from "./idmaps";
+import { getItinerariesCopy } from "../i18n/copy";
+import { defaultLang, type Lang } from "../i18n/config";
+import type { Translate } from "../i18n/t";
+import { postsForLang } from "./translations";
 
 const validCategory = (v: unknown): ItineraryCategoryId =>
   itineraryCategories.some((c) => c.id === v) ? (v as ItineraryCategoryId) : "safari";
@@ -41,45 +45,49 @@ function normalize(post: WPPost, maps: IdMaps): ItineraryPage {
   };
 }
 
-async function load(): Promise<ItineraryPage[]> {
-  if (!wpEnabled) return local;
+async function load(lang: Lang): Promise<ItineraryPage[]> {
+  if (!wpEnabled) return getItinerariesCopy(lang).itineraries;
   try {
     const [posts, maps] = await Promise.all([
       fetchAll<WPPost>("itineraries", { _embed: 1, orderby: "menu_order", order: "asc" }),
       getIdMaps(),
     ]);
-    return posts.map((p) => normalize(p, maps));
+    return postsForLang(posts, lang).map((p) => normalize(p, maps));
   } catch (e) {
     if (import.meta.env.DEV) {
       console.warn(`[wordpress] ${(e as Error).message}\n  Showing the local placeholder data instead.`);
-      return local;
+      return getItinerariesCopy(lang).itineraries;
     }
     throw e; // a production build should fail rather than publish placeholder content
   }
 }
 
-let cache: Promise<ItineraryPage[]> | undefined;
+const caches = new Map<Lang, Promise<ItineraryPage[]>>();
 
 /** All itineraries. Cached for the build; refetched on every request in dev. */
-export function getItineraries(): Promise<ItineraryPage[]> {
-  if (import.meta.env.DEV) return load();
-  cache ??= load();
-  return cache;
+export function getItineraries(lang: Lang = defaultLang): Promise<ItineraryPage[]> {
+  if (import.meta.env.DEV) return load(lang);
+  let cached = caches.get(lang);
+  if (!cached) {
+    cached = load(lang);
+    caches.set(lang, cached);
+  }
+  return cached;
 }
 
 /** Used when an editor hasn't added any blocks */
-export function defaultItineraryBlocks(t: ItineraryPage): Block[] {
+export function defaultItineraryBlocks(t: ItineraryPage, tr: Translate = (s) => s): Block[] {
   const stays = t.accommodations ?? [];
   const blocks: Block[] = [
-    { type: "text", heading: "About this trip", html: t.contentHtml ?? `<p>${esc(t.summary)}</p>` },
+    { type: "text", heading: tr("About this trip"), html: t.contentHtml ?? `<p>${esc(t.summary)}</p>` },
   ];
-  if (t.highlights.length) blocks.push({ type: "highlights", heading: "Highlights", items: t.highlights });
+  if (t.highlights.length) blocks.push({ type: "highlights", heading: tr("Highlights"), items: t.highlights });
   if (!wpEnabled) {
     // Placeholder structure so you can see the layout before real content exists.
     // An empty image src shows a grey placeholder photo.
     blocks.push({
       type: "activities",
-      heading: "Activities on this trip",
+      heading: tr("Activities on this trip"),
       intro: "[Add: the activities that happen throughout the trip.]",
       items: [
         { name: "[Activity name]", text: "[Describe it.]", duration: "[Duration]" },
@@ -89,7 +97,7 @@ export function defaultItineraryBlocks(t: ItineraryPage): Block[] {
     });
     blocks.push({
       type: "itinerary",
-      heading: "Day by day",
+      heading: tr("Day by day"),
       days: Array.from({ length: t.days }, (_, i) => ({
         title: "[Day title]",
         html: "<p>[Describe the day.]</p>",
@@ -100,7 +108,7 @@ export function defaultItineraryBlocks(t: ItineraryPage): Block[] {
     });
     blocks.push({
       type: "pricing",
-      heading: "Prices per person",
+      heading: tr("Prices per person"),
       intro: "[Add: what the prices include and how group size changes the price.]",
       note: "[Add: currency, how long the prices are valid and what is not included.]",
       tiers: priceTiers.map((tier) => ({ id: tier.id, label: tier.label, summary: `[Describe the ${tier.label.toLowerCase()} style]` })),
@@ -110,11 +118,11 @@ export function defaultItineraryBlocks(t: ItineraryPage): Block[] {
       })),
     });
   }
-  if (stays.length) blocks.push({ type: "accommodation", heading: "Where you'll stay" });
+  if (stays.length) blocks.push({ type: "accommodation", heading: tr("Where you'll stay") });
   if (!wpEnabled) {
     blocks.push({
       type: "inclusions",
-      heading: "What's included",
+      heading: tr("What's included"),
       included: ["[Accommodation]", "[Meals]", "[Park fees and transport]", "[Local guide]"],
       excluded: ["[International flights]", "[Travel insurance]"],
     });

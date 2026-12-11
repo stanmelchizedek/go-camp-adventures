@@ -1,7 +1,9 @@
 ---
-import "@/styles/global.css";
+import "../styles/global.css";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/figtree";
+import { defaultLang, getLang, locales, switchLocalePath } from "../i18n/config";
+import { useTr } from "../i18n/t";
 
 interface Props {
   title: string;
@@ -9,10 +11,15 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+
+const lang = getLang(Astro);
+const tr = useTr(Astro);
+const path = Astro.url.pathname;
+const origin = Astro.site; // set in astro.config.mjs
 ---
 
 <!doctype html>
-<html lang="en" class="motion-safe:scroll-smooth">
+<html lang={lang} class="motion-safe:scroll-smooth">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -20,13 +27,19 @@ const { title, description } = Astro.props;
     {description && <meta name="description" content={description} />}
     <link rel="icon" type="image/png" href="/logo.png" />
     <meta name="theme-color" content="#16221d" />
+    {origin && <link rel="canonical" href={new URL(path, origin).href} />}
+    {
+      origin &&
+        locales.map((code) => <link rel="alternate" hreflang={code} href={new URL(switchLocalePath(path, code), origin).href} />)
+    }
+    {origin && <link rel="alternate" hreflang="x-default" href={new URL(switchLocalePath(path, defaultLang), origin).href} />}
   </head>
   <body class="min-h-svh bg-dust text-ink">
     <a
       href="#main"
       class="sr-only rounded-full bg-ink px-4 py-2 text-dust focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50"
     >
-      Skip to content
+      {tr("Skip to content")}
     </a>
     <slot />
   </body>

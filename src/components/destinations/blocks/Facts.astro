@@ -1,6 +1,6 @@
 ---
 import BlockShell from "./BlockShell.astro";
-import type { FactsBlock } from "@/lib/types";
+import type { FactsBlock } from "../../../lib/types";
 
 interface Props {
   block: FactsBlock;
@@ -9,12 +9,18 @@ const { block } = Astro.props;
 ---
 
 <BlockShell heading={block.heading} background={block.background}>
-  <dl class="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+  <dl class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
     {
       block.items.map((f) => (
-        <div class="border-t border-ink pt-4">
-          <dt class="text-sm text-moss">{f.label}</dt>
-          <dd class="mt-1 font-display text-2xl font-medium">{f.value}</dd>
+        <div data-reveal>
+          <div class="group relative h-full overflow-hidden rounded-lg bg-sand/60 p-5 transition-colors duration-300 hover:bg-sand md:p-6">
+            <span aria-hidden="true" class="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-terracotta transition-transform duration-500 ease-out group-hover:scale-x-100 motion-reduce:transition-none"></span>
+            <dt class="flex items-center gap-2 text-sm text-moss">
+              <span aria-hidden="true" class="size-1.5 rounded-full bg-terracotta transition-transform duration-300 group-hover:scale-150"></span>
+              {f.label}
+            </dt>
+            <dd class="mt-2 font-display text-2xl font-medium leading-tight text-balance">{f.value}</dd>
+          </div>
         </div>
       ))
     }

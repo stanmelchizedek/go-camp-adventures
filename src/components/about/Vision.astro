@@ -1,5 +1,11 @@
 ---
-import { vision } from "@/data/about";
+import { getLang, localePath } from "../../i18n/config";
+import { getAbout } from "../../i18n/copy";
+
+const lang = getLang(Astro);
+const { vision } = getAbout(lang);
+
+
 
 const words = vision.statement.split(/\s+/);
 const lastIndex = words.length - 1;

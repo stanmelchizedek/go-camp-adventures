@@ -1,14 +1,31 @@
 ---
-import BlockShell from "./BlockShell.astro";
-import RichText from "./RichText.astro";
-import type { TextBlock } from "@/lib/types";
-
+// Styles HTML that comes from the WordPress editor (trusted content)
 interface Props {
-  block: TextBlock;
+  html: string;
 }
-const { block } = Astro.props;
+const { html } = Astro.props;
 ---
 
-<BlockShell heading={block.heading} background={block.background}>
-  <RichText html={block.html} />
-</BlockShell>
+<div class="rich" set:html={html} />
+
+<style is:global>
+  .rich { font-size: 1.125rem; line-height: 1.7; color: var(--color-moss); max-width: 44rem; }
+  .rich > * + * { margin-top: 1.1em; }
+  .rich h2, .rich h3, .rich h4 { font-family: var(--font-display); color: var(--color-ink); font-weight: 500; line-height: 1.15; letter-spacing: -0.01em; margin-top: 1.8em; }
+  .rich h2 { font-size: 1.875rem; }
+  .rich h3 { font-size: 1.5rem; }
+  .rich h4 { font-size: 1.25rem; }
+  .rich a { color: var(--color-terracotta); text-decoration: underline; text-decoration-color: var(--color-ochre); text-decoration-thickness: 2px; text-underline-offset: 4px; transition: color .2s, text-decoration-color .2s; }
+  .rich a:hover { color: var(--color-bark); text-decoration-color: var(--color-terracotta); }
+  .rich strong { color: var(--color-ink); font-weight: 600; }
+  .rich ul, .rich ol { padding-left: 1.4em; }
+  .rich ul { list-style: disc; }
+  .rich ol { list-style: decimal; }
+  .rich li + li { margin-top: 0.4em; }
+  .rich li::marker { color: var(--color-terracotta); }
+  .rich img { border-radius: 0.5rem; height: auto; max-width: 100%; }
+  .rich figure { margin: 0; }
+  .rich figcaption { font-size: 0.875rem; margin-top: 0.5em; }
+  .rich blockquote { border-left: 3px solid var(--color-ochre); background: color-mix(in srgb, var(--color-sand) 50%, transparent); border-radius: 0 0.5rem 0.5rem 0; padding: 0.9em 1.2em; color: var(--color-ink); font-family: var(--font-display); font-size: 1.25rem; line-height: 1.4; }
+  .rich hr { border: 0; height: 1px; background: color-mix(in srgb, var(--color-bark) 15%, transparent); margin-block: 2em; }
+</style>

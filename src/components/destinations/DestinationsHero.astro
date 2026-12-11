@@ -1,5 +1,11 @@
 ---
-import { destinationsHero, getCategory } from "@/data/destinations";
+import { getLang, localePath } from "../../i18n/config";
+import { getDestinationsCopy } from "../../i18n/copy";
+
+const lang = getLang(Astro);
+const { destinationsHero, getCategory } = getDestinationsCopy(lang);
+
+
 
 const words = destinationsHero.title.split(/\s+/);
 const lastIndex = words.length - 1;

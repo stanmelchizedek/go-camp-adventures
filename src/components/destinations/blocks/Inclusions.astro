@@ -1,6 +1,9 @@
 ---
 import BlockShell from "./BlockShell.astro";
-import type { InclusionsBlock } from "@/lib/types";
+import type { InclusionsBlock } from "../../../lib/types";
+import { useTr } from "../../../i18n/t";
+
+const tr = useTr(Astro);
 
 interface Props {
   block: InclusionsBlock;
@@ -9,18 +12,18 @@ const { block } = Astro.props;
 ---
 
 <BlockShell heading={block.heading} background={block.background}>
-  <div class="grid gap-10 md:grid-cols-2">
+  <div class="grid gap-5 md:grid-cols-2 md:gap-6">
     {
       block.included.length > 0 && (
-        <div>
-          <h3 class="font-display text-xl font-medium">Included</h3>
-          <ul class="mt-4 space-y-3">
+        <div data-reveal class="rounded-lg bg-sand/60 p-6 md:p-8">
+          <h3 class="font-display text-2xl font-medium">{tr("Included")}</h3>
+          <ul class="mt-5 space-y-3">
             {block.included.map((item) => (
               <li class="flex gap-3">
-                <svg viewBox="0 0 24 24" aria-hidden="true" class="mt-1 size-4 shrink-0 fill-none stroke-tanzanite stroke-[2.5]" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m5 12 5 5L20 7" />
-                </svg>
-                {item}
+                <span aria-hidden="true" class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-acacia/15 text-acacia">
+                  <svg viewBox="0 0 24 24" class="size-3.5 fill-none stroke-current stroke-[2.5]" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7" /></svg>
+                </span>
+                <span class="text-pretty">{item}</span>
               </li>
             ))}
           </ul>
@@ -29,15 +32,15 @@ const { block } = Astro.props;
     }
     {
       block.excluded.length > 0 && (
-        <div>
-          <h3 class="font-display text-xl font-medium">Not included</h3>
-          <ul class="mt-4 space-y-3 text-moss">
+        <div data-reveal class="rounded-lg bg-dust p-6 ring-1 ring-bark/10 md:p-8">
+          <h3 class="font-display text-2xl font-medium">{tr("Not included")}</h3>
+          <ul class="mt-5 space-y-3 text-moss">
             {block.excluded.map((item) => (
               <li class="flex gap-3">
-                <svg viewBox="0 0 24 24" aria-hidden="true" class="mt-1 size-4 shrink-0 fill-none stroke-current stroke-[2.5]" stroke-linecap="round">
-                  <path d="m6 6 12 12M18 6 6 18" />
-                </svg>
-                {item}
+                <span aria-hidden="true" class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-terracotta/10 text-terracotta">
+                  <svg viewBox="0 0 24 24" class="size-3.5 fill-none stroke-current stroke-[2.5]" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                </span>
+                <span class="text-pretty">{item}</span>
               </li>
             ))}
           </ul>

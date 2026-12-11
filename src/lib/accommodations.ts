@@ -1,10 +1,13 @@
 // Accommodations come from WordPress (custom post type "accommodation") when WP_URL is set,
 // otherwise from the local list in src/data/accommodations.ts
-import { accommodations as local, priceTiers, type TierId } from "@/data/accommodations";
+import { accommodations as local, priceTiers, type TierId } from "../data/accommodations";
 import type { AccommodationPage, Block } from "./types";
 import { type IdMaps, type WPPost, esc, featured, images, isObj, lines, list, str, toBlocks } from "./acf";
 import { decode, fetchAll, stripTags, wpEnabled } from "./wordpress";
 import { getIdMaps } from "./idmaps";
+import { defaultLang, type Lang } from "../i18n/config";
+import type { Translate } from "../i18n/t";
+import { postsForLang } from "./translations";
 
 const validTier = (v: unknown): TierId => (priceTiers.some((t) => t.id === v) ? (v as TierId) : "mid");
 
@@ -34,36 +37,40 @@ function normalize(post: WPPost, maps: IdMaps): AccommodationPage {
   };
 }
 
-async function load(): Promise<AccommodationPage[]> {
+async function load(lang: Lang): Promise<AccommodationPage[]> {
   if (!wpEnabled) return local;
   try {
     const [posts, maps] = await Promise.all([
       fetchAll<WPPost>("accommodations", { _embed: 1, orderby: "menu_order", order: "asc" }),
       getIdMaps(),
     ]);
-    return posts.map((p) => normalize(p, maps));
+    return postsForLang(posts, lang).map((p) => normalize(p, maps));
   } catch (e) {
     console.warn(`[wordpress] Could not load accommodations: ${(e as Error).message}`);
     return import.meta.env.DEV ? local : [];
   }
 }
 
-let cache: Promise<AccommodationPage[]> | undefined;
+const caches = new Map<Lang, Promise<AccommodationPage[]>>();
 
 /** All accommodations. Cached for the build; refetched on every request in dev. */
-export function getAccommodations(): Promise<AccommodationPage[]> {
-  if (import.meta.env.DEV) return load();
-  cache ??= load();
-  return cache;
+export function getAccommodations(lang: Lang = defaultLang): Promise<AccommodationPage[]> {
+  if (import.meta.env.DEV) return load(lang);
+  let cached = caches.get(lang);
+  if (!cached) {
+    cached = load(lang);
+    caches.set(lang, cached);
+  }
+  return cached;
 }
 
 /** Used when an editor hasn't added any blocks */
-export function defaultAccommodationBlocks(a: AccommodationPage): Block[] {
+export function defaultAccommodationBlocks(a: AccommodationPage, tr: Translate = (s) => s): Block[] {
   const blocks: Block[] = [
-    { type: "text", heading: `About ${a.name}`, html: a.contentHtml ?? `<p>${esc(a.summary)}</p>` },
+    { type: "text", heading: tr("About {name}", { name: a.name }), html: a.contentHtml ?? `<p>${esc(a.summary)}</p>` },
   ];
-  if (a.amenities.length) blocks.push({ type: "highlights", heading: "What to expect", items: a.amenities, background: "tinted" });
+  if (a.amenities.length) blocks.push({ type: "highlights", heading: tr("What to expect"), items: a.amenities, background: "tinted" });
   // Gallery: real photos from the second one on (the first is the hero), or placeholders while using local data
-  if (a.images.length > 1 || !wpEnabled) blocks.push({ type: "gallery", heading: "Photos", images: a.images });
+  if (a.images.length > 1 || !wpEnabled) blocks.push({ type: "gallery", heading: tr("Photos"), images: a.images });
   return blocks;
 }

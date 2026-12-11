@@ -1,6 +1,6 @@
 // Helpers that turn WordPress + custom-fields JSON into the shapes the site uses.
 // Shared by destinations and itineraries.
-import { priceTiers, type TierId } from "@/data/accommodations";
+import { priceTiers, type TierId } from "../data/accommodations";
 import type { Activity, Background, Block, Img } from "./types";
 
 export type Obj = Record<string, unknown>;

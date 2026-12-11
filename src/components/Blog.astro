@@ -3,7 +3,13 @@ import SectionHead from "./SectionHead.astro";
 import Button from "./Button.astro";
 import Placeholder from "./Placeholder.astro";
 import { Image } from "astro:assets";
-import { posts } from "@/data/content";
+import { getLang, localePath } from "../i18n/config";
+import { useTr } from "../i18n/t";
+import { getContent } from "../i18n/copy";
+
+const lang = getLang(Astro);
+const tr = useTr(Astro);
+const { posts } = getContent(lang);
 ---
 
 <section id="blog" class="relative overflow-hidden py-20 md:py-28" data-blog>
@@ -14,8 +20,8 @@ import { posts } from "@/data/content";
   ></div>
 
   <div class="wrap relative">
-    <SectionHead label="Blog" title="Notes from the road">
-      <Button href="#" variant="outline">See more</Button>
+    <SectionHead label={tr("Blog")} title={tr("Notes from the road")}>
+      <Button href="#" variant="outline">{tr("See more")}</Button>
     </SectionHead>
 
     <ul class="mt-12 grid gap-12 md:grid-cols-3 md:gap-6 lg:gap-8">
@@ -65,7 +71,7 @@ import { posts } from "@/data/content";
                 {i === 0 && (
                   <span class="absolute bottom-4 left-4 hidden items-center gap-2 rounded-full bg-dust/90 px-3 py-1 text-xs font-medium text-ink backdrop-blur-sm md:inline-flex">
                     <span aria-hidden="true" class="size-1.5 rounded-full bg-terracotta"></span>
-                    Latest story
+                    {tr("Latest story")}
                   </span>
                 )}
               </div>
@@ -96,7 +102,7 @@ import { posts } from "@/data/content";
               </p>
 
               <span class="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-medium text-terracotta">
-                Read story
+                {tr("Read story")}
                 <span
                   aria-hidden="true"
                   class="flex size-8 items-center justify-center rounded-full bg-terracotta/10 transition-colors duration-300 group-hover:bg-terracotta group-hover:text-dust group-focus-visible:bg-terracotta group-focus-visible:text-dust"

@@ -2,7 +2,10 @@
 // Price per person by group size (rows) and travel style (columns).
 // A table on larger screens, one card per style on phones.
 import BlockShell from "./BlockShell.astro";
-import type { PricingBlock } from "@/lib/types";
+import type { PricingBlock } from "../../../lib/types";
+import { useTr } from "../../../i18n/t";
+
+const tr = useTr(Astro);
 
 interface Props {
   block: PricingBlock;
@@ -10,21 +13,21 @@ interface Props {
 const { block } = Astro.props;
 ---
 
-<BlockShell heading={block.heading ?? "Prices per person"} background={block.background} id="pricing">
-  {block.intro && <p class="mb-8 max-w-2xl text-lg leading-relaxed text-moss">{block.intro}</p>}
+<BlockShell heading={block.heading ?? tr("Prices per person")} background={block.background} id="pricing">
+  {block.intro && <p class="mb-8 max-w-2xl text-lg leading-relaxed text-moss text-pretty">{block.intro}</p>}
 
   {
     block.rows.length > 0 && block.tiers.length > 0 && (
       <>
-        <div class="hidden overflow-x-auto md:block">
+        <div data-reveal class="hidden overflow-x-auto rounded-lg bg-dust ring-1 ring-bark/10 md:block">
           <table class="w-full border-collapse text-left">
-            <caption class="sr-only">Price per person by group size and travel style</caption>
+            <caption class="sr-only">{tr("Price per person by group size and travel style")}</caption>
             <thead>
-              <tr>
-                <th scope="col" class="p-3 align-bottom text-sm font-normal text-moss">Group size</th>
+              <tr class="bg-sand/70">
+                <th scope="col" class="p-4 align-bottom text-sm font-normal text-moss">{tr("Group size")}</th>
                 {block.tiers.map((t) => (
-                  <th scope="col" class="border-b border-ink p-3 align-bottom">
-                    <span class="block font-display text-xl font-medium">{t.label}</span>
+                  <th scope="col" class="p-4 align-bottom">
+                    <span class="block font-display text-xl font-medium">{tr(t.label)}</span>
                     {t.summary && <span class="mt-1 block text-sm font-normal text-moss">{t.summary}</span>}
                   </th>
                 ))}
@@ -32,10 +35,10 @@ const { block } = Astro.props;
             </thead>
             <tbody>
               {block.rows.map((r) => (
-                <tr class="border-b border-ink/15">
-                  <th scope="row" class="p-3 font-medium">{r.label}</th>
+                <tr class="border-t border-bark/10 transition-colors duration-200 hover:bg-sand/40">
+                  <th scope="row" class="p-4 font-medium">{r.label}</th>
                   {block.tiers.map((t) => (
-                    <td class="p-3 font-display text-xl font-medium">{r.prices[t.id] ?? "–"}</td>
+                    <td class="p-4 font-display text-xl font-medium tabular-nums text-terracotta">{r.prices[t.id] ?? "–"}</td>
                   ))}
                 </tr>
               ))}
@@ -45,14 +48,15 @@ const { block } = Astro.props;
 
         <ul class="space-y-4 md:hidden">
           {block.tiers.map((t) => (
-            <li class="border border-ink p-5">
-              <h3 class="font-display text-xl font-medium">{t.label}</h3>
+            <li data-reveal class="relative overflow-hidden rounded-lg bg-sand/60 p-5">
+              <span aria-hidden="true" class="absolute inset-x-0 top-0 h-1 bg-ochre"></span>
+              <h3 class="font-display text-xl font-medium">{tr(t.label)}</h3>
               {t.summary && <p class="mt-1 text-sm text-moss">{t.summary}</p>}
-              <dl class="mt-4 divide-y divide-ink/15">
+              <dl class="mt-4 divide-y divide-bark/10">
                 {block.rows.map((r) => (
                   <div class="flex items-baseline justify-between gap-4 py-2.5">
                     <dt class="text-moss">{r.label}</dt>
-                    <dd class="font-display text-lg font-medium">{r.prices[t.id] ?? "–"}</dd>
+                    <dd class="font-display text-lg font-medium tabular-nums text-terracotta">{r.prices[t.id] ?? "–"}</dd>
                   </div>
                 ))}
               </dl>

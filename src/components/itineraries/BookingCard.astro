@@ -1,8 +1,16 @@
 ---
 // Sticky price and enquiry card on large screens; a bottom bar on phones
-import Button from "@/components/Button.astro";;
-import { contactPanel } from "@/data/about";
-import type { ItineraryPage } from "@/lib/types";
+import Button from "../Button.astro";
+
+import type { ItineraryPage } from "../../lib/types";
+import { getLang, localePath } from "../../i18n/config";
+import { useTr } from "../../i18n/t";
+import { getAbout } from "../../i18n/copy";
+
+const lang = getLang(Astro);
+const lp = (path: string) => localePath(path, lang);
+const tr = useTr(Astro);
+const { contactPanel } = getAbout(lang);
 
 interface Props {
   trip: ItineraryPage;
@@ -13,37 +21,64 @@ const { trip, hasPricing = false } = Astro.props;
 const enquiry = `/contact-us?trip=${trip.slug}`;
 ---
 
-<aside class="self-start border border-ink p-6 lg:sticky lg:top-8">
-  {
-    trip.priceFrom && (
-      <>
-        <p class="text-sm text-moss">From</p>
-        <p class="font-display text-4xl font-medium tracking-tight">{trip.priceFrom}</p>
-        {trip.priceNote && <p class="text-sm text-moss">{trip.priceNote}</p>}
-        {hasPricing && <a href="#pricing" class="mt-2 inline-block text-sm underline underline-offset-4 hover:text-tanzanite">See prices by travel style</a>}
-        <hr class="my-5 border-ink/20" />
-      </>
-    )
-  }
-  <p class="font-display text-xl font-medium">Interested in this trip?</p>
-  <p class="mt-2 text-moss">Tell us your dates and who is travelling, and we will plan it with you.</p>
-  <div class="mt-5 flex flex-col gap-3">
-    <Button href={enquiry} variant="solid" data-open-enquiry>Enquire about this trip</Button>
-    <Button href={`tel:${contactPanel.phone}`} variant="outline">Call us</Button>
+<aside
+  class="relative self-start overflow-hidden rounded-lg bg-sand/60 p-6 ring-1 ring-bark/10 lg:sticky lg:top-24 md:p-7"
+>
+  <!-- Ochre bar across the top -->
+  <span aria-hidden="true" class="absolute inset-x-0 top-0 h-1.5 bg-ochre"></span>
+  <div aria-hidden="true" class="pointer-events-none absolute -right-16 -top-16 size-44 rounded-full bg-ochre/20 blur-2xl"></div>
+
+  <div class="relative">
+    {
+      trip.priceFrom && (
+        <>
+          <p class="mt-1 flex items-center gap-2 text-sm text-moss">
+            <span aria-hidden="true" class="size-1.5 rounded-full bg-terracotta"></span>
+            {tr("From")}
+          </p>
+          <p class="mt-1 font-display text-5xl font-medium tracking-tight tabular-nums text-terracotta">{trip.priceFrom}</p>
+          {trip.priceNote && <p class="mt-1 text-sm text-moss">{trip.priceNote}</p>}
+          {hasPricing && (
+            <a
+              href="#pricing"
+              class="mt-3 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-terracotta outline-none transition-colors hover:text-bark focus-visible:ring-2 focus-visible:ring-terracotta/60"
+            >
+              {tr("See prices by travel style")}
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="size-4 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m6-6-6 6-6-6" /></svg>
+            </a>
+          )}
+          <hr class="my-6 border-bark/15" />
+        </>
+      )
+    }
+
+    <p class="font-display text-2xl font-medium leading-snug">{tr("Interested in this trip?")}</p>
+    <p class="mt-2 text-moss text-pretty">{tr("Tell us your dates and who is travelling, and we will plan it with you.")}</p>
+
+    <div class="mt-6 flex flex-col gap-3">
+      <Button href={enquiry} variant="solid" icon="plane" class="py-3" data-open-enquiry>{tr("Enquire about this trip")}</Button>
+      <Button href={`tel:${contactPanel.phone}`} variant="outline" class="py-3">{tr("Call us")}</Button>
+    </div>
+
+    <a
+      href={lp(`/build-a-trip?from=${trip.slug}`)}
+      class="mt-6 inline-block rounded-sm text-sm text-moss underline decoration-ochre decoration-2 underline-offset-4 outline-none transition-colors hover:text-terracotta focus-visible:ring-2 focus-visible:ring-terracotta/60"
+    >
+      {tr("Want to change this trip? Build your own version")}
+    </a>
   </div>
-  <a href={`/build-a-trip?from=${trip.slug}`} class="mt-5 inline-block text-sm underline underline-offset-4 hover:text-tanzanite">
-    Want to change this trip? Build your own version
-  </a>
 </aside>
 
-<div class="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-ink/15 bg-dust px-5 py-3 lg:hidden">
+<div
+  class="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-bark/10 bg-dust/90 px-5 py-3 shadow-[0_-12px_30px_-18px_rgb(58_40_28/0.45)] backdrop-blur-md lg:hidden"
+>
   <p>
     {trip.priceFrom && (
       <>
-        <span class="block text-xs text-moss">From</span>
-        <strong class="font-display text-xl">{trip.priceFrom}</strong>
+        <span class="block text-xs text-moss">{tr("From")}</span>
+        <strong class="font-display text-xl tabular-nums text-terracotta">{trip.priceFrom}</strong>
       </>
     )}
   </p>
-  <Button href={enquiry} variant="solid" data-open-enquiry>Enquire</Button>
+  <Button href={enquiry} variant="solid" icon="plane" data-open-enquiry>{tr("Enquire")}</Button>
 </div>

@@ -1,10 +1,19 @@
 ---
-import Placeholder from "@/components/Placeholder.astro";
+import Placeholder from "../Placeholder.astro";
 import { Image } from "astro:assets";
-import { getCategory } from "@/data/destinations";
-import { getDestinations } from "@/lib/destinations";
 
-const destinations = await getDestinations();
+import { getDestinations } from "../../lib/destinations";
+import { getLang, localePath } from "../../i18n/config";
+import { useTr } from "../../i18n/t";
+import { getDestinationsCopy } from "../../i18n/copy";
+
+const lang = getLang(Astro);
+const lp = (path: string) => localePath(path, lang);
+const tr = useTr(Astro);
+const { getCategory } = getDestinationsCopy(lang);
+
+
+const destinations = await getDestinations(lang);
 
 const cat = getCategory("safari");
 const parks = destinations.filter((d) => d.category === "safari");
@@ -19,7 +28,7 @@ const arrow =
   data-scroller
   role="region"
   aria-roledescription="carousel"
-  aria-label="Safari destinations"
+  aria-label={tr("Safari destinations")}
   class="grain relative overflow-hidden bg-bark py-20 text-dust md:py-28"
 >
   <div aria-hidden="true" class="pointer-events-none absolute -right-40 -top-40 size-136 rounded-full bg-ochre/20 blur-3xl"></div>
@@ -39,10 +48,10 @@ const arrow =
       </div>
 
       <div class="flex gap-2">
-        <button type="button" data-scroller-prev aria-label="Previous parks" class={arrow}>
+        <button type="button" data-scroller-prev aria-label={tr("Previous parks")} class={arrow}>
           <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2"><path d="m15 5-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
-        <button type="button" data-scroller-next aria-label="Next parks" class={arrow}>
+        <button type="button" data-scroller-next aria-label={tr("Next parks")} class={arrow}>
           <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2"><path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
       </div>
@@ -51,7 +60,7 @@ const arrow =
 
   <ul
     data-scroller-track
-    aria-label="Safari destinations"
+    aria-label={tr("Safari destinations")}
     tabindex="0"
     class="bleed-pad relative z-10 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 outline-none scrollbar-none focus-visible:ring-2 focus-visible:ring-ochre/70 [&::-webkit-scrollbar]:hidden"
   >
@@ -59,7 +68,7 @@ const arrow =
       parks.map((d, i) => (
         <li data-card class="w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-[30%]">
           <a
-            href={`/destinations/${d.slug}`}
+            href={lp(`/destinations/${d.slug}`)}
             class="group relative block aspect-3/4 overflow-hidden rounded-lg bg-clay ring-1 ring-dust/10 outline-none transition-shadow duration-500 hover:ring-2 hover:ring-ochre focus-visible:ring-2 focus-visible:ring-ochre"
           >
             <div class="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none">

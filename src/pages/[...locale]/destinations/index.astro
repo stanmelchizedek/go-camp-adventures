@@ -1,0 +1,31 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import Header from "../../../components/Header.astro";
+import Footer from "../../../components/Footer.astro";
+// Reused from the About page; move it to src/components/ if you'd like it shared
+import ContactPanel from "../../../components/about/ContactPanel.astro";
+import DestinationsHero from "../../../components/destinations/DestinationsHero.astro";
+import SafariSection from "../../../components/destinations/SafariSection.astro";
+import BeachSection from "../../../components/destinations/BeachSection.astro";
+import TrekkingSection from "../../../components/destinations/TrekkingSection.astro";
+import { useTr } from "../../../i18n/t";
+import { localeStaticPaths } from "../../../i18n/config";
+export const getStaticPaths = localeStaticPaths;
+
+const tr = useTr(Astro);
+---
+
+<Layout
+  title={tr("Destinations | Go Camp Adventures")}
+  description={tr("Explore Tanzania with Go Camp Adventures: safari in national parks, beach stays on the Indian Ocean and treks up Kilimanjaro and beyond.")}
+>
+  <Header overlay={false} />
+  <main id="main">
+    <DestinationsHero />
+    <SafariSection />
+    <BeachSection />
+    <TrekkingSection />
+    <ContactPanel />
+  </main>
+  <Footer />
+</Layout>

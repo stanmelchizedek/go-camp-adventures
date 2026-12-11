@@ -1,6 +1,13 @@
 ---
 import Button from "./Button.astro";
-import { faqs } from "@/data/content";
+import { getLang, localePath } from "../i18n/config";
+import { useTr } from "../i18n/t";
+import { getContent } from "../i18n/copy";
+
+const lang = getLang(Astro);
+const lp = (path: string) => localePath(path, lang);
+const tr = useTr(Astro);
+const { faqs } = getContent(lang);
 ---
 
 <section id="faq" class="relative overflow-hidden py-20 md:py-28" data-faq>
@@ -14,12 +21,12 @@ import { faqs } from "@/data/content";
     <div data-head class="self-start lg:sticky lg:top-24">
       <p class="flex items-center gap-3 text-sm font-medium text-terracotta">
         <span aria-hidden="true" class="h-px w-8 bg-terracotta"></span>
-        Frequently asked questions
+        {tr("Frequently asked questions")}
       </p>
       <h2 class="mt-4 font-display text-4xl font-medium leading-[1.05] tracking-tight text-balance md:text-5xl">
-        Good to know
+        {tr("Good to know")}
         <span class="relative inline-block whitespace-nowrap text-terracotta">
-          before you book
+          {tr("before you book")}
           <svg
             aria-hidden="true"
             viewBox="0 0 220 14"
@@ -40,7 +47,7 @@ import { faqs } from "@/data/content";
         </span>
       </h2>
       <p class="mt-6 max-w-sm text-lg leading-relaxed text-moss">
-        Something else on your mind? A real person answers every message, usually the same day.
+        {tr("Something else on your mind? A real person answers every message, usually the same day.")}
       </p>
 
       <!-- A human face for the "ask us" moment -->
@@ -50,12 +57,12 @@ import { faqs } from "@/data/content";
           <span class="flex size-11 items-center justify-center rounded-full bg-acacia text-sm font-medium text-dust ring-2 ring-sand">LW</span>
         </div>
         <p class="text-sm leading-snug text-moss">
-          <span class="block font-medium text-ink">Ask Jaffary &amp; Lisa directly</span>
-          They read every message themselves.
+          <span class="block font-medium text-ink">{tr("Ask Jaffary & Lisa directly")}</span>
+          {tr("They read every message themselves.")}
         </p>
       </div>
 
-      <Button href="/contact-us" variant="outline" class="mt-6">Ask a question</Button>
+      <Button href={lp("/contact-us")} variant="outline" class="mt-6">{tr("Ask a question")}</Button>
     </div>
 
     <div data-list class="flex flex-col gap-3">
