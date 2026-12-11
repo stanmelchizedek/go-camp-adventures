@@ -5,9 +5,6 @@ import Placeholder from "../Placeholder.astro";
 
 import { priceTiers } from "../../data/accommodations";
 
-
-
-
 import { getDestinations } from "../../lib/destinations";
 import { getItineraries } from "../../lib/itineraries";
 import { fieldClass as field, labelClass as label, optionalClass as optional, pillClass as pill } from "../../lib/formClasses";
@@ -31,7 +28,6 @@ const { buildTripCopy, lengthOptions } = getBuildTrip(lang);
 const { languageOptions, travellerOptions } = getContact(lang);
 const { categories } = getDestinationsCopy(lang);
 
-
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
 const destinations = await getDestinations(lang);
 const trips = await getItineraries(lang);
@@ -45,9 +41,13 @@ const styleChoices = [
   ...priceTiers.map((t) => ({ value: t.label, hint: getStayStyle(t.id)?.title ?? "" })),
   { value: "Not sure yet", hint: "We will suggest what fits" },
 ];
+
+// Step badge shown next to each section heading
+const stepBadge =
+  "flex size-10 shrink-0 items-center justify-center rounded-full bg-terracotta font-display text-lg tabular-nums text-dust shadow-[0_8px_20px_-8px_rgb(168_74_40/0.6)]";
 ---
 
-<div class="grid gap-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-20">
+<div class="grid gap-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-16">
   <div data-enquiry-root>
     <script is:inline type="application/json" id="build-data" set:html={tripJson} />
 
@@ -59,8 +59,11 @@ const styleChoices = [
 
       <!-- Where -->
       <section aria-labelledby="bt-where">
-        <h2 id="bt-where" class="font-display text-3xl font-medium tracking-tight">{tr("Where would you like to go?")}</h2>
-        <p class="mt-2 text-moss">{tr("Pick as many as you like. Not sure yet? Skip this and tell us in your message.")}</p>
+        <div class="flex items-center gap-4">
+          <span aria-hidden="true" class={stepBadge}>1</span>
+          <h2 id="bt-where" class="font-display text-3xl font-medium tracking-tight text-balance">{tr("Where would you like to go?")}</h2>
+        </div>
+        <p class="mt-3 text-moss text-pretty">{tr("Pick as many as you like. Not sure yet? Skip this and tell us in your message.")}</p>
 
         <div class="mt-6">
           <label for="bt-from" class={label}>{tr("Start from a ready-made trip")} <span class={optional}>{tr("(optional)")}</span></label>
@@ -72,22 +75,28 @@ const styleChoices = [
 
         {
           categories.map((c) => (
-            <fieldset class="mt-8">
-              <legend class="text-sm font-medium text-tanzanite">{c.label}</legend>
-              <ul class="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <fieldset class="mt-10">
+              <legend class="flex w-full items-center gap-3 text-sm font-medium text-terracotta">
+                <span aria-hidden="true" class="h-px w-8 bg-terracotta"></span>
+                {c.label}
+              </legend>
+              <ul class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {destinations
                   .filter((d) => d.category === c.id)
                   .map((d, i) => (
                     <li>
-                      <label class="relative block cursor-pointer">
+                      <label class="group relative block cursor-pointer">
                         <input type="checkbox" name="destinations" value={d.name} data-slug={d.slug} class="peer sr-only" />
-                        <div class="aspect-[4/3] overflow-hidden rounded-sm ring-2 ring-transparent transition peer-checked:ring-tanzanite peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-tanzanite">
-                          <Placeholder src={d.heroImage?.src} alt="" tone={i} />
+                        <div class="relative aspect-4/3 overflow-hidden rounded-lg bg-clay ring-2 ring-transparent transition-[box-shadow,transform] duration-300 group-hover:-translate-y-0.5 peer-checked:ring-terracotta peer-focus-visible:ring-4 peer-focus-visible:ring-terracotta/40 motion-reduce:transition-none">
+                          <div class="size-full transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none">
+                            <Placeholder src={d.heroImage?.src} alt="" tone={i} />
+                          </div>
+                          <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-linear-to-t from-bark/45 via-transparent to-ochre/10"></div>
                         </div>
-                        <span aria-hidden="true" class="absolute right-2 top-2 hidden size-7 items-center justify-center rounded-full bg-tanzanite text-white peer-checked:flex">
+                        <span aria-hidden="true" class="absolute right-2 top-2 hidden size-8 items-center justify-center rounded-full bg-terracotta text-dust shadow-[0_8px_18px_-8px_rgb(168_74_40/0.7)] peer-checked:flex">
                           <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current stroke-[2.5]" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7" /></svg>
                         </span>
-                        <span class="mt-2 block font-display text-lg font-medium leading-snug">{d.name}</span>
+                        <span class="mt-3 block font-display text-lg font-medium leading-snug transition-colors group-hover:text-terracotta peer-checked:text-terracotta">{d.name}</span>
                         <span class="block text-sm text-moss">{d.tagline}</span>
                       </label>
                     </li>
@@ -100,11 +109,14 @@ const styleChoices = [
 
       <!-- Shape -->
       <section aria-labelledby="bt-shape" class="space-y-8">
-        <h2 id="bt-shape" class="font-display text-3xl font-medium tracking-tight">{tr("What shape should it take?")}</h2>
+        <div class="flex items-center gap-4">
+          <span aria-hidden="true" class={stepBadge}>2</span>
+          <h2 id="bt-shape" class="font-display text-3xl font-medium tracking-tight text-balance">{tr("What shape should it take?")}</h2>
+        </div>
 
         <fieldset>
           <legend class={label}>{tr("How long?")}</legend>
-          <div class="mt-2 flex flex-wrap gap-2">
+          <div class="mt-3 flex flex-wrap gap-2">
             {
               lengthOptions.map((o) => (
                 <label>
@@ -118,14 +130,18 @@ const styleChoices = [
 
         <fieldset>
           <legend class={label}>{tr("Travel style")}</legend>
-          <div class="mt-2 grid gap-3 sm:grid-cols-2">
+          <div class="mt-3 grid gap-3 sm:grid-cols-2">
             {
               styleChoices.map((s) => (
-                <label class="block">
+                <label class="relative block">
                   <input type="radio" name="style" value={s.value} data-unsure={s.value === "Not sure yet" ? "" : undefined} class="peer sr-only" />
-                  <span class="block cursor-pointer rounded-sm border border-ink/30 p-4 transition-colors hover:border-ink peer-checked:border-ink peer-checked:bg-sand peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-tanzanite">
+                  <span class="block cursor-pointer rounded-lg bg-dust p-4 pr-12 ring-1 ring-bark/15 transition-[background-color,box-shadow] duration-200 hover:ring-terracotta/50 peer-checked:bg-sand peer-checked:ring-2 peer-checked:ring-terracotta peer-focus-visible:ring-4 peer-focus-visible:ring-terracotta/40">
                     <span class="block font-medium">{tr(s.value)}</span>
                     {s.hint && <span class="block text-sm text-moss">{tr(s.hint)}</span>}
+                  </span>
+                  <!-- Radio dot: sits beside the card so the summary script still reads the name from the first inner span -->
+                  <span aria-hidden="true" class="pointer-events-none absolute right-4 top-4 flex size-5 items-center justify-center rounded-full border border-bark/30 transition-colors duration-200 peer-checked:border-terracotta peer-checked:bg-terracotta">
+                    <svg viewBox="0 0 24 24" class="size-3 fill-none stroke-dust stroke-[3] opacity-0 transition-opacity peer-checked:opacity-100" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7" /></svg>
                   </span>
                 </label>
               ))
@@ -150,7 +166,10 @@ const styleChoices = [
 
       <!-- Send -->
       <section aria-labelledby="bt-send" class="space-y-6">
-        <h2 id="bt-send" class="font-display text-3xl font-medium tracking-tight">{tr("Where should we send your route?")}</h2>
+        <div class="flex items-center gap-4">
+          <span aria-hidden="true" class={stepBadge}>3</span>
+          <h2 id="bt-send" class="font-display text-3xl font-medium tracking-tight text-balance">{tr("Where should we send your route?")}</h2>
+        </div>
 
         <div class="grid gap-5 sm:grid-cols-2">
           <div>
@@ -168,15 +187,17 @@ const styleChoices = [
           <textarea id="bt-message" name="message" rows="4" class={field}></textarea>
         </div>
 
-        <details class="group border-t border-ink/15 pt-6">
-          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
+        <details class="group overflow-hidden rounded-lg bg-dust ring-1 ring-bark/10 transition-colors duration-300 open:bg-sand/60">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-5 py-4 font-medium outline-none focus-visible:ring-2 focus-visible:ring-terracotta/60 [&::-webkit-details-marker]:hidden">
             {tr("More options")}
-            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-4 shrink-0 fill-none stroke-current stroke-2">
-              <path d="M5 12h14" stroke-linecap="round" />
-              <path d="M12 5v14" stroke-linecap="round" class="transition-opacity group-open:opacity-0" />
-            </svg>
+            <span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-full bg-terracotta/10 text-terracotta transition-colors duration-300 group-open:bg-terracotta group-open:text-dust">
+              <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current stroke-2">
+                <path d="M5 12h14" stroke-linecap="round" />
+                <path d="M12 5v14" stroke-linecap="round" class="origin-center transition-transform duration-300 group-open:scale-y-0" />
+              </svg>
+            </span>
           </summary>
-          <div class="mt-6 grid gap-5 sm:grid-cols-2">
+          <div class="grid gap-5 px-5 pb-6 pt-2 sm:grid-cols-2">
             <div>
               <label for="bt-phone" class={label}>{tr("Phone or WhatsApp")} <span class={optional}>{tr("(optional)")}</span></label>
               <input id="bt-phone" name="phone" type="tel" autocomplete="tel" class={field} />
@@ -191,7 +212,7 @@ const styleChoices = [
         </details>
 
         <SubmitRow label={buildTripCopy.submit}>
-          <p data-sum-line class="mb-4 text-sm text-moss"></p>
+          <p data-sum-line class="mb-4 text-sm font-medium text-terracotta empty:hidden"></p>
         </SubmitRow>
       </section>
     </form>
@@ -200,22 +221,33 @@ const styleChoices = [
   </div>
 
   <!-- Live summary (large screens) -->
-  <aside aria-label={tr("Your trip so far")} class="hidden self-start border border-ink p-6 lg:sticky lg:top-8 lg:block">
-    <h2 class="font-display text-2xl font-medium">{tr("Your trip so far")}</h2>
-    <dl class="mt-5 space-y-5">
-      <div>
-        <dt class="text-sm text-moss">{tr("Places")}</dt>
-        <dd>
-          <ul data-sum-places class="mt-1 flex flex-wrap gap-2"></ul>
-          <p data-sum-places-empty class="text-moss">{tr("Nothing picked yet")}</p>
-        </dd>
-      </div>
-      <div><dt class="text-sm text-moss">{tr("Length")}</dt><dd data-sum="length" class="font-medium"></dd></div>
-      <div><dt class="text-sm text-moss">{tr("Travel style")}</dt><dd data-sum="style" class="font-medium"></dd></div>
-      <div><dt class="text-sm text-moss">{tr("When")}</dt><dd data-sum="dates" class="font-medium"></dd></div>
-      <div><dt class="text-sm text-moss">{tr("Travellers")}</dt><dd data-sum="travellers" class="font-medium"></dd></div>
-    </dl>
-    <p class="mt-6 text-sm text-moss">{buildTripCopy.summaryNote}</p>
+  <aside
+    aria-label={tr("Your trip so far")}
+    class="relative hidden self-start overflow-hidden rounded-lg bg-sand/60 p-7 ring-1 ring-bark/10 lg:sticky lg:top-24 lg:block"
+  >
+    <span aria-hidden="true" class="absolute inset-x-0 top-0 h-1.5 bg-ochre"></span>
+    <div aria-hidden="true" class="pointer-events-none absolute -right-16 -top-16 size-44 rounded-full bg-ochre/20 blur-2xl"></div>
+
+    <div class="relative">
+      <h2 class="mt-1 flex items-center gap-3 font-display text-2xl font-medium">
+        {tr("Your trip so far")}
+        <span aria-hidden="true" class="h-px flex-1 bg-bark/15"></span>
+      </h2>
+      <dl class="mt-6 space-y-5">
+        <div>
+          <dt class="flex items-center gap-2 text-sm text-moss"><span aria-hidden="true" class="size-1.5 rounded-full bg-terracotta"></span>{tr("Places")}</dt>
+          <dd>
+            <ul data-sum-places class="mt-2 flex flex-wrap gap-2"></ul>
+            <p data-sum-places-empty class="mt-1 text-moss">{tr("Nothing picked yet")}</p>
+          </dd>
+        </div>
+        <div><dt class="flex items-center gap-2 text-sm text-moss"><span aria-hidden="true" class="size-1.5 rounded-full bg-terracotta"></span>{tr("Length")}</dt><dd data-sum="length" class="mt-1 font-medium"></dd></div>
+        <div><dt class="flex items-center gap-2 text-sm text-moss"><span aria-hidden="true" class="size-1.5 rounded-full bg-terracotta"></span>{tr("Travel style")}</dt><dd data-sum="style" class="mt-1 font-medium"></dd></div>
+        <div><dt class="flex items-center gap-2 text-sm text-moss"><span aria-hidden="true" class="size-1.5 rounded-full bg-terracotta"></span>{tr("When")}</dt><dd data-sum="dates" class="mt-1 font-medium"></dd></div>
+        <div><dt class="flex items-center gap-2 text-sm text-moss"><span aria-hidden="true" class="size-1.5 rounded-full bg-terracotta"></span>{tr("Travellers")}</dt><dd data-sum="travellers" class="mt-1 font-medium"></dd></div>
+      </dl>
+      <p class="mt-7 rounded-lg bg-dust p-4 text-sm leading-relaxed text-moss ring-1 ring-bark/10">{buildTripCopy.summaryNote}</p>
+    </div>
   </aside>
 </div>
 
@@ -263,7 +295,8 @@ const styleChoices = [
             const li = document.createElement("li");
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "rounded-full border border-ink/30 px-3 py-1 text-sm hover:border-ink";
+            btn.className =
+              "rounded-full bg-terracotta/10 px-3 py-1 text-sm font-medium text-terracotta outline-none transition-colors hover:bg-terracotta hover:text-white focus-visible:ring-2 focus-visible:ring-terracotta/60";
             btn.textContent = `${b.value} \u00d7`;
             btn.setAttribute("aria-label", fill(i18n.remove ?? "Remove {name}", { name: b.value }));
             btn.addEventListener("click", () => {

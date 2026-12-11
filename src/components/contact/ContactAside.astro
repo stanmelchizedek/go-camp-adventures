@@ -1,4 +1,5 @@
 ---
+import Button from "../Button.astro";
 import Placeholder from "../Placeholder.astro";
 import { getLang, localePath } from "../../i18n/config";
 import { useTr } from "../../i18n/t";
@@ -11,61 +12,100 @@ const tr = useTr(Astro);
 const { contactPanel, contacts } = getAbout(lang);
 const { nextSteps } = getContact(lang);
 
-
-
-
 const lisa = contacts.people.find((p) => p.name.startsWith("Lisa"));
+const link =
+  "rounded-sm text-lg outline-none decoration-ochre decoration-2 underline-offset-4 transition-colors hover:text-terracotta hover:underline focus-visible:ring-2 focus-visible:ring-terracotta/60";
 ---
 
-<aside class="space-y-10 self-start lg:sticky lg:top-8">
-  <div class="border border-ink p-5">
-    <p class="font-display text-xl font-medium">{tr("Want to design it yourself?")}</p>
-    <p class="mt-1 text-moss">{tr("Pick the places you like and we will turn them into a route.")}</p>
-    <a href={lp("/build-a-trip")} class="mt-3 inline-block text-sm font-medium underline underline-offset-4 hover:text-tanzanite">{tr("Build your own trip")}</a>
+<aside class="space-y-8 self-start lg:sticky lg:top-24">
+  <!-- Design it yourself -->
+  <div
+    data-aside-item
+    data-dark
+    class="grain relative isolate overflow-hidden rounded-lg bg-bark p-6 text-dust md:p-7"
+  >
+    <div aria-hidden="true" class="pointer-events-none absolute -right-16 -top-16 -z-10 size-48 rounded-full bg-ochre/30 blur-2xl"></div>
+    <p class="font-display text-2xl font-medium leading-snug text-balance">{tr("Want to design it yourself?")}</p>
+    <p class="mt-2 text-dust/80 text-pretty">{tr("Pick the places you like and we will turn them into a route.")}</p>
+    <Button href="/build-a-trip" variant="accent" icon="plane" class="mt-5">{tr("Build your own trip")}</Button>
   </div>
 
-  <div>
-    <h2 class="font-display text-2xl font-medium">{tr("Prefer to talk?")}</h2>
-    <ul class="mt-4 space-y-3">
-      <li>
-        <span class="block text-sm text-moss">{tr("Call")}</span>
-        <a href={`tel:${contactPanel.phone}`} class="text-lg underline-offset-4 hover:underline">{contactPanel.phone}</a>
+  <!-- Prefer to talk -->
+  <div data-aside-item>
+    <h2 class="flex items-center gap-3 font-display text-2xl font-medium">
+      {tr("Prefer to talk?")}
+      <span aria-hidden="true" class="h-px flex-1 bg-bark/15"></span>
+    </h2>
+    <ul class="mt-5 space-y-4">
+      <li class="flex items-start gap-4">
+        <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-full bg-terracotta/10 text-terracotta">
+          <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-[1.75]" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>
+        </span>
+        <div>
+          <span class="block text-sm text-moss">{tr("Call")}</span>
+          <a href={`tel:${contactPanel.phone}`} class={link}>{contactPanel.phone}</a>
+        </div>
       </li>
-      <li>
-        <span class="block text-sm text-moss">{tr("Email")}</span>
-        <a href={`mailto:${contactPanel.email}`} class="text-lg underline-offset-4 hover:underline">{contactPanel.email}</a>
+      <li class="flex items-start gap-4">
+        <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-full bg-acacia/10 text-acacia">
+          <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-[1.75]" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+        </span>
+        <div class="min-w-0">
+          <span class="block text-sm text-moss">{tr("Email")}</span>
+          <a href={`mailto:${contactPanel.email}`} class:list={[link, "break-all"]}>{contactPanel.email}</a>
+        </div>
       </li>
-      <li>
-        <span class="block text-sm text-moss">{tr("Based in")}</span>
-        <span class="text-lg">{contactPanel.location}</span>
+      <li class="flex items-start gap-4">
+        <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-full bg-ochre/25 text-bark">
+          <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-[1.75]" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+        </span>
+        <div>
+          <span class="block text-sm text-moss">{tr("Based in")}</span>
+          <span class="text-lg">{contactPanel.location}</span>
+        </div>
       </li>
     </ul>
   </div>
 
   {
     lisa && (
-      <div class="flex gap-4 border-t border-ink pt-8">
-        <div class="size-16 shrink-0 overflow-hidden rounded-full">
+      <div data-aside-item class="flex items-center gap-4 rounded-lg bg-sand/60 p-4 ring-1 ring-bark/10">
+        <div class="relative size-16 shrink-0 overflow-hidden rounded-full bg-clay ring-2 ring-ochre">
           <!-- Photo: <Placeholder src="/images/lisa.jpg" alt={tr("Lisa Wrede")} /> -->
           <Placeholder tone={1} />
         </div>
         <div>
           <p class="text-sm text-moss">{lisa.role}</p>
           <p class="font-display text-xl font-medium">{lisa.name}</p>
-          <p class="mt-1 text-moss">{tr("A real person answers every message.")}</p>
+          <p class="mt-1 flex items-center gap-2 text-sm text-moss">
+            <span aria-hidden="true" class="relative flex size-2">
+              <span class="absolute inline-flex size-full animate-ping rounded-full bg-acacia/60 motion-reduce:animate-none"></span>
+              <span class="relative inline-flex size-2 rounded-full bg-acacia"></span>
+            </span>
+            {tr("A real person answers every message.")}
+          </p>
         </div>
       </div>
     )
   }
 
-  <div class="border-t border-ink pt-8">
-    <h2 class="font-display text-2xl font-medium">{tr("What happens next")}</h2>
-    <ol class="mt-4 space-y-3">
+  <!-- What happens next: a connected timeline -->
+  <div data-aside-item>
+    <h2 class="flex items-center gap-3 font-display text-2xl font-medium">
+      {tr("What happens next")}
+      <span aria-hidden="true" class="h-px flex-1 bg-bark/15"></span>
+    </h2>
+    <ol class="mt-5">
       {
         nextSteps.map((step, i) => (
-          <li class="flex gap-3">
-            <span class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-ink text-xs font-medium">{i + 1}</span>
-            <span class="text-moss">{step}</span>
+          <li class="relative flex gap-4 pb-6 last:pb-0">
+            {i < nextSteps.length - 1 && (
+              <span aria-hidden="true" class="absolute bottom-0 left-4 top-9 w-px bg-linear-to-b from-ochre to-bark/10"></span>
+            )}
+            <span class="relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full bg-terracotta text-sm font-medium tabular-nums text-dust shadow-[0_8px_18px_-8px_rgb(168_74_40/0.6)]">
+              {i + 1}
+            </span>
+            <span class="pt-1 text-moss text-pretty">{step}</span>
           </li>
         ))
       }

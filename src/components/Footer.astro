@@ -26,16 +26,6 @@ const social =
     class="pointer-events-none absolute -bottom-52 -right-40 size-136 rounded-full bg-terracotta/20 blur-3xl"
   ></div>
 
-  <!-- Acacia silhouette on the horizon -->
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 400 200"
-    class="pointer-events-none absolute -right-6 bottom-0 z-0 h-56 w-auto text-dust/[0.06] md:h-80"
-    fill="currentColor"
-  >
-    <path d="M0 200v-6c40-4 90-2 140-4 20-1 36-2 52-5l-2-52c-2-22-6-36-14-48-30 2-58-4-76-14-8-5-6-12 2-14 24-8 52-6 72 4 4-18 28-30 58-30 34 0 66 14 74 34 28-6 62-2 82 10 10 6 4 14-6 14-26 0-44 4-60 12-10 6-30 8-50 6-6 12-8 30-6 56l2 40c20 3 46 4 78 6 40 2 82 0 128-2v6H0Z" />
-  </svg>
-
   <div class="wrap relative z-10 py-16 md:py-20">
     <div data-fade class="grid gap-8 md:grid-cols-2 md:items-end">
       <div>
@@ -91,13 +81,7 @@ const social =
 
     <div data-fade class="grid gap-12 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
       <div>
-        <p class="flex items-center gap-2.5 font-display text-xl font-medium">
-          <span aria-hidden="true" class="flex size-8 items-center justify-center rounded-full bg-ochre text-ink">
-            <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-[1.75]" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" />
-            </svg>
-          </span>
+        <p class="flex items-center gap-2.5 font-display text-2xl font-medium">
           Go Camp Adventures
         </p>
         <p class="mt-4 max-w-xs text-dust/75">
@@ -132,13 +116,6 @@ const social =
       }
     </div>
 
-    <!-- Large faint wordmark -->
-    <p
-      aria-hidden="true"
-      class="mt-16 select-none text-center font-display text-[clamp(3.5rem,14vw,11rem)] font-medium leading-none tracking-tight text-dust/[0.06]"
-    >
-      Go Camp
-    </p>
 
     <div data-fade class="mt-8 flex flex-col gap-6 border-t border-dust/15 pt-8 sm:flex-row sm:items-center sm:justify-between">
       <p class="text-sm text-dust/70">{tr("© {year} Go Camp Adventures. All rights reserved.", { year })}</p>
